@@ -15,8 +15,8 @@ const bubble = () => p.evaluate(() => { const s = document.querySelector('.story
 const tapScene = async () => { await p.mouse.click(160, 300); await wait(300); };
 const throughScene = async (tag, shots = [0, 1, 2]) => {
   for (let i = 0; i < 16; i++) {
-    if (!(await p.$('.story-sc'))) break;
-    await wait(1300); console.log(' ', tag, i, await bubble());
+    if (!(await p.$('.story-sc:not(.out)'))) break; // scène finie (ou en train de se fermer)
+    await wait(1300); if (!(await p.$('.story-sc:not(.out)'))) break; console.log(' ', tag, i, await bubble());
     if (shots.includes(i)) await shot(`${tag}-${i}`);
     if (await p.$('.story-sc.banquet') && !(await p.$('.story-sc.ending'))) await shot(`${tag}-banquet`);
     if (await p.$('.story-sc.ending')) await shot(`${tag}-fin`);
