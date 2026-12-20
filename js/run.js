@@ -55,13 +55,18 @@ const HARD_CAP = 250;   // monstres simultanés au maximum (rendu instancié)
 // WMUL : multiplicateur de dégâts par arme (équilibrage des classes : chaque champion commence avec la sienne)
 export const WMUL = { arrows: 0.82, beam: 1.3, sword: 1.25, scythe: 1.1 };
 // hp / dmg : PV et dégâts de tous les monstres (compensent la puissance des évolutions d'armes, raretés et combos)
-export const BAL = { xpA: 6, xpB: 6, xpE: 1.8, comboXp: 0.1, hp: 1.45, dmg: 1.22, bossHp: 50, bossDmg: 1.4, zHp: 0.5, zDmg: 0.25, zBoss: 1.1, stHp: 1.15, stDmg: 1.0, stBoss: 2.35, carryHp: 300, carryDmg: 700 };
+export const BAL = { xpA: 4, xpB: 6, xpE: 1.8, comboXp: 0.1, hp: 1.45, dmg: 1.22, bossHp: 50, bossDmg: 1.4, zHp: 0.5, zDmg: 0.25, zBoss: 1.1, stHp: 1.15, stDmg: 1.0, stBoss: 2.35, carryHp: 300, carryDmg: 700 };
 // XP pour passer du niveau L au suivant (partie) : xpA + xpB × (L − 1) + L^xpE, de plus en plus long à chaque niveau
+// (xpA 4 : les premiers niveaux arrivent vite, on a tout de suite de quoi jouer ; avant 6)
 const xpNeed = L => Math.round(BAL.xpA + BAL.xpB * (L - 1) + Math.pow(L, BAL.xpE));
 const dist2 = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
 const rand = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const SPAWN_R = 800, VIEW_R = 520;
+const MAGNET = 112;     // rayon de ramassage de base (avant 95 : trop de gemmes à aller chercher une à une)
+// coup reçu : invulnérabilité (s), et les monstres collés au héros reculent (rayon, élan) pour laisser respirer dans une foule
+const HURT_INV = 0.6, HURT_PUSH_R = 115, HURT_PUSH = 380;
+const ESHOT_V = 145;    // vitesse des tirs des monstres (avant 165) : le temps de les voir venir et de s'écarter
 const ARENA_R = 420;    // rayon de l'arène du boss
 const OT_STEP = 15;     // secondes entre deux niveaux de folie après le chrono
 const DOOM_LV = 7;      // à partir de ce niveau de folie (1 min 30 après le chrono), le monde s'effondre
@@ -213,7 +218,7 @@ export class Run {
     this.p = {
       x: 0, y: 0, h: 0, vh: 0, r: 14, face: { x: 0, y: -1 },
       maxHp: st.hp, hp: st.hp, atk: st.atk, crit: st.crit, regen: st.regen * 0.1 * this.diff.heal,
-      speed: 160 * st.speed, magnet: 95 * st.magnet * (save.pet === 'phenix' ? 1.4 : 1),
+      speed: 160 * st.speed, magnet: MAGNET * st.magnet * (save.pet === 'phenix' ? 1.4 : 1),
       armor: 0, xpMul: save.pet === 'plume' ? 1.15 : 1, area: 1, haste: 1, dmgMul: 1, critMul: 2,
       inv: 0, shieldHit: 0, aegis: has('egide') ? 3 : 0, level: 1, xp: 0, xpNext: xpNeed(1), ult: 0,
       weapons: [], tomes: {}, boons: {}, evo: 0,
@@ -606,7 +611,7 @@ export class Run {
       // multiplicateur des recharges : tomes et autels (plancher 0,45), puis vitesse d'attaque de l'équipement
       haste: Math.max(0.45, 1 - 0.1 * (t.haste || 0) - 0.08 * (b.haste || 0)) / (1 + I.haste),
       speed: 160 * B.speed * (1 + 0.1 * (t.boots || 0) + 0.08 * (b.speed || 0) + 0.03 * evo),
-      magnet: 95 * B.magnet * (1 + 0.35 * (t.magnet || 0) + 0.3 * (b.magnet || 0)) * (save.pet === 'phenix' ? 1.4 : 1),
+      magnet: MAGNET * B.magnet * (1 + 0.35 * (t.magnet || 0) + 0.3 * (b.magnet || 0)) * (save.pet === 'phenix' ? 1.4 : 1),
       crit: Math.min(1, B.crit + 0.07 * (t.crit || 0) + 0.06 * (b.crit || 0)),
       armor: Math.min(0.6, 0.06 * (t.armor || 0) + I.armor),
       xpMul: (1 + 0.15 * (t.wisdom || 0) + 0.2 * (b.xp || 0)) * this.bXp * (1 + I.xp) * (save.pet === 'plume' ? 1.15 : 1), // Plume : +15 %
@@ -1211,8 +1216,9 @@ export class Run {
   updateEnemies(dt) {
     const p = this.p, near = this._near || (this._near = []), mv = this.mv, A = this.arena;
     let acts = 0;
-    for (const e of this.enemies) if (e.act && !e.dead && e.act.kind !== 'shoot' && e.act.kind !== 'volley') acts++;
-    this.acts = acts;
+    let shooting = 0;
+    for (const e of this.enemies) if (e.act && !e.dead) { if (e.act.kind !== 'shoot' && e.act.kind !== 'volley') acts++; else shooting++; }
+    this.acts = acts; this.shooting = shooting;
     for (const e of this.enemies) {
       if (e.dead) continue;
       e.bob += dt * 8;
@@ -1274,11 +1280,20 @@ export class Run {
   endAct(e, cd) { e.act = null; e.cd = cd ?? rand(3.5, 6) * e.cdMul; }
 
   // comportements par type de corps
+  // équité : un monstre ne lance une attaque (tir, obus, charge, bond, pas chassé, couronne) que s'il est à l'écran.
+  // view : rectangle de sol visible (px du jeu, par rapport au héros), mis à jour à chaque image par le rendu ; sans rendu
+  // (tests) : toujours vu.
+  // Sur iPhone on ne voit que ±220 px à gauche et à droite du héros : avant, les tireurs ouvraient le feu jusqu'à 430 px.
+  inView(e, m = 26) {
+    const V = this.view, p = this.p;
+    return !V || (e.x > p.x + V.x0 + m && e.x < p.x + V.x1 - m && e.y > p.y + V.y0 + m && e.y < p.y + V.y1 - m);
+  }
+
   enemyAI(e, dt, nx, ny, d, sp) {
     const mv = this.mv, p = this.p;
     if (e.act) return this.enemyAct(e, e.act, dt, nx, ny, d, sp);
-    const body = e.def.body;
-    if (e.mini && (e.ringT -= dt) <= 0 && d < 520) { // le champion lance une couronne de projectiles (annoncée)
+    const body = e.def.body, vis = this.inView(e);
+    if (e.mini && (e.ringT -= dt) <= 0 && d < 520 && vis) { // le champion lance une couronne de projectiles (annoncée)
       e.ringT = rand(5, 7);
       this.tele(e, 'ring', 0.7, e.x, e.y, 0, 0, 0);
       this.warnRing(e.x, e.y, e.r * 1.6, 0.7, '#c06aff');
@@ -1292,18 +1307,21 @@ export class Run {
       const lat = d < 420 ? 1 : 0.35;
       vx = (nx * 0.72 - ny * e.side * lat) * sp; vy = (ny * 0.72 + nx * e.side * lat) * sp;
     }
-    if (e.ranged && d < 220) { vx = -nx * sp * 0.4; vy = -ny * sp * 0.4; }
+    if (e.ranged && d < 220 && vis) { vx = -nx * sp * 0.4; vy = -ny * sp * 0.4; } // hors de l'écran : il s'approche jusqu'à être vu
     mv.x = vx; mv.y = vy;
     if (e.ranged) {
       e.shootT -= dt;
-      if (e.shootT <= 0 && d < 430 && body === 'golem') { // obus de mortier : la zone d'impact est signalée
+      if (e.shootT <= 0 && d < 430 && vis && body === 'golem') { // obus de mortier : la zone d'impact est signalée
         if (this.acts >= 3 + this.zone.id + this.diffId * 2) { e.shootT = rand(0.4, 0.9); return; }
         this.tele(e, 'mortar', 0.5, p.x, p.y, nx, ny, 58);
         this.acts++;
         mv.x = 0; mv.y = 0;
         return;
       }
-      if (e.shootT <= 0 && d < 430) {
+      if (e.shootT <= 0 && d < 430 && vis) {
+        // tireurs qui visent en même temps : plafonnés (avant : aucune limite, l'écran se remplissait de tirs)
+        if (this.shooting >= 2 + this.zone.id + this.diffId) { e.shootT = rand(0.5, 1.2); return; }
+        this.shooting++;
         const volley = body === 'humanoid';
         this.tele(e, volley ? 'volley' : 'shoot', volley ? 0.55 : 0.4, e.x, e.y, nx, ny, 0);
         mv.x = 0; mv.y = 0;
@@ -1323,7 +1341,7 @@ export class Run {
     if (this.acts >= maxActs) { e.cd = rand(0.3, 0.8); return; }
     switch (body) {
       case 'beast': case 'bird': { // élan : charge en ligne droite vers le joueur
-        if (d < 100 || d > (body === 'bird' ? 340 : 310)) break;
+        if (!vis || d < 100 || d > (body === 'bird' ? 340 : 310)) break;
         const len = d + 20, a = this.tele(e, 'dash', (body === 'bird' ? 0.55 : 0.65) * (e.cdMul < 1 ? 0.85 : 1), e.x, e.y, nx, ny, len);
         a.go = 0.42; a.v = Math.min(680, Math.max(300, len / a.go)) * (e.cdMul < 1 ? 1.15 : 1);
         this.acts++;
@@ -1332,14 +1350,14 @@ export class Run {
       case 'humanoid': { // corps à corps : bond court (les élites chargent de plus loin)
         if (e.ranged) break;
         const max = e.elite ? 300 : 150;
-        if (d < 50 || d > max) break;
+        if (!vis || d < 50 || d > max) break;
         const len = d + 10, a = this.tele(e, 'dash', e.elite ? 0.65 : 0.5, e.x, e.y, nx, ny, len);
         a.go = e.elite ? 0.42 : 0.28; a.v = Math.min(620, Math.max(260, len / a.go));
         this.acts++;
         return;
       }
       case 'crab': { // pas chassé rapide sur le côté
-        if (d < 60 || d > 260) break;
+        if (!vis || d < 60 || d > 260) break;
         let sx = -ny * e.side + nx * 0.5, sy = nx * e.side + ny * 0.5;
         const l = Math.hypot(sx, sy) || 1; sx /= l; sy /= l;
         const a = this.tele(e, 'strafe', 0.45, e.x, e.y, sx, sy, 130);
@@ -1367,7 +1385,7 @@ export class Run {
         return;
       }
       case 'golem': { // les golems d'élite frappent le sol : onde de choc à fuir (portée limitée)
-        if (!e.elite || d > 125) break;
+        if (!e.elite || !vis || d > 125) break;
         this.tele(e, 'stomp', 1.1, e.x, e.y, 0, 0, 150 + e.r); // le temps de sortir du cercle
         this.warnRing(e.x, e.y, e.r * 1.6, 1, '#ff7a3a');
         this.acts++;
@@ -1478,7 +1496,7 @@ export class Run {
     const base = Math.atan2(p.y - e.y, p.x - e.x), spread = volley ? 0.22 : 0.14;
     for (let i = 0; i < n && this.eshots.length < 220; i++) {
       const ang = base + (i - (n - 1) / 2) * spread;
-      this.eshots.push({ x: e.x, y: e.y, z: 20 + e.fly, vx: Math.cos(ang) * 165, vy: Math.sin(ang) * 165, r: 8, dmg: e.dmg * (volley ? 0.6 : 0.8), life: 4 });
+      this.eshots.push({ x: e.x, y: e.y, z: 20 + e.fly, vx: Math.cos(ang) * ESHOT_V, vy: Math.sin(ang) * ESHOT_V, r: 8, dmg: e.dmg * (volley ? 0.6 : 0.8), life: 4 * 165 / ESHOT_V });
     }
   }
 
@@ -1819,8 +1837,17 @@ export class Run {
     const d = this.mythTitan(Math.max(1, Math.round(dmg * (1 - p.armor))), src); // Titan : coup plafonné, attaquant puni
     p.hp -= d;
     this.track.hits++; this.track.dmgTaken += Math.min(d, p.hp + d);
-    p.inv = 0.45;
+    p.inv = HURT_INV;
     this.endCombo(true);
+    // la foule collée au héros recule un peu (pas les boss, à peine les élites) : on n'enchaîne plus les coups sans rien voir
+    for (const e of this.grid.query(p.x, p.y, HURT_PUSH_R + 30)) {
+      if (e.dead || e.boss || e.burrowed) continue;
+      const dx = e.x - p.x, dy = e.y - p.y, dd = Math.hypot(dx, dy) || 1;
+      if (dd > HURT_PUSH_R + e.r) continue;
+      const k = HURT_PUSH * (e.knockMul || 1) * (e.elite ? 0.35 : 1) * (1 - dd / (HURT_PUSH_R + e.r + 1) * 0.5);
+      e.kx += dx / dd * k; e.ky += dy / dd * k;
+    }
+    if (src || d >= p.maxHp * 0.05) this.fx.push({ type: 'ring', x: p.x, y: p.y, r: HURT_PUSH_R * 0.8, life: 0.28, max: 0.28, color: '#ff6a6a' });
     if (src && src.vamp && !src.dead) { // élite vampirique : se soigne en frappant
       const h = Math.round(src.maxHp * 0.12);
       src.hp = Math.min(src.maxHp, src.hp + h);
@@ -2231,7 +2258,8 @@ export class Run {
     this.pickups.push({ type: 'xp', x: e.x, y: e.y, v: xp, spin: Math.random() * 6 });
     const luck = this.base.gold * this.diff.gold * this.wm.gold;
     if (Math.random() < (e.elite ? 1 : 0.06)) this.pickups.push({ type: 'gold', x: e.x + rand(-10, 10), y: e.y + rand(-10, 10), v: Math.max(1, Math.round((1 + z.id * 0.5) * (e.elite ? 8 : 1) * luck)) });
-    if (!this.curse.has('noheart') && Math.random() < 0.0045 * (e.elite ? 8 : 1)) this.pickups.push({ type: 'heart', x: e.x, y: e.y }); // Abysse : sans cœurs
+    const lowHp = this.p.hp < this.p.maxHp * 0.35 && !this.pickups.some(i => i.type === 'heart'); // PV bas et aucun cœur par terre : coup de pouce
+    if (!this.curse.has('noheart') && Math.random() < 0.0045 * (e.elite ? 8 : 1) * (lowHp ? 3 : 1)) this.pickups.push({ type: 'heart', x: e.x, y: e.y }); // Abysse : sans cœurs
     if (Math.random() < 0.003) this.pickups.push({ type: 'magnet', x: e.x, y: e.y });
     if (e.mini) this.miniDown(e);
     if (e.elite) {

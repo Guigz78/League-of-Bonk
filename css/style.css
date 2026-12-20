@@ -827,23 +827,25 @@ button.itile:active { transform: translateY(1px); }
 .hud.cr .hint-bubble b { font: 700 14px/1 var(--fd); letter-spacing: .08em; text-transform: uppercase; color: var(--cy); }
 .hud.cr .hint-bubble em { font-style: normal; font-weight: 600; color: #ff8f9b; }
 /* bandeaux : plaque sombre, filet de couleur en haut, titre en capitales */
-.banner { position: absolute; z-index: 28; left: 0; right: 0; top: 33%; text-align: center; pointer-events: none; opacity: 0; }
+/* sous le chrono et les barres, au-dessus du héros : le bandeau ne cache plus l'action (avant : au tiers de l'écran, sur le
+   héros et les monstres qui arrivent du nord) */
+.banner { position: absolute; z-index: 28; left: 0; right: 0; top: calc(var(--safe-t, 0px) + 160px); text-align: center; pointer-events: none; opacity: 0; }
 .banner.show { animation: banner .9s var(--ease) forwards; opacity: 1; }
-.hud.cr .banner div, .banner div { --bc: var(--acc); display: inline-block; max-width: 92vw; padding: 12px 24px 13px; font: 700 24px/1.1 var(--fd); letter-spacing: .08em; text-transform: uppercase; color: var(--tx);
+.hud.cr .banner div, .banner div { --bc: var(--acc); display: inline-block; max-width: 92vw; padding: 10px 20px 11px; font: 700 20px/1.1 var(--fd); letter-spacing: .08em; text-transform: uppercase; color: var(--tx);
   background: linear-gradient(180deg, rgba(14,18,28,.94), rgba(8,11,18,.9)); border-radius: 0; box-shadow: inset 0 2px 0 var(--bc), inset 0 0 0 1px rgba(255,255,255,.1), 0 10px 30px rgba(0,0,0,.45); text-shadow: none; }
 .hud.cr .banner small, .banner small { display: block; margin-bottom: 4px; font: 700 11px/1.2 var(--fd); letter-spacing: .18em; text-transform: uppercase; color: var(--bc, var(--acc)); text-shadow: none; }
 .banner small img { width: 14px; height: 14px; vertical-align: -2px; }
-.hud.cr .banner.small div { font-size: 16px; padding: 9px 16px 10px; }
-.hud.cr .banner.warn div { --bc: var(--red); }
-.hud.cr .banner.boss div { --bc: var(--red); font-size: 28px; box-shadow: inset 0 2px 0 var(--red), inset 0 0 0 1px rgba(255,77,94,.3), 0 0 40px rgba(255,40,60,.35); }
+.hud.cr .banner.small div { font-size: 15px; padding: 8px 14px 9px; }
+.hud.cr .banner.warn div { --bc: var(--red); font-size: 17px; padding: 8px 16px 9px; }
+.hud.cr .banner.boss div { --bc: var(--red); font-size: 24px; box-shadow: inset 0 2px 0 var(--red), inset 0 0 0 1px rgba(255,77,94,.3), 0 0 40px rgba(255,40,60,.35); }
 .hud.cr .banner.boss .b-title { display: block; margin-top: 4px; font: 600 12px/1.2 var(--fd); font-style: normal; letter-spacing: .16em; color: #ff8f9b; }
 .hud.cr .banner.ot div { --bc: var(--red); background: linear-gradient(180deg, rgba(120,10,24,.95), rgba(60,4,12,.92)); box-shadow: inset 0 2px 0 #ff6a78, 0 0 40px rgba(255,40,60,.5); }
 .hud.cr .banner.portal div { --bc: var(--violet); box-shadow: inset 0 2px 0 var(--violet), inset 0 0 0 1px rgba(168,85,247,.3), 0 0 40px rgba(168,85,247,.4); }
 .hud.cr .banner.altar div { --bc: var(--red); }
-.hud.cr .banner.world div { --bc: var(--acc); font-size: 22px; }
-.hud.cr .banner.evo div { --bc: var(--acc); font-size: 26px; color: var(--acc-hi); box-shadow: inset 0 2px 0 var(--acc), inset 0 0 0 1px rgba(245,180,0,.3), 0 0 40px rgba(245,180,0,.35); }
+.hud.cr .banner.world div { --bc: var(--acc); font-size: 19px; }
+.hud.cr .banner.evo div { --bc: var(--acc); font-size: 22px; color: var(--acc-hi); box-shadow: inset 0 2px 0 var(--acc), inset 0 0 0 1px rgba(245,180,0,.3), 0 0 40px rgba(245,180,0,.35); }
 .hud.cr .banner.evo small { color: var(--tx2); }
-.hud.cr .banner.evo.final div { font-size: 30px; background: linear-gradient(180deg, rgba(70,48,0,.95), rgba(30,20,0,.92)); box-shadow: inset 0 2px 0 var(--acc-hi), inset 0 0 0 1px var(--acc), 0 0 60px rgba(245,180,0,.6); }
+.hud.cr .banner.evo.final div { font-size: 26px; background: linear-gradient(180deg, rgba(70,48,0,.95), rgba(30,20,0,.92)); box-shadow: inset 0 2px 0 var(--acc-hi), inset 0 0 0 1px var(--acc), 0 0 60px rgba(245,180,0,.6); }
 .hud.cr .banner.ult div { --bc: var(--acc); color: var(--acc-hi); }
 .hud.cr .banner.totem { top: 57%; }
 .hud.cr .banner.totem div { --bc: var(--orange); max-width: min(330px, 90vw); padding: 9px 14px 10px; font-size: 14px; }

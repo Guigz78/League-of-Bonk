@@ -3,7 +3,7 @@
 // net (chiffres, flèches, mini-carte, joystick). Le jeu (run.js) ne connaît que :
 // new Gfx(run, canvas), gfx.resize(), gfx.render(dt), gfx.dispose().
 import { THREE, S, TAU, PITCH, clamp, col, backOut } from './kit.js';
-import { World3D, LOOK } from './world.js';
+import { World3D, LOOK, SEE } from './world.js';
 import { Fx } from './fx.js';
 import { Objects } from './objects.js';
 import { Overlay } from './overlay.js';
@@ -89,7 +89,7 @@ export class Gfx {
     this.ms = { x: 0, y: 0, z: 0, rot: 0, scale: 1, flash: 0, freeze: false, mad: false, anim: 0, sq: 0, alpha: 1 };
     // caméra
     this.cam = { x: p.x, y: p.y, lx: 0, ly: 0, z: 1 };
-    this.v3 = new THREE.Vector3();
+    this.v3 = new THREE.Vector3(); this.v3b = new THREE.Vector3();
     this.overlay = new Overlay(this, canvas);
     this.resize();
     if (qLite) this.setLite(true);
@@ -185,6 +185,8 @@ export class Gfx {
     const events = run.events.splice(0);
     for (const ev of events) { this.onEvent(ev); this.fx.onEvent(ev); this.obj.onEvent?.(ev); this.overlay.onEvent(ev); }
     this.updateCamera(dt);
+    this.viewBox();
+    this.seeThrough();
     this.world.follow(this.cam.x, this.cam.y);
     this.world.update(dt, this.t, this.cam.x * S, this.cam.y * S);
     this.mood(dt);
@@ -200,6 +202,29 @@ export class Gfx {
     R.render(this.scene, this.camera);
     this.xray();
     this.overlay.render(dt);
+  }
+
+  // rectangle de sol visible (px du jeu), à la hauteur du héros : les monstres n'attaquent que s'ils sont dedans (run.inView)
+  viewBox() {
+    const cam = this.camera, o = cam.position, v = this.v3, P = this.run.p, [hx, hy] = this.ws(P.x, P.y);
+    const ground = (sx, sy, far) => {
+      v.set(sx / this.vw * 2 - 1, 1 - sy / this.vh * 2, 0.5).unproject(cam).sub(o);
+      if (v.y > -1e-4) return far; // rayon au-dessus de l'horizon : très loin
+      const t = -o.y / v.y; return [(o.x + v.x * t) / S, (o.z + v.z * t) / S];
+    };
+    const L = ground(0, hy, [P.x - 2000, P.y]), R = ground(this.vw, hy, [P.x + 2000, P.y]);
+    const T = ground(hx, 0, [P.x, P.y - 2000]), B = ground(hx, this.vh, [P.x, P.y + 2000]);
+    this.run.view = { x0: L[0] - P.x, x1: R[0] - P.x, y0: T[1] - P.y, y1: B[1] - P.y }; // par rapport au héros
+  }
+
+  // décor qui laisse voir le héros (world.js, SEE) : position du héros dans le tampon WebGL, rayon (~21 % de la hauteur de
+  // l'écran : le héros et les monstres qui l'entourent), profondeur (seul le décor plus proche de la caméra s'efface)
+  seeThrough() {
+    const run = this.run, p = run.p, cv = this.renderer.domElement;
+    if (run.dying) { SEE.v.z = 0; return; }
+    const v = this.v3.set(p.x * S, 24 * S, p.y * S).project(this.camera);
+    const z = -this.v3b.set(p.x * S, 0, p.y * S).applyMatrix4(this.camera.matrixWorldInverse).z;
+    SEE.v.set((v.x + 1) * 0.5 * cv.width, (v.y + 1) * 0.5 * cv.height, cv.height * 0.21, z + 1.2);
   }
 
   // le héros est aussi sur le calque 1 (passes de la silhouette) : seulement ses pièces opaques (l'aura, son halo
@@ -356,6 +381,7 @@ export class Gfx {
       this.renderer.forceContextLoss?.();
     } catch (e) { /* rien */ }
     RIM.c.value.set('#fff4e0'); RIM.w.value = 0.35; RIM.d.value = 0; // menus : reflet neutre
+    SEE.v.set(0, 0, 0, 0); // menus (bandeaux des mondes) : décor entier
     this.c3.remove();
   }
 }

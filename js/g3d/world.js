@@ -290,6 +290,38 @@ const DECO = {
 const PROP_LIGHT = { lantern: [0.6, 1.8, 0, '#a8ffc8', 3.2], vcrystal: [0, 1.4, 0, '#d070ff', 4], tree_crystal: [0, 2.6, 0, '#c070ff', 4.5] };
 
 // ---------- Monde ----------
+// ---------- Décor qui laisse voir le héros ----------
+// Matériau du grand décor (arbres, rochers, tours…) : les parties hautes placées DEVANT le héros (plus près de la caméra)
+// et autour de lui à l'écran deviennent transparentes en pointillés (sans tri, sans coût). On voit le héros et les monstres
+// qui l'entourent au lieu d'une cime d'arbre. SEE.v = (x, y du héros en pixels du tampon WebGL — bas = 0 —, rayon en
+// pixels, profondeur du héros vue de la caméra) ; rayon 0 = effet coupé. Mis à jour à chaque image par le rendu.
+export const SEE = { v: new THREE.Vector4(0, 0, 0, 0) };
+const SEE_H = 0.55; // hauteur au-dessus du pied du décor à partir de laquelle il s'efface (souches, cailloux : jamais)
+function seeMat() {
+  const m = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true });
+  m.onBeforeCompile = sh => {
+    sh.uniforms.uSee = { value: SEE.v };
+    sh.vertexShader = 'varying float vSeeY;\nvarying float vSeeZ;\n' + sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+      vec4 seeW = vec4(transformed, 1.0), seeB = vec4(0.0, 0.0, 0.0, 1.0);
+      #ifdef USE_INSTANCING
+        seeW = instanceMatrix * seeW; seeB = instanceMatrix * seeB;
+      #endif
+      vSeeY = (modelMatrix * seeW).y - (modelMatrix * seeB).y;
+      vSeeZ = -mvPosition.z;`);
+    sh.fragmentShader = `uniform vec4 uSee;\nvarying float vSeeY;\nvarying float vSeeZ;\n` + sh.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+      if (uSee.z > 0.0 && vSeeY > ${SEE_H.toFixed(2)} && vSeeZ < uSee.w) {
+        float sd = length(gl_FragCoord.xy - uSee.xy) / uSee.z;
+        if (sd < 1.0) {
+          float hide = (1.0 - smoothstep(0.5, 1.0, sd)) * 0.8;
+          float n = fract(52.9829189 * fract(dot(floor(gl_FragCoord.xy), vec2(0.06711056, 0.00583715))));
+          if (n < hide) discard;
+        }
+      }`);
+  };
+  m.customProgramCacheKey = () => 'see-through-1';
+  return m;
+}
+
 export class World3D {
   constructor(scene, zone, avoid = [], { banner = null } = {}) {
     this.zone = zone;
@@ -506,10 +538,11 @@ export class World3D {
     for (const p of all) count.set(p.kind + p.v, (count.get(p.kind + p.v) || 0) + 1);
     this.propPool = new Map();
     let lights = 0;
+    const pm = seeMat(); this.mats.push(pm);
     for (const [key, n] of count) {
       const p0 = all.find(p => p.kind + p.v === key), kind = p0.kind, b = new Build(31 + p0.v * 7), r = rng('prop' + this.zone.id + kind + p0.v);
       const h = PROP[kind](b, T0, r);
-      const pool = new Pool(this.group, b.geo(), lowpoly(), n);
+      const pool = new Pool(this.group, b.geo(), pm, n);
       pool.h = h; pool.light = PROP_LIGHT[kind === 'tree' ? 'tree_' + T0.tree : kind];
       if (pool.light) lights += n;
       this.propPool.set(key, pool);

@@ -620,10 +620,11 @@ export class Fx {
     // tirs ennemis : boules rose vif à cœur blanc, halo et ombre (lisibles sur tous les sols)
     for (const s of run.eshots) {
       const k = (s.r || 8) / 8 * (1 + Math.sin(t * 20 + s.x) * 0.08), y = Math.max(0.5, (s.z || 20) * S * 0.6);
-      this.eball.put(s.x * S, y, s.y * S, 0, k * 0.85);
-      this.ecore.put(s.x * S, y, s.y * S, 0, k * 0.85);
-      this.glow3(s.x * S, y, s.y * S, 2.2 * k, '#ff2a5a', 0.8);
-      this.shadow(s.x, s.y, 16 * k, 0.3);
+      // un peu plus gros et plus lumineux qu'avant (0,85 / 2,2) : on les voit venir même au milieu de la mêlée
+      this.eball.put(s.x * S, y, s.y * S, 0, k * 1.08);
+      this.ecore.put(s.x * S, y, s.y * S, 0, k * 1.08);
+      this.glow3(s.x * S, y, s.y * S, 2.9 * k, '#ff2a5a', 0.9);
+      this.shadow(s.x, s.y, 19 * k, 0.38);
       const v = Math.hypot(s.vx, s.vy) || 1;
       this.line(s.x * S, y, s.y * S, (s.x - s.vx / v * 22) * S, y, (s.y - s.vy / v * 22) * S, 0.35 * k, '#ff4a7a', 0.5);
     }

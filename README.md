@@ -13,6 +13,7 @@ Version web installable sur iPhone (PWA) : fonctionne **hors connexion**, sauveg
 - À la mort : une pub permet de revivre une fois par partie.
 - Modes spéciaux (bouton Monde) : **défi de la semaine** (mêmes règles pour tout le monde, change le lundi : monde, difficulté, mission comme « Défendre la marmite », 2 malédictions ; récompense une fois par semaine) et **mode infini** (pas de boss, record par monde).
 - Options → Graphismes « Léger » pour les vieux iPhone.
+- Jeu équitable et lisible : les monstres n'attaquent que s'ils sont à l'écran, nombre de tireurs simultanés plafonné, le décor devant le héros s'efface, les bandeaux restent sous le chrono, la foule recule quand on prend un coup.
 
 ## Lancer en local
 ```
