@@ -23,7 +23,7 @@ const shots = side => p.evaluate(side => {
   const r = window.__lobRun, P = r.p; r.onLevelUp = (t, o, d) => d(o[0]); r.onChest = (c, g, d) => d && d();
   r.enemies.forEach(e => { e.dead = true; }); r.eshots.length = 0; r.update(1 / 30);
   const def = r.zone.monsters.find(m => m.ranged && m.body === 'humanoid'), k = r.zone.monsters.indexOf(def);
-  const e = r.addEnemy(def, k, { x: P.x + side, y: P.y }); e.shootT = 0; e.speed = 0;
+  const e = r.addEnemy(def, k, { x: P.x + side, y: P.y }); e.shootT = 0; e.speed = 0; e.hp = e.maxHp = 1e9; // le héros ne doit pas le tuer avant son tir
   let n = 0; const ef = r.enemyFire.bind(r); r.enemyFire = (en, a) => { if (en === e) n++; ef(en, a); };
   for (let i = 0; i < 180; i++) { P.inv = 9; P.hp = P.maxHp; e.x = P.x + side; e.y = P.y; r.update(1 / 30); }
   r.enemyFire = ef; e.dead = true; return n;
@@ -33,7 +33,7 @@ console.log(`tireur hors de l'écran : ${await shots(330)} salve(s) | à l'écra
 console.log('tireurs en même temps au plus :', await p.evaluate(() => {
   const r = window.__lobRun, P = r.p; r.enemies.forEach(e => { e.dead = true; }); r.update(1 / 30);
   const def = r.zone.monsters.find(m => m.ranged && m.body === 'humanoid'), k = r.zone.monsters.indexOf(def), L = [];
-  for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283, e = r.addEnemy(def, k, { x: P.x + Math.cos(a) * 150, y: P.y + Math.sin(a) * 150 }); e.shootT = 0; e.speed = 0; L.push([e, a]); }
+  for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283, e = r.addEnemy(def, k, { x: P.x + Math.cos(a) * 150, y: P.y + Math.sin(a) * 150 }); e.shootT = 0; e.speed = 0; e.hp = e.maxHp = 1e9; L.push([e, a]); }
   let mx = 0; for (let i = 0; i < 150; i++) { P.inv = 9; P.hp = P.maxHp; for (const [e, a] of L) { e.x = P.x + Math.cos(a) * 150; e.y = P.y + Math.sin(a) * 150; } r.update(1 / 30); mx = Math.max(mx, L.filter(([e]) => !e.dead && e.act && (e.act.kind === 'volley' || e.act.kind === 'shoot')).length); }
   L.forEach(([e]) => { e.dead = true; }); return mx;
 }));
