@@ -1,5 +1,5 @@
-// Moteur façon Megabonk / PokéBonk (monde plat vu de dessus, rendu 3D par js/g3d) : monde ouvert, hordes, armes automatiques,
-// évolutions du champion, autels, coffres, boss géants. Pas de saut : toute attaque s'évite en se déplaçant.
+// Moteur (monde plat vu de dessus, rendu 3D par js/g3d) : monde ouvert, hordes, armes automatiques,
+// évolutions du héros, autels, coffres, boss géants. Pas de saut : toute attaque s'évite en se déplaçant.
 // Difficulté : niveaux Normal / Difficile / Cauchemar par zone, comportements par type de monstre
 // (chaque attaque spéciale est annoncée par l'événement 'enemyTelegraph' avant d'agir), élites à pouvoirs,
 // boss en 3 phases.
@@ -19,7 +19,7 @@ import './arsenal-w2.js'; // armes de Nyx et de Sora (chauves-souris, lance de s
 import './arsenal-w3.js'; // armes de Ragnar et de Gaïa (haches de guerre, cri de guerre, séisme, tourbillon, ronces, esprits, pétales)
 import './arsenal-engineer.js'; // armes de Tess (tourelle, drone d'appui, lance-flammes, mines électriques)
 import './arsenal-monk.js'; // armes de Kenji (poings de fer, paume de ki, vague de chi, dragon de ki)
-import './arsenal-pirate.js'; // armes de Morgane (pistolets, sabre d'abordage, canon, perroquet)
+import './arsenal-pirate.js'; // armes de Bonnie (pistolets, sabre d'abordage, canon, perroquet)
 import { runDiff, curseList, abyssName } from './abyss.js';
 import { specialDiff } from './modes.js'; // défi de la semaine : malédictions imposées
 import { iconImg } from './art.js';
@@ -29,13 +29,13 @@ import { sfx, buzz, music, stopMusic, duckMusic, musicHeat } from './audio.js';
 import { mount, $, esc, fmt } from './ui.js';
 import { EXPE_LEVELS, GIGA } from './data.js';
 import { GIGA_METHODS } from './giga.js';
-import { C1, isUltC1 } from './champions-c1.js'; // champions C1 (Nyx, Sora, Ragnar) : ultimes, effets en cours
-import { C2, isUltC2 } from './champions-c2.js'; // champions C2 (Frida, Gaïa) : ultimes, passifs, effets en cours
+import { C1, isUltC1 } from './champions-c1.js'; // héros C1 (Nyx, Sora, Ragnar) : ultimes, effets en cours
+import { C2, isUltC2 } from './champions-c2.js'; // héros C2 (Frida, Gaïa) : ultimes, passifs, effets en cours
 import { MISSION } from './story-mission.js'; // missions des chapitres de l'histoire (ramasser, tenir, gardes)
 import { MYTH_METHODS } from './mythic.js'; // pouvoirs des objets mythiques
 import { ENG, isUltEng } from './champion-engineer.js'; // Tess l'ingénieure : frappe orbitale
 import { MONK, isUltMonk } from './champion-monk.js'; // Kenji le moine : flux du combo, mille poings
-import { PIR, isUltPir } from './champion-pirate.js'; // Morgane la capitaine pirate : bordée
+import { PIR, isUltPir } from './champion-pirate.js'; // Bonnie la capitaine pirate : bordée
 
 const TAU = Math.PI * 2;
 const SPEED = { blob: 52, humanoid: 64, golem: 40, beast: 78, bird: 80, crab: 70, ghost: 64, worm: 56 };
@@ -52,7 +52,7 @@ const HARD_CAP = 250;   // monstres simultanés au maximum (rendu instancié)
 // bossHp : PV du boss = PV de base × bossHp × zone × difficulté × monde traversé ;
 // z* : renfort par zone (monde 1 à 6) ; st* : renfort par monde déjà traversé dans la partie ;
 // carry* : renfort selon le temps total de la partie (s)
-// WMUL : multiplicateur de dégâts par arme (équilibrage des classes : chaque champion commence avec la sienne)
+// WMUL : multiplicateur de dégâts par arme (équilibrage des classes : chaque héros commence avec la sienne)
 export const WMUL = { arrows: 0.82, beam: 1.3, sword: 1.25, scythe: 1.1 };
 // hp / dmg : PV et dégâts de tous les monstres (compensent la puissance des évolutions d'armes, raretés et combos)
 export const BAL = { xpA: 4, xpB: 6, xpE: 1.8, comboXp: 0.1, hp: 1.45, dmg: 1.22, bossHp: 50, bossDmg: 1.4, zHp: 0.5, zDmg: 0.25, zBoss: 1.1, stHp: 1.15, stDmg: 1.0, stBoss: 2.35, carryHp: 300, carryDmg: 700 };
@@ -72,7 +72,7 @@ const OT_STEP = 15;     // secondes entre deux niveaux de folie après le chrono
 const DOOM_LV = 7;      // à partir de ce niveau de folie (1 min 30 après le chrono), le monde s'effondre
 const SWEEP_ARC = 3.5;  // le rayon tournant du boss balaie ~200°
 const SWEEP_LEN = 270, BOSS_WAVE = 300; // portées limitées du rayon et des ondes du boss : on esquive en s'éloignant
-const WORLD_SHORT = ['Vallée', 'Jungle', 'Rivière', 'Pics Gelés', 'Marais', 'Néant'];
+const WORLD_SHORT = ['Vallée', 'Jungle', 'Rivière', 'Pics Gelés', 'Marais', 'Grand Rien'];
 // ---------- Expédition en 3 niveaux et giga boss (réglages exportés : le simulateur d'équilibrage peut les modifier) ----------
 // LEVELS : renfort propre à chaque niveau, en plus de BAL.st* (monde traversé) et du monde lui-même : hp / dmg des monstres,
 // spawn = cadence d'apparition, cap = monstres simultanés en plus, elite = intervalle entre deux élites, mods = pouvoirs
@@ -99,7 +99,7 @@ export const GB = {
 };
 // Vol de vie (exporté : le simulateur d'équilibrage peut le modifier). Soin par seconde plafonné à rate × vol de vie
 // (en part des PV max, au plus cap = 6 %/s, atteint vers 30 %) : plus on en a, plus il soigne, même dans une horde.
-// max = plafond du vol de vie, base = talent de tous les champions, dag = en plus sur les coups des dagues évoluées
+// max = plafond du vol de vie, base = talent de tous les héros, dag = en plus sur les coups des dagues évoluées
 // (Mille lames), sun = Cœur de soleil (aura évoluée, qui soigne en brûlant) : relève le plafond comme ce vol de vie.
 // Équilibrage (simulateur, 312 parties) : boss du monde 1 vaincu 86 %, monde 2 51 % (sans ces ajouts : 85 % et 49 %) ;
 // bot qui prend le vol de vie en priorité (~21 %) : 83 % et 44 %, il tient mieux mais tue moins vite.
@@ -140,7 +140,7 @@ const WLINES = {
   snowball: [D_('Dégâts par boule'), CD(), ['n', 'Boules', fN], ['R', 'Zone', fI]],
   scythe: [D_(), ['ls', 'Vol de vie', v => (v ? pctS(v, false) : 'non')], CD(), ['R', 'Portée', fI], ['arc', 'Arc', v => (v >= TAU - 0.01 ? 'tout autour' : num(v * 180 / Math.PI) + NB + '°')]],
 };
-// projectiles -> arme qui les tire (victimes par arme, run.track.weaponKills) ; la flèche de cristal évoluée vient des flèches
+// projectiles -> arme qui les tire (victimes par arme, run.track.weaponKills) ; la flèche géante évoluée vient des flèches
 const SHOT_W = { arrow: 'arrows', boom: 'boomerang', dagger: 'daggers', snow: 'snowball' };
 const wlines = id => WLINES[id] || WX[id]?.lines; // lignes des cartes : armes de base puis armes des arsenaux
 const WSIZE = { beam: 'w', sword: 'R', orbs: 'R', aura: 'R', lightning: 'R', boomerang: 'R', shrooms: 'R', frost: 'R', snowball: 'R', scythe: 'R' };
@@ -225,8 +225,8 @@ export class Run {
       tv: {}, bv: {}, tr: {}, // valeurs cumulées des tomes / bénédictions (selon la rareté des cartes), rareté max par tome
     };
     // rareté des cartes : chance (trèfle, fortune de l'équipement, totem maudit) ; relances et « passer »
-    this.luck0 = (has('trefle') ? 0.35 : 0) + Math.max(0, st.gold - 1 - (this.cls.goldPct || 0)) * 0.5; // le Butin de Morgane n'en donne pas
-    const cml = masteryOf(save.mastery?.[this.cls.id]); // niveau du champion (1 à 10) et étoiles : bonus spéciaux
+    this.luck0 = (has('trefle') ? 0.35 : 0) + Math.max(0, st.gold - 1 - (this.cls.goldPct || 0)) * 0.5; // le Butin de Bonnie n'en donne pas
+    const cml = masteryOf(save.mastery?.[this.cls.id]); // niveau du héros (1 à 10) et étoiles : bonus spéciaux
     this.perk = masteryPerks(cml.lv, cml.stars);
     this.rerolls = REROLLS + this.perk.reroll; this.skips = SKIPS; // niveau 5 : une relance de plus
     this.p.ult = this.perk.ult; this.p.shieldHit = this.perk.shield ? 1 : 0; // niveau 7 : ultime à moitié ; niveau 6 : garde
@@ -255,7 +255,7 @@ export class Run {
     this.events = []; // événements pour le rendu (coups, morts, sauts...), vidés à chaque image par gfx
     // expédition : monde courant dans la partie, temps total, mondes nettoyés, butin, totems activés
     this.stage = 0; this.runTime = 0; this.cleared = []; this.loot = []; this.heat = 0;
-    this.lootLuck = this.perk.loot; // chance d'améliorer le rang de chaque coffre de butin (totem maudit, niveau 9 du champion)
+    this.lootLuck = this.perk.loot; // chance d'améliorer le rang de chaque coffre de butin (totem maudit, niveau 9 du héros)
     this.runHp = 1;           // PV des monstres pour le reste de la partie (totem maudit)
     // suivi de la partie (contrat run.track) : lu à la fin par les défis, la maîtrise (L2) et la Saison (L1).
     // worlds = mondes vaincus (boss tués), maxWorld = dernier monde atteint, chests = coffres de butin ramassés,
@@ -279,7 +279,7 @@ export class Run {
   // (re)met en place le monde courant : au départ et à chaque passage de portail
   setupWorld() {
     const z = this.zone, D = this.diff;
-    if (this.perk?.shield && this.p) this.p.shieldHit = 1; // niveau 6 du champion : la garde revient à chaque monde
+    if (this.perk?.shield && this.p) this.p.shieldHit = 1; // niveau 6 du héros : la garde revient à chaque monde
     this.duration = Math.round(ZONE_TIME[z.id] * (this.curse.has('short') ? 0.8 : 1)); // Abysse : chrono court
     this.time = 0;
     this.enemies = []; this.shots = []; this.eshots = []; this.fx = []; this.pickups = []; this.texts = []; this.mines = []; this.parts = []; this.waves = [];
@@ -294,7 +294,7 @@ export class Run {
     this.eliteGap = (z.id ? 30 : 34) * D.elite * LV.elite;
     this.swarms = [0.25, 0.46, 0.66, 0.85].map(f => f * this.duration);
     this.swarmN = 0;
-    // rythme des vagues (calme -> montée -> pic -> répit) et champion de mi-parcours (~55 % du chrono)
+    // rythme des vagues (calme -> montée -> pic -> répit) et héros de mi-parcours (~55 % du chrono)
     this.phase = 'calm'; this.spikeT = 0; this.breathT = 0;
     this.miniAt = this.duration * 0.55; this.miniDone = false; this.mini = null;
     this.cap = Math.min(HARD_CAP - 10, Math.round((150 + z.id * 16 + this.stage * 12 + LV.cap) * (1 + (D.spawn - 1) * 0.6)));
@@ -358,7 +358,7 @@ export class Run {
         <div class="bossbar" id="bossbar" hidden><div class="bn" id="bossName"></div><div class="hpbar"><div class="fill"></div><i class="ph" style="left:60%"></i><i class="ph" style="left:30%"></i><span></span></div></div>
         <div class="minibar" id="minibar" hidden><div class="mb-n" id="miniName"></div><div class="mb-bar"><i id="miniFill"></i></div></div>
         <div class="banner" id="banner"></div>
-        ${!save.tutorialDone || save.stats.runs > 4 ? '' : '<div class="hint-bubble" id="hintBubble">Glissez le doigt pour courir : votre champion attaque tout seul !<br>Sortez des <em>zones rouges</em> avant qu\'elles n\'explosent.</div>'}
+        ${!save.tutorialDone || save.stats.runs > 4 ? '' : '<div class="hint-bubble" id="hintBubble">Glissez le doigt pour courir : votre héros attaque tout seul !<br>Sortez des <em>zones rouges</em> avant qu\'elles n\'explosent.</div>'}
         <button class="ult-btn" id="ultBtn" aria-label="${esc(u.name)}">${iconImg(u.icon, 32)}<svg class="ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16"/></svg><small>${esc(u.name)}</small></button>
       </div>
     </div>`);
@@ -617,7 +617,7 @@ export class Run {
       xpMul: (1 + 0.15 * (t.wisdom || 0) + 0.2 * (b.xp || 0)) * this.bXp * (1 + I.xp) * (save.pet === 'plume' ? 1.15 : 1), // Plume : +15 %
       area: (1 + 0.12 * (t.area || 0)) * (1 + I.area),
       maxHp: Math.round(B.hp * (1 + 0.2 * (t.vital || 0) + 0.15 * (b.hp || 0)) * (1 + 0.15 * evo)),
-      // vol de vie : talent des champions + équipement et Boutique + tome, autels, fiole de sang (plafond LS.max)
+      // vol de vie : talent des héros + équipement et Boutique + tome, autels, fiole de sang (plafond LS.max)
       lifesteal: Math.min(LS.max, LS.base + I.lifesteal + 0.03 * (t.vamp || 0) + 0.03 * (b.vamp || 0) + this.bLs),
     };
   }
@@ -635,7 +635,7 @@ export class Run {
   // (dmg = dégâts par coup avant critique, cd = recharge en s, n = nombre de projectiles, R = taille…)
   // x = l'arme elle-même ({ rb : bonus de rareté, evo : évoluée }) quand on la connaît
   wstats(id, lv, p = this.p, x = null) {
-    // wpnMul / wpnCd : bonus du champion sur sa propre arme de départ quand elle est partagée (dagues de Sora, givre de Frida…)
+    // wpnMul / wpnCd : bonus du héros sur sa propre arme de départ quand elle est partagée (dagues de Sora, givre de Frida…)
     const A = p.atk * p.dmgMul * (1 + (x?.rb || 0)) * (WMUL[id] || 1) * (id === this.cls.weapon && this.cls.wpnMul || 1), ar = p.area, h = p.haste * (id === this.cls.weapon && this.cls.wpnCd || 1), L = k => (lv >= k ? 1 : 0);
     if (WX[id]) return WX[id].stats({ A, ar, h, L, lv, E: !!x?.evo, p, run: this }); // armes des arsenaux (weapons-reg.js)
     if (x?.evo) switch (id) { // armes évoluées : bien plus fortes, et un comportement à part (updateWeapons)
@@ -718,7 +718,7 @@ export class Run {
     const ev = this.evoReady();
     if (ev.length) { out.push(this.evoCard(ev[Math.floor(Math.random() * ev.length)])); if (n === 1) return out; }
     for (const w of p.weapons) if (w.lv < MAX_LEVEL) cands.push({ kind: 'weapon', id: w.id, lv: w.lv + 1, wgt: 3 });
-    // armes et tomes verrouillés (Défis) : jamais proposés ; l'arme de départ du champion reste toujours ouverte
+    // armes et tomes verrouillés (Défis) : jamais proposés ; l'arme de départ du héros reste toujours ouverte
     if (p.weapons.length < MAX_WEAPONS) for (const id of Object.keys(WEAPONS)) if (!p.weapons.find(w => w.id === id) && canPickWeapon(id, this.cls.id)) cands.push({ kind: 'weapon', id, lv: 1, wgt: 1.6 });
     for (const [id, lv] of Object.entries(p.tomes)) if (lv < MAX_LEVEL) cands.push({ kind: 'tome', id, lv: lv + 1, wgt: 2 });
     if (Object.keys(p.tomes).length < MAX_TOMES) for (const id of Object.keys(TOMES)) if (!p.tomes[id] && canPickTome(id)) cands.push({ kind: 'tome', id, lv: 1, wgt: 1.3 });
@@ -877,7 +877,7 @@ export class Run {
     this.fx.push({ type: 'ring', x: p.x, y: p.y, r: R, life: 0.8, max: 0.8, color: col });
     if (final) this.fx.push({ type: 'ring', x: p.x, y: p.y, r: R * 1.4, life: 1.1, max: 1.1, color: '#ffffff' });
     for (const e of this.grid.query(p.x, p.y, R)) if (!e.boss) { e.kx += (e.x - p.x) * 4; e.ky += (e.y - p.y) * 4; }
-    this.banner(final ? `<small>Forme ultime !</small>${esc(ev.name)}` : `<small>Votre champion évolue ! · stade ${p.evo + 1}/${evs.length}</small>${esc(ev.name)}`, final ? 3200 : 2600, final ? 'evo final' : 'evo');
+    this.banner(final ? `<small>Forme ultime !</small>${esc(ev.name)}` : `<small>Votre héros évolue ! · stade ${p.evo + 1}/${evs.length}</small>${esc(ev.name)}`, final ? 3200 : 2600, final ? 'evo final' : 'evo');
     this.emit('evolve', { evo: p.evo, x: p.x, y: p.y, final, aura: ev.aura || null });
     this.renderEvo();
     this.shake = Math.max(this.shake, 3 + 4 * k);
@@ -935,11 +935,11 @@ export class Run {
     if (p.regen) p.hp = Math.min(p.maxHp, p.hp + p.regen * dt);
     this.updateHeal(dt);
     if (this.myth.meteor) this.updateMyth(dt); // Pluie d'étoiles (objet mythique)
-    if (this.c1d || this.c1f) this.tickC1(dt); // champions C1 : danse des ombres, fureur en cours
-    if (this.c2w || this.c2t || this.cls.regenPct) this.tickC2(dt); // champions C2 : sève de Gaïa, hiver éternel, épines
+    if (this.c1d || this.c1f) this.tickC1(dt); // héros C1 : danse des ombres, fureur en cours
+    if (this.c2w || this.c2t || this.cls.regenPct) this.tickC2(dt); // héros C2 : sève de Gaïa, hiver éternel, épines
     if (this.engU) this.tickEng(dt); // Tess : frappe orbitale en cours
     if (this.cls.flow || this.mku) this.tickMonk(dt); // Kenji : flux du combo, mille poings en cours
-    if (this.pirU) this.tickPir(dt); // Morgane : bordée en cours
+    if (this.pirU) this.tickPir(dt); // Bonnie : bordée en cours
 
     this.spawn(dt);
     this.grid.clear();
@@ -1046,15 +1046,15 @@ export class Run {
     return k;
   }
 
-  // champion de mi-parcours : un gros élite à 2 pouvoirs, avec sa barre de vie en haut de l'écran
+  // héros de mi-parcours : un gros élite à 2 pouvoirs, avec sa barre de vie en haut de l'écran
   spawnMini() {
     this.miniDone = true;
     const p = this.p, mons = this.zone.monsters, a = Math.atan2(p.face.y, p.face.x) + rand(-0.9, 0.9), lim = HALF - 150;
     const e = this.mini = this.addEnemy(mons[4], 4, { elite: true, mini: true, x: clamp(p.x + Math.cos(a) * 440, -lim, lim), y: clamp(p.y + Math.sin(a) * 440, -lim, lim) });
     this.emit('elite', { e }); this.emit('miniBoss', { e });
     const mb = $('#minibar');
-    if (mb) { mb.hidden = false; $('#miniName').innerHTML = `<em>Champion</em>${esc(e.name)}`; }
-    this.banner(`<small>Un champion de la horde arrive !</small><span class="tag elite">CHAMPION</span>${esc(e.name)}`, 2200, 'boss mini');
+    if (mb) { mb.hidden = false; $('#miniName').innerHTML = `<em>Chef</em>${esc(e.name)}`; }
+    this.banner(`<small>Un chef de la horde arrive !</small><span class="tag elite">CHEF</span>${esc(e.name)}`, 2200, 'boss mini');
     this.shake = Math.max(this.shake, 6);
     sfx('honk'); sfx('alarm'); buzz(40);
     return e;
@@ -1295,7 +1295,7 @@ export class Run {
     const mv = this.mv, p = this.p;
     if (e.act) return this.enemyAct(e, e.act, dt, nx, ny, d, sp);
     const body = e.def.body, vis = this.inView(e);
-    if (e.mini && (e.ringT -= dt) <= 0 && d < 520 && vis) { // le champion lance une couronne de projectiles (annoncée)
+    if (e.mini && (e.ringT -= dt) <= 0 && d < 520 && vis) { // le chef lance une couronne de projectiles (annoncée)
       e.ringT = rand(5, 7);
       this.tele(e, 'ring', 0.7, e.x, e.y, 0, 0, 0);
       this.warnRing(e.x, e.y, e.r * 1.6, 0.7, '#c06aff');
@@ -1877,7 +1877,7 @@ export class Run {
       if (d > R + e.r) return Infinity;
       let s = d;
       if (mv && d > 1) s *= 1 - 0.22 * (dx * fx + dy * fy) / d;
-      if (e.elite) s = s * 0.4 - 80;                 // élites (et champion) prioritaires
+      if (e.elite) s = s * 0.4 - 80;                 // élites (et chef) prioritaires
       if (e.act && e.act.stage === 0) s -= 25;       // il prépare une attaque
       return s;
     };
@@ -1940,7 +1940,7 @@ export class Run {
             if (i === 0) sfx('pew');
             this.shots.push({ type: 'arrow', x: p.x, y: p.y, z: 30, vx: Math.cos(a) * 560, vy: Math.sin(a) * 560, r: 8, dmg: S.dmg, pierce: S.pierce, life: 0.9, hit: new Set() });
           }
-          // évoluée (Pluie de flèches) : une salve sur 3 tire aussi une flèche de cristal géante
+          // évoluée (Pluie de flèches) : une salve sur 3 tire aussi une flèche géante
           if (E && (w.vol = (w.vol || 0) + 1) % 3 === 0) this.shots.push({ type: 'crystal', x: p.x, y: p.y, z: 30, vx: Math.cos(ang) * 760, vy: Math.sin(ang) * 760, r: 24, dmg: S.big, pierce: 999, life: 0.85, hit: new Set(), evo: true });
           break;
         }
@@ -2161,7 +2161,7 @@ export class Run {
         }
         const v = Math.hypot(s.vx, s.vy) || 1;
         this.hitEnemy(e, s.dmg, { knock: s.big ? 0 : 90, kx: s.vx / v, ky: s.vy / v, ls: s.ls });
-        if (s.freeze && !e.boss) e.freeze = 2;
+        if (s.freeze && !e.boss) { e.freeze = 2; e.dizzyT = this.runTime + 2; } // étourdi (étoiles, pas de glace)
         if (s.pierce-- <= 0) { s.life = 0; break; }
       }
     }
@@ -2210,7 +2210,7 @@ export class Run {
     }
     if (!raw) this.mythReap(e); // Faucheuse : exécution sous 20 % de PV
     if (e.hp <= 0) this.kill(e, raw ? { raw: true } : o);
-    else if (!raw) this.mythEcho(e, dmg0, o); // Écho du Néant : seconde frappe
+    else if (!raw) this.mythEcho(e, dmg0, o); // Double bonk : seconde frappe
   }
 
   // ---------- Effets des objets légendaires ----------
@@ -2266,7 +2266,7 @@ export class Run {
     if (e.mini) this.miniDown(e);
     if (e.elite) {
       this.dropChest(e.x, e.y); sfx('honk'); this.hitStop = 0.08;
-      // coffre de butin (à ouvrir après la partie) : surtout en bois, meilleur en Difficile / Cauchemar (le champion a le sien)
+      // coffre de butin (à ouvrir après la partie) : surtout en bois, meilleur en Difficile / Cauchemar (le chef a le sien)
       if (!e.mini && Math.random() < 0.35) {
         const d = this.diffId, x = Math.random(), gold = 0.07 + 0.065 * d, silver = 0.28 + 0.085 * d;
         this.dropLoot(e.x + rand(-30, 30), e.y + rand(20, 40), x < gold ? 2 : x < gold + silver ? 1 : 0);
@@ -2276,7 +2276,7 @@ export class Run {
     if (e.def.body === 'blob' && !e.gen && !e.boss && !e.elite && this.enemies.length < HARD_CAP - 2) this.split(e);
   }
 
-  // le champion de mi-parcours est vaincu : butin garanti (coffre de butin en argent ou mieux), or, grosse gemme
+  // le héros de mi-parcours est vaincu : butin garanti (coffre de butin en argent ou mieux), or, grosse gemme
   miniDown(e) {
     const z = this.zone, p = this.p;
     this.mini = null;
@@ -2288,7 +2288,7 @@ export class Run {
     this.dropLoot(e.x + rand(-30, 30), e.y + rand(30, 50), x < gold ? 2 : x < 0.6 + gold ? 1 : 0);
     this.fx.push({ type: 'ring', x: e.x, y: e.y, r: 260, life: 0.6, max: 0.6, color: '#c06aff' });
     this.emit('miniDeath', { e, x: e.x, y: e.y });
-    this.banner(`<small>${esc(e.name)}</small>Champion vaincu !`, 1800, 'mini down');
+    this.banner(`<small>${esc(e.name)}</small>Chef vaincu !`, 1800, 'mini down');
     this.shake = Math.max(this.shake, 10); buzz(60);
     p.ult = Math.min(100, p.ult + 20);
   }
@@ -2379,7 +2379,7 @@ export class Run {
   // ---------- Butin (coffres ouverts après la partie) ----------
   // le totem maudit et le trèfle peuvent faire monter le coffre d'un rang
   lootTier(t) {
-    const up = Math.min(0.9, this.lootLuck + (this.cls.lootUp || 0) + (this.boosts.includes('trefle') ? 0.35 : 0)); // lootUp : Butin de Morgane
+    const up = Math.min(0.9, this.lootLuck + (this.cls.lootUp || 0) + (this.boosts.includes('trefle') ? 0.35 : 0)); // lootUp : Butin de Bonnie
     return Math.min(LOOT_TIERS.length - 1, t + (up > 0 && Math.random() < up ? 1 : 0));
   }
 
@@ -2515,9 +2515,9 @@ export class Run {
         this.wm.elite *= 0.5;
         this.nextElite = Math.min(this.nextElite, this.time + this.eliteGap * this.wm.elite);
         const a = Math.random() * TAU;
-        this.spawnElite({ x: p.x + Math.cos(a) * 420, y: p.y + Math.sin(a) * 420, why: 'Le totem appelle un champion !' });
+        this.spawnElite({ x: p.x + Math.cos(a) * 420, y: p.y + Math.sin(a) * 420, why: 'Le totem appelle un chef !' });
         this.paused = true; this.joy = null; this.look = null;
-        this.onLevelUp('Totem des Champions', this.boonChoices(), done, 'Choisissez une bénédiction');
+        this.onLevelUp('Totem des Chefs', this.boonChoices(), done, 'Choisissez une bénédiction');
         break;
       }
       case 'maudit':
@@ -2701,11 +2701,11 @@ export class Run {
     sfx('ult'); buzz(50);
     const A = p.atk * p.dmgMul * (1 + p.evo * 0.3);
     this.ultFlash = 0.5;
-    if (isUltC1(this.cls.ult)) this.ultC1(A); // champions C1 : festin de sang, danse des ombres, fureur
-    else if (isUltC2(this.cls.ult)) this.ultC2(A); // champions C2 : hiver éternel, colère de la forêt
+    if (isUltC1(this.cls.ult)) this.ultC1(A); // héros C1 : festin de sang, danse des ombres, fureur
+    else if (isUltC2(this.cls.ult)) this.ultC2(A); // héros C2 : hiver éternel, colère de la forêt
     else if (isUltEng(this.cls.ult)) this.ultEng(A); // Tess : frappe orbitale
     else if (isUltMonk(this.cls.ult)) this.ultMonk(A); // Kenji : mille poings
-    else if (isUltPir(this.cls.ult)) this.ultPir(A); // Morgane : bordée
+    else if (isUltPir(this.cls.ult)) this.ultPir(A); // Bonnie : bordée
     else if (this.cls.ult === 'nova') {
       const R = 300 * p.area;
       this.fx.push({ type: 'ring', x: p.x, y: p.y, r: R, life: 0.6, max: 0.6, color: '#ffd54a' });
@@ -2798,7 +2798,7 @@ export class Run {
       : fight ? (this.boss.giga ? 'Battez le giga boss !' : 'Battez le boss !')
       : ot ? `Folie niv. ${this.otLevel}`
       : left < 30 ? 'Folie imminente !'
-      : this.mini && !this.mini.dead ? 'Battez le champion !'
+      : this.mini && !this.mini.dead ? 'Battez le chef !'
       : this.phase === 'build' && this.swarms.length && this.swarms[0] - this.time < 8 ? 'Une horde approche !'
       : this.phase === 'breather' ? 'Répit…'
       : this.time < MSG_T ? 'Survivez et montez de niveau !'
@@ -2869,13 +2869,13 @@ Object.assign(Run.prototype, MISSION);
 Object.assign(Run.prototype, MYTH_METHODS);
 // giga boss du niveau 3 (js/giga.js) : invocation, phases, attaques, victoire de l'expédition
 Object.assign(Run.prototype, GIGA_METHODS);
-// champions C1 (Nyx, Sora, Ragnar) : ultimes et effets en cours (js/champions-c1.js)
+// héros C1 (Nyx, Sora, Ragnar) : ultimes et effets en cours (js/champions-c1.js)
 Object.assign(Run.prototype, C1);
-// champions C2 (Frida, Gaïa) : ultimes, passifs et effets en cours (js/champions-c2.js)
+// héros C2 (Frida, Gaïa) : ultimes, passifs et effets en cours (js/champions-c2.js)
 Object.assign(Run.prototype, C2);
 // Tess l'ingénieure : frappe orbitale (js/champion-engineer.js)
 Object.assign(Run.prototype, ENG);
 // Kenji le moine : flux du combo, mille poings (js/champion-monk.js)
 Object.assign(Run.prototype, MONK);
-// Morgane la capitaine pirate : bordée (js/champion-pirate.js)
+// Bonnie la capitaine pirate : bordée (js/champion-pirate.js)
 Object.assign(Run.prototype, PIR);

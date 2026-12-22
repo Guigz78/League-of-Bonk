@@ -144,7 +144,7 @@ b, strong { font-weight: 600; }
 .badge { position: absolute; top: 9px; left: calc(50% + 7px); width: 8px; height: 8px; background: var(--red); box-shadow: 0 0 0 2px var(--bg); }
 .badge.count { width: auto; min-width: 16px; height: 16px; top: 6px; padding: 0 4px; font: 600 12.5px/16px var(--fd); font-style: normal; color: #fff; text-align: center; }
 
-/* ---------- Accueil : vitrine du champion ---------- */
+/* ---------- Accueil : vitrine du héros ---------- */
 .showcase { position: relative; display: grid; grid-template-columns: 46% 1fr; align-items: center; gap: 12px; min-height: 212px; padding: 0 4px 0 0; }
 .sc-stage { position: relative; height: 212px; display: grid; place-items: end center; }
 .sc-stage::before { content: ''; position: absolute; left: 6%; right: 6%; bottom: 10px; height: 46px; background: radial-gradient(closest-side, rgba(103,217,214,.22), transparent); }
@@ -214,7 +214,7 @@ b, strong { font-weight: 600; }
 .z-stars .zs.on { background: var(--dc); }
 .start { display: inline-block; align-self: flex-start; padding: 2px 6px; font: 600 11.5px/1.2 var(--fd); font-style: normal; color: var(--acc-ink); background: var(--acc); }
 
-/* fiche du champion (onglet Équipement) : version compacte */
+/* fiche du héros (onglet Équipement) : version compacte */
 .hero-card { display: flex; gap: 12px; align-items: center; padding: 8px 14px 8px 4px; }
 .hc-sprite { position: relative; width: 92px; height: 104px; flex: none; }
 .hc-sprite canvas { width: 92px; height: 104px; display: block; }
@@ -399,7 +399,7 @@ b, strong { font-weight: 600; }
 .bp-opt em { font: 600 16px var(--fd); font-style: normal; color: var(--tx2); }
 .bp-empty { margin: 0; padding: 12px; background: var(--bg1); font-size: 14px; }
 
-/* ---------- Choix du champion ---------- */
+/* ---------- Choix du héros ---------- */
 .class-select { height: 100%; overflow-x: hidden; overflow-y: auto; display: flex; flex-direction: column; padding: calc(var(--safe-t) + 12px) 16px 0;
   background: radial-gradient(110% 45% at 50% 18%, #4f303f 0%, var(--bg) 70%); -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; }
 .title-logo { display: flex; flex-direction: column; align-items: center; margin: 12px 0 4px; font-family: var(--fd); font-weight: 700; line-height: .9; }
@@ -442,7 +442,7 @@ b, strong { font-weight: 600; }
 .cs-spell b { font: 600 15px var(--fd); }
 .cs-spell small { display: block; color: var(--tx2); font-size: 13px; line-height: 1.3; }
 .cs-spell.k-ult { box-shadow: inset 2px 0 0 var(--acc); }
-.cs-spell.k-pas { box-shadow: inset 2px 0 0 var(--cy); } /* passif du champion (Nyx, Sora, Ragnar…) */
+.cs-spell.k-pas { box-shadow: inset 2px 0 0 var(--cy); } /* passif du héros (Nyx, Sora, Ragnar…) */
 .cs-foot { position: sticky; bottom: 0; z-index: 2; margin: 12px -16px 0; padding: 14px 16px calc(var(--safe-b) + 14px); display: flex; gap: 8px; background: linear-gradient(180deg, rgba(48,27,39,0), var(--bg) 26%); }
 .cs-foot .btn.primary { flex: 1; }
 .cs-note { text-align: center; color: var(--tx3); font-size: 13px; margin: 12px 0 0; }
@@ -572,7 +572,7 @@ button.itile:active { transform: translateY(1px); }
 .iu-cost.bad { color: #ffa39d; }
 .it-salv { width: 100%; margin-top: 10px; }
 
-/* fiche complète du champion */
+/* fiche complète du héros */
 .hstats { display: flex; flex-direction: column; gap: 1px; background: var(--ln); border: 1px solid var(--ln); }
 .hs { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 12px; background: var(--bg1); }
 .hs img { width: 18px; height: 18px; }
@@ -1400,7 +1400,7 @@ button.itile:active { transform: translateY(1px); }
 .chest-grid.few.n3 .cg-card small { font-size: 12.5px; }
 
 /* ===== Gameplay : ajouts HUD ===== */
-/* (combo, barre du champion de mi-parcours, gaucher ; le style général du HUD est ailleurs) */
+/* (combo, barre du héros de mi-parcours, gaucher ; le style général du HUD est ailleurs) */
 .hud .combo { position: absolute; right: calc(var(--safe-r) + 12px); top: calc(var(--safe-t) + 214px); min-width: 74px; padding: 4px 8px 6px; text-align: right; pointer-events: none;
   font-family: var(--fd); color: #fff; background: linear-gradient(90deg, rgba(48,27,39,0), rgba(48,27,39,.62) 35%); border-right: 2px solid var(--acc); }
 .hud .combo[hidden] { display: none; }
@@ -1413,7 +1413,7 @@ button.itile:active { transform: translateY(1px); }
 .hud .combo.max b { color: #ff8a3c; }
 .hud .combo.pop { animation: comboPop .22s ease-out; }
 @keyframes comboPop { 0% { transform: scale(1.35); } 100% { transform: scale(1); } }
-/* champion de mi-parcours : même dessin que la barre du boss, en violet et plus court */
+/* héros de mi-parcours : même dessin que la barre du boss, en violet et plus court */
 .hud .minibar { position: relative; margin: 8px 112px 0 calc(var(--safe-l) + 12px); max-width: 320px; pointer-events: none; font-family: var(--fd); color: var(--tx); text-align: left; }
 .hud .minibar[hidden] { display: none; }
 .hud .minibar .mb-n { display: block; margin-bottom: 4px; font: 600 13px/1.1 var(--fd); text-shadow: 0 1px 2px rgba(0,0,0,.8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1509,7 +1509,7 @@ button.itile:active { transform: translateY(1px); }
 .df-got-r > span { flex: 1; min-width: 0; }
 .df-got-r b { display: block; font: 600 15px var(--fd); }
 
-/* écran des champions : verrou, pastille de maîtrise, cadre doré (maîtrise 30) */
+/* écran des héros : verrou, pastille de maîtrise, cadre doré (maîtrise 30) */
 .cs-tab.locked img { filter: grayscale(1) brightness(.55); }
 .cs-tab.locked span { color: var(--tx3); }
 .cs-lk { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: 20px; height: 20px; background: var(--bg0); }
@@ -1610,14 +1610,14 @@ button.itile:active { transform: translateY(1px); }
   .ab-btn { height: 34px; }
 }
 .diff-tag.ab { color: #8a9aff; }
-/* onglets des champions : jamais plus larges que l'écran (3 à 5 champions, iPhone SE) : image au-dessus du nom */
+/* onglets des héros : jamais plus larges que l'écran (3 à 5 héros, iPhone SE) : image au-dessus du nom */
 .cs-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .cs-tab { flex-direction: column; justify-content: center; gap: 2px; height: 66px; padding: 4px 2px; }
 .cs-tab > img { width: 36px; height: 36px; }
 .cs-tab span { max-width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 370px) { .cs-tab { font-size: 12.5px; } }
 /* ===== L1 : saison « Pass d'expédition », quêtes de la semaine, calendrier de 20 jours, succès, titres ===== */
-/* accueil : titre sous le nom du champion */
+/* accueil : titre sous le nom du héros */
 .sc-title { display: inline-flex; align-items: center; gap: 5px; min-height: 26px; max-width: 100%; margin-top: 2px; font: 600 13px/1 var(--fd); color: var(--acc); }
 .sc-title img { width: 12px; height: 12px; flex: none; }
 .sc-title span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1809,7 +1809,7 @@ button.itile:active { transform: translateY(1px); }
 .ttl.on b { color: var(--acc); }
 .ttl.locked { opacity: .5; cursor: default; }
 
-/* nouveau champion débloqué, fin de saison */
+/* nouveau héros débloqué, fin de saison */
 .new-champ, .season-end { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
 .new-champ img { width: 120px; height: 152px; }
 .new-champ b { font: 400 28px/1 var(--ft); }
@@ -1906,7 +1906,7 @@ button.itile:active { transform: translateY(1px); }
 .cg-card.giga { --tc: #ffb030; box-shadow: inset 0 0 0 1px rgba(255,190,60,.7), 0 0 22px rgba(255,140,30,.35); }
 .cg-card.giga b { color: var(--acc-hi); }
 
-/* ===== Niveaux des champions (1–10, étoiles) et améliorations infinies ===== */
+/* ===== Niveaux des héros (1–10, étoiles) et améliorations infinies ===== */
 .ms-stars { font-style: normal; margin-left: 6px; padding: 1px 6px; font: 600 13px/1.3 var(--fd); color: var(--acc-ink); background: var(--acc); }
 .inf-tag { display: inline-block; vertical-align: 0; font-style: normal; margin-left: 4px; padding: 0 4px; font: 600 13px/1.1 var(--fd); color: var(--cy); box-shadow: inset 0 0 0 1px rgba(103,217,214,.45); }
 /* bonus spéciaux des niveaux : 9 tuiles (3 × 3), le prochain niveau souligné ; bilan : cartes animées */
@@ -1927,7 +1927,7 @@ button.itile:active { transform: translateY(1px); }
 .ms-up.star small { color: var(--cy); }
 @keyframes msUp { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: none; } }
 
-/* ===== Arsenal du champion (écran des champions) ===== */
+/* ===== Arsenal du héros (écran des héros) ===== */
 .cs-arsenal { display: grid; gap: 6px; padding: 10px 12px; background: var(--s1); border: 1px solid var(--ln); }
 .cs-arsenal > small { font: 600 12.5px/1.2 var(--fd); color: var(--tx3); }
 .cs-arsenal > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
@@ -2088,7 +2088,7 @@ button.itile:active { transform: translateY(1px); }
 .run.story-on .hud, .run.story-on .coach { opacity: 0; transition: opacity .2s; pointer-events: none; }
 .run.taunting .coach { opacity: 0 !important; }
 
-/* ---------- Écran des champions sur petit écran (iPhone SE) : jusqu'à 4 rangées de 3 onglets visibles au-dessus du bouton ---------- */
+/* ---------- Écran des héros sur petit écran (iPhone SE) : jusqu'à 4 rangées de 3 onglets visibles au-dessus du bouton ---------- */
 @media (max-height: 600px) {
   .cs-stage { height: 170px; }
   .cs-stage canvas { width: 152px; height: 170px; }
@@ -2120,7 +2120,7 @@ button.itile:active { transform: translateY(1px); }
 .hud .combo { top: calc(var(--safe-t) + 200px); min-width: 0; padding: 2px 6px 4px; }
 .hud .combo b { font-size: 22px; }
 .hud .combo small { font-size: 11.5px; }
-/* accueil : vitrine du champion compacte */
+/* accueil : vitrine du héros compacte */
 .sc-mini { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin-top: 6px; padding: 8px 10px; background: var(--s1); border: 1px solid var(--ln); border-radius: var(--rad); }
 .sc-mini img { width: 14px; height: 14px; opacity: .85; }
 .sc-mini b { margin-right: 8px; font: 600 17px/1 var(--fd); font-variant-numeric: tabular-nums; }
@@ -2136,13 +2136,13 @@ button.itile:active { transform: translateY(1px); }
   .lu-auto small { display: none; }
 }
 
-/* ---------- Écran des champions, puces d'évolution sur petit écran (iPhone SE) : « Morgane », « Corsaire » tiennent sur une ligne ---------- */
+/* ---------- Écran des héros, puces d'évolution sur petit écran (iPhone SE) : « Morgane », « Corsaire » tiennent sur une ligne ---------- */
 @media (max-width: 340px) { .evo-chain .evo b { letter-spacing: .015em; } }
 
-/* ===== Accueil sur un seul écran (r17) : objectifs en haut, champion au centre, JOUER sous le pouce ===== */
+/* ===== Accueil sur un seul écran (r17) : objectifs en haut, héros au centre, JOUER sous le pouce ===== */
 .hub-main.is-home { padding: 0; display: flex; flex-direction: column; overflow: hidden; }
 .home { position: relative; isolation: isolate; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 12px 16px 14px; overflow: hidden; }
-/* décor 3D du monde choisi, derrière le champion ; assombri en haut et en bas : textes et boutons restent lisibles */
+/* décor 3D du monde choisi, derrière le héros ; assombri en haut et en bas : textes et boutons restent lisibles */
 .home-bg { position: absolute; z-index: -2; inset: -3%; background: center 40% / cover no-repeat; transform-origin: 50% 60%; animation: homeDrift 26s ease-in-out infinite alternate; }
 @keyframes homeDrift { from { transform: scale(1) translate3d(-1%, 0, 0); } to { transform: scale(1.06) translate3d(1%, -.8%, 0); } }
 .home::before { content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(48,27,39,.72) 0%, rgba(48,27,39,.18) 26%, rgba(48,27,39,0) 45%, rgba(48,27,39,.5) 66%, rgba(48,27,39,.9) 82%, var(--bg) 100%); }
@@ -2157,7 +2157,7 @@ button.itile:active { transform: translateY(1px); }
 .goal small { font: 600 11.5px/1 var(--fd); color: var(--tx3); white-space: nowrap; }
 .goal.hot { border-color: rgba(255,189,46,.6); background: linear-gradient(180deg, #5a3a1c, var(--s1)); }
 .goal .badge.count { position: absolute; top: -6px; right: -4px; left: auto; }
-/* champion : prend toute la place libre ; touche = changer */
+/* héros : prend toute la place libre ; touche = changer */
 .home-hero { position: relative; flex: 1; min-height: 150px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 6px; }
 .home-hero.flat::before { content: ''; position: absolute; left: 14%; right: 14%; bottom: 74px; height: 60px; background: radial-gradient(closest-side, rgba(103,217,214,.22), transparent); }
 .home-hero canvas.hc-3d { position: absolute; left: 0; right: 0; top: 0; bottom: 80px; width: 100%; height: calc(100% - 80px); display: block; }
@@ -2204,7 +2204,7 @@ button.itile:active { transform: translateY(1px); }
 /* succès (ouverts depuis l'accueil) */
 .tr-bar { margin-bottom: 12px; }
 .tr-bar .cs-title { flex: 1; }
-/* petits écrans : champion plus petit, tout reste visible */
+/* petits écrans : héros plus petit, tout reste visible */
 @media (max-height: 620px) {
   .home { gap: 8px; padding: 8px 12px 10px; }
   .goal { padding: 6px 1px 5px; }
@@ -2782,7 +2782,7 @@ button:not(:disabled):active, [data-act]:active, summary:active, label.sw:active
 .diff-btn { border-top-width: 3px; }
 .er, .sts-pot { overflow: hidden; }
 
-/* ===== Accueil plus simple (r31) : 4 raccourcis fixes ; à côté du champion, ce qu'il y a à prendre et un conseil ===== */
+/* ===== Accueil plus simple (r31) : 4 raccourcis fixes ; à côté du héros, ce qu'il y a à prendre et un conseil ===== */
 .goals { gap: 8px; }
 .goal b { font-size: 13.5px; }
 .goal small { font-size: 12px; }

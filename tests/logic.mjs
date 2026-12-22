@@ -27,7 +27,7 @@ const res = await p.evaluate(async () => {
   }
   ok('tirage sans armes verrouillées', D.LOCKED.w.every(w => !seenW.has(w)), 'armes vues : ' + [...seenW].join(','));
   ok('tirage sans tomes verrouillés', D.LOCKED.t.every(t => !seenT.has(t)), 'tomes vus : ' + [...seenT].join(','));
-  // arsenaux : chaque champion ne se voit proposer que ses 4 armes (départ comprise)
+  // arsenaux : chaque héros ne se voit proposer que ses 4 armes (départ comprise)
   const ars3 = new Set(['mage', 'archer', 'knight'].flatMap(c => D.ARSENAL[c]));
   ok('armes des arsenaux proposées', seenW.size === ars3.size && [...seenW].every(w => ars3.has(w)), seenW.size);
   save.unlocks['w:frost'] = true; save.unlocks['t:boots'] = true;
@@ -35,7 +35,7 @@ const res = await p.evaluate(async () => {
   for (let i = 0; i < 400; i++) { const r = mk(); r.p.weapons.length = 1; for (const c of r.choices(3)) { if (c.kind === 'weapon') seenW.add(c.id); if (c.kind === 'tome') seenT.add(c.id); } }
   ok('seulement les armes de son arsenal', [...seenW].every(w => D.ARSENAL[save.cls].includes(w)) && seenW.size === D.ARSENAL[save.cls].length, [...seenW].join(','));
   ok('tome débloqué proposé', seenT.has('boots') && !seenT.has('wisdom'));
-  // arme de départ verrouillée (champion de L3) : toujours ouverte pour lui
+  // arme de départ verrouillée (héros de L3) : toujours ouverte pour lui
   ok('arme de départ toujours ouverte', U.canPickWeapon('snowball', 'mage') === false && (() => { D.CLASSES.mage.weapon = 'snowball'; const v = U.canPickWeapon('snowball', 'mage'); D.CLASSES.mage.weapon = 'beam'; return v; })());
 
   // 2) défis : clés, or, coffres ; récompenses données une seule fois
@@ -50,8 +50,8 @@ const res = await p.evaluate(async () => {
   ok('défi à clé', got.length === 1 && save.unlocks['boost:trefle'] && save.pendingChests.length === 1, 'Pilleur : bonus, pas de coffre en plus');
   save.stats.portals = 3; save.zoneCleared[1] = true; got = U.checkChallenges();
   ok('Voyageur + Jungle', got.length === 2 && save.unlocks['boost:sang'] && save.pendingChests.length === 2);
-  // défi d'un champion absent (L3) masqué
-  ok('défis des champions de L3 masqués sans eux', !U.challengeList().some(c => c.need && !D.CLASSES[c.need]), U.challengeList().length + ' défis');
+  // défi d'un héros absent (L3) masqué
+  ok('défis des héros de L3 masqués sans eux', !U.challengeList().some(c => c.need && !D.CLASSES[c.need]), U.challengeList().length + ' défis');
 
   // 3) records d'une partie (run.track) et défis qui en dépendent
   reset();
@@ -69,7 +69,7 @@ const res = await p.evaluate(async () => {
   ok('XP de maîtrise (Normal, 2 mondes)', xp === 100 + 120 + 100, xp);
   ok('XP en Abysse V (Cauchemar)', M.masteryXp({ kills: 4000, level: 30 }, 1, 2, 5) === Math.round(100 + 120 + 100 * 1.75));
   let g = M.gainMastery('mage', 3150);
-  ok('niveau du champion 1 → 6 et paliers', g.from === 1 && g.to === 6 && g.miles.join(',') === '2,3,4,5,6', JSON.stringify(g));
+  ok('niveau du héros 1 → 6 et paliers', g.from === 1 && g.to === 6 && g.miles.join(',') === '2,3,4,5,6', JSON.stringify(g));
   U.checkChallenges();
   ok('aura (niveau 3) sans le titre (niveau 7)', save.unlocks['aura:m_mage'] && !save.unlocks['title:m_mage']);
   const st0 = S.playerStats('archer'), st1 = S.playerStats('mage');

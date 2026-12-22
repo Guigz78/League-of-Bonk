@@ -514,14 +514,14 @@ const ICON = {
   aura: [IC.gold, IC.orange, '<path d="M12 21c-4 0-7-2.6-7-6.4 0-3.4 2.4-5 3-8.6 1.6 1.2 2.4 2.8 2.6 4.4.8-1.6 1.2-3.6.9-6.4 3.8 2.4 7.5 6.2 7.5 10.6 0 3.8-3 6.4-7 6.4z" fill="T"/><path d="M12 21c-1.8 0-3-1.2-3-3 0-1.6 1.4-2.6 2-4.2 1.4 1 4 2.4 4 4.4 0 1.6-1.2 2.8-3 2.8z"/>'],
 };
 
-// champions C1 : faux sanglante (Nyx), festin de sang, danse des ombres (Sora), fureur (Ragnar)
+// héros C1 : faux sanglante (Nyx), festin de sang, danse des ombres (Sora), fureur (Ragnar)
 Object.assign(ICON, {
   scythe: [IC.w, IC.red, '<path d="M6.5 21L15 3.5"/><path d="M15 3.5c-3.5-1.4-8.5-.6-12 2.6 4.2-.8 8.1.3 10.6 2.6z" fill="T" stroke="#ff4d5e"/><path d="M9.5 15l2.5 1.2"/>'],
   feast: [IC.red, IC.red, '<path d="M12 3L18 12a6 6 0 0 1-12 0z" fill="T"/><path d="M9.6 12.5l1 3 1-3M12.4 12.5l1 3 1-3" stroke="#e9edf3"/>'],
   shadow: [IC.violet, IC.violet, '<path d="M15.5 3.5a8.5 8.5 0 1 0 5 15.2A7 7 0 0 1 15.5 3.5z" fill="T"/><path d="M3 21l5-5M7 21l3-3M3 17l3-3" stroke="#ff4d5e"/>'],
   fury: [IC.orange, IC.orange, '<path d="M6 14a6 6 0 0 1 12 0z" fill="T"/><path d="M6.5 11.5C3.8 10.6 2.6 7.8 3.2 4.5M17.5 11.5c2.7-.9 3.9-3.7 3.3-7M5 14h14v3.5H5zM12 8v6"/>'],
 });
-// champions C2 : morsure du givre et hiver éternel (Frida), sève vivante et colère de la forêt (Gaïa)
+// héros C2 : morsure du givre et hiver éternel (Frida), sève vivante et colère de la forêt (Gaïa)
 Object.assign(ICON, {
   chill: [IC.cyan, IC.cyan, '<circle cx="12" cy="12" r="9" fill="T"/><path d="M12 5.5v13M6.4 8.8l11.2 6.4M6.4 15.2l11.2-6.4M10.2 6.6L12 8.2l1.8-1.6M10.2 17.4l1.8-1.6 1.8 1.6"/>'],
   winter: [IC.cyan, IC.blue, '<path d="M12 2.5v12M6.8 5.5l10.4 6M6.8 11.5l10.4-6M10.4 3.6L12 5l1.6-1.4"/><path d="M3 21.5l3-6 3 6zM9.5 21.5l2.5-4.5 2.5 4.5zM15 21.5l3-6 3 6z" fill="T"/>'],
@@ -566,7 +566,7 @@ Object.assign(ICON, {
   thousand: [IC.orange, IC.gold, '<path d="M12 1.8l1.9 5 5.1-1.8-2.9 4.6 4.8 2.6-5.3.9.6 5.3-4.2-3.4-4.2 3.4.6-5.3-5.3-.9 4.8-2.6-2.9-4.6 5.1 1.8z" fill="T"/><circle cx="12" cy="11" r="2.2" fill="S" stroke="none"/><path d="M5 21.5h14" stroke="#e9edf3"/>'],
   flow: [IC.orange, IC.gold, '<circle cx="12" cy="12" r="9" fill="T"/><path d="M12 3a4.5 4.5 0 0 1 0 9 4.5 4.5 0 0 0 0 9"/><circle cx="12" cy="7.5" r="1.3" fill="S" stroke="none"/><circle cx="12" cy="16.5" r="1.3"/>'],
 });
-// Morgane la capitaine pirate : butin (coffre au trésor), bordée (navire), pistolets, sabre d'abordage, canon, perroquet
+// Bonnie la capitaine pirate : butin (coffre au trésor), bordée (navire), pistolets, sabre d'abordage, canon, perroquet
 Object.assign(ICON, {
   plunder: [IC.gold, IC.gold, '<path d="M3.5 11.5h17v8h-17z" fill="T"/><path d="M3.5 11.5c0-3.4 2.8-5 8.5-5s8.5 1.6 8.5 5M3.5 14.5h17"/><rect x="10.8" y="13" width="2.4" height="3.2" fill="S" stroke="none"/><circle cx="18.5" cy="4" r="1.8" stroke="#ffe48a"/><circle cx="14.5" cy="3.2" r="1.3" stroke="#ffe48a"/>'],
   broadside: [IC.orange, IC.orange, '<path d="M2.5 13.5h19l-3 6.5h-13z" fill="T"/><path d="M12 13.5V3"/><path d="M12 4l6.5 5.5H12" fill="T"/><circle cx="7.5" cy="16.5" r="1.1" fill="S" stroke="none"/><circle cx="12" cy="16.5" r="1.1" fill="S" stroke="none"/><circle cx="16.5" cy="16.5" r="1.1" fill="S" stroke="none"/><path d="M3.5 9.5c-1-1.6-.3-3.4 1.6-3.6M6 6.5c.2-1.8 1.8-2.6 3.4-1.8" stroke="#e9edf3"/>'],

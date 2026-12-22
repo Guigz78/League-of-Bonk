@@ -24,7 +24,7 @@ export const MYTH_METHODS = {
     return k;
   },
 
-  // Faucheuse : un ennemi touché (pas un boss ni un champion) passé sous 20 % de PV meurt net
+  // Faucheuse : un ennemi touché (pas un boss ni un héros) passé sous 20 % de PV meurt net
   mythReap(e) {
     if (!this.myth.reaper || e.dead || e.hp <= 0 || e.boss || e.mini || e.hp >= e.maxHp * MP.reaper.below) return;
     e.hp = 0;
@@ -33,7 +33,7 @@ export const MYTH_METHODS = {
     if (e.elite) this.text(e.x, e.y, e.r * 2.6 + e.fly, '☠ Exécuté !', '#d08aff', 1.3);
   },
 
-  // Écho du Néant : le coup frappe une seconde fois (sans relancer d'effets)
+  // Double bonk : le coup frappe une seconde fois (sans relancer d'effets)
   mythEcho(e, dmg, o) {
     if (!this.myth.echo || o.echo || o.legend || e.dead || Math.random() >= MP.echo.chance) return;
     this.emit('legend', { kind: 'echo', x: e.x, y: e.y, r: e.r });

@@ -123,9 +123,24 @@ function furball(c, o = {}) {
   s.put('ico:1', col, 0, R + 0.08, 0, R * 2, R * 1.9, R * 2, 0, 0, 0, { grad: 0.25 });
   furPath(s, 0, R + 0.08, 0, R, o.n || 26, col, o.col2 || P.l);
   eyes2(s, 0.22, R + 0.2, R * 0.86, 0.15, { pr: 0.72, tall: 1.2, ry: 0.3 });
-  s.put('sph:6:4', '#ff7a9a', 0, R - 0.06, R * 0.95, 0.16, 0.1, 0.06, 0, 0, 0, { grad: 0 });
+  if (!o.snowman) s.put('sph:6:4', o.nose || '#ff7a9a', 0, R - (o.nose ? -0.04 : 0.06), R * 0.95, 0.16, 0.1, 0.06, 0, 0, 0, { grad: 0 });
   s.sym('sph:5:3', '#ffa0b0', 0.38, R + 0.02, R * 0.8, 0.14, 0.07, 0.04, 0, 0.5, 0, { grad: 0 });
-  if (o.horns) s.symTip('cone:5', o.horns, 0.3, R * 1.7, 0.1, 0, 0, -0.35, 0.16, 0.3, 0.16, { grad: -0.2 });
+  // oreilles rondes (o.ears : poils, o.earIn : intérieur), écharpe (o.scarf, o.scarf2 : franges), cache-oreilles (o.muff),
+  // nez carotte et bras de bois (o.snowman)
+  if (o.ears) for (const sd of [1, -1]) { s.put('sph:8:6', o.ears, R * 0.72 * sd, R * 1.86, -0.02, 0.4, 0.42, 0.2, 0, 0, -0.35 * sd, { grad: 0.1 }); s.put('sph:7:5', o.earIn || '#ffb0b8', R * 0.72 * sd, R * 1.86, 0.07, 0.24, 0.26, 0.12, 0, 0, -0.35 * sd, { grad: 0 }); }
+  if (o.scarf) {
+    s.put('tor:0.12:5:14', o.scarf, 0, R * 0.46, 0.02, R * 1.72, R * 1.72, R * 1.6, PI / 2 - 0.08, 0, 0, { grad: 0.15 });
+    s.put('rbox:0.3', o.scarf, R * 0.42, R * 0.3, R * 0.94, 0.18, 0.34, 0.1, -0.12, 0.35, 0.12, { grad: 0.1 });
+    s.put('box', o.scarf2 || '#fff0d0', R * 0.44, R * 0.1, R * 0.97, 0.21, 0.07, 0.1, -0.12, 0.35, 0.12, { grad: 0 });
+  }
+  if (o.muff) {
+    for (const sd of [1, -1]) { s.put('sph:7:5', o.muff, R * 1.0 * sd, R * 1.2, 0.05, 0.26, 0.4, 0.4, 0, 0, 0, { grad: 0.15 }); s.put('sph:6:4', '#ffffff', R * 1.12 * sd, R * 1.2, 0.05, 0.12, 0.22, 0.22, 0, 0, 0, { grad: 0 }); }
+    s.put('arc:0.05:3.14:12', o.muff, 0, R * 1.2, 0.05, R * 2.1, R * 1.95, 1.6, 0, 0, 0, { grad: 0 });
+  }
+  if (o.snowman) {
+    s.tip('cone:5', '#ff8a2a', 0, R + 0.1, R * 0.92, PI / 2 + 0.05, 0, 0, 0.16, 0.46, 0.16, { grad: 0.1 });
+    for (const sd of [1, -1]) { s.seg('cyl:4', '#7a5236', [R * 0.9 * sd, R + 0.02, 0], [R * 1.5 * sd, R + 0.34, 0.08], 0.07); s.seg('cyl:4', '#7a5236', [R * 1.26 * sd, R + 0.2, 0.05], [R * 1.42 * sd, R + 0.46, -0.04], 0.05); }
+  }
   c.crown(0, R * 2.05 + 0.08, 0, 0.42);
   c.body = [0.18, 0, 0.08, 0];
   c.h = R * 2 + 0.2;
@@ -280,6 +295,13 @@ function golem(c, o = {}) {
   s.put('dod', shade(rock, -0.12), 0, 0.82, 0.05, 0.9, 0.5, 0.7, 0, 0.6, 0, { grad: 0.2 });
   if (o.moss) { s.put('sph:7:4', o.moss, 0, 1.68, -0.05, 1.2, 0.36, 0.9, 0, 0, 0, { grad: -0.2 }); s.sym('sph:6:4', o.moss, 0.6, 1.66, 0, 0.5, 0.26, 0.5); for (let i = 0; i < 4; i++) s.tip('cone:3', '#e8f070', -0.4 + i * 0.27, 1.8, -0.2 + (i % 2) * 0.3, 0, 0, 0, 0.1, 0.18 + (i % 2) * 0.08, 0.1, { grad: 0 }); }
   if (o.runes) { s.put('box', acc, 0, 1.25, 0.5, 0.1, 0.5, 0.05, 0, 0, 0, { grad: 0, glow: 1.3 }); s.put('box', acc, 0, 1.32, 0.5, 0.36, 0.08, 0.05, 0, 0, 0, { grad: 0, glow: 1.3 }); s.put('oct', acc, 0, 1.0, 0.48, 0.18, 0.24, 0.1, 0, 0, 0, { grad: 0, glow: 1.3 }); }
+  // totem : visage peint sur le ventre (sourcils fâchés, grande bouche à dents), plumes sur la tête
+  if (o.totem) {
+    s.sym('box', '#ffffff', 0.24, 1.42, 0.52, 0.22, 0.16, 0.05, 0, 0, 0, { grad: 0 }); s.sym('box', '#1a1020', 0.22, 1.4, 0.55, 0.09, 0.11, 0.04, 0, 0, 0, { grad: 0 });
+    s.sym('box', '#d8482a', 0.24, 1.55, 0.53, 0.32, 0.07, 0.06, 0, 0, 0.35, { grad: 0 });
+    s.put('box', '#d8482a', 0, 1.08, 0.5, 0.62, 0.24, 0.05, 0, 0, 0, { grad: 0 }); for (let i = -1; i <= 1; i++) s.put('box', '#fff4d8', i * 0.18, 1.12, 0.53, 0.12, 0.12, 0.04, 0, 0, 0, { grad: 0 });
+    for (let i = -2; i <= 2; i++) s.tip('rbox:0.45', ['#ffd54a', '#ff7a3a', '#5ad0ff'][Math.abs(i)], i * 0.13, 2.02, 0.05, -0.25, 0, -i * 0.32, 0.16, 0.62 - Math.abs(i) * 0.08, 0.06, { grad: 0.1 });
+  }
   if (o.crystals) for (let i = 0; i < 5; i++) { const a = -0.9 + i * 0.45; s.tip('oct', i % 2 ? acc : '#ffffff', Math.sin(a) * 0.5, 1.6, -0.25 + Math.abs(a) * 0.1, -0.35, 0, -a * 0.7, 0.3, 0.7 - Math.abs(i - 2) * 0.12, 0.3, { grad: -0.2, glow: 0.35 }); }
   if (c.elite) s.sym('cone:5', GOLD, 0.62, 1.7, 0, 0.18, 0.4, 0.18, 0, 0, -0.5, { glow: 0.25 });
   // tête enfoncée dans les épaules : fente des yeux lumineux
@@ -369,8 +391,14 @@ function bird(c, o = {}) {
   // tête intégrée : yeux en colère, gros bec
   eyes2(s, 0.18, 0.92, 0.4, 0.12, { pr: 0.55, tall: 1.1, ry: 0.35, white: o.white ?? '#ffffff', pupil: o.pupil || INK, glow: o.eyeGlow || 0 });
   if (o.angry !== false) brows2(s, 0.18, 1.05, 0.44, 0.22, dk, 0.5, 0.06);
-  s.tip('cone:4', beak, 0, 0.78, 0.42, PI / 2 - 0.15, PI / 4, 0, 0.3, 0.4, 0.24, { grad: 0.2 });
-  s.tip('cone:4', shade(beak, -0.2), 0, 0.72, 0.42, PI / 2 + 0.3, PI / 4, 0, 0.22, 0.26, 0.18, { grad: 0 });
+  if (o.toucan) { // énorme bec bicolore, bout noir
+    s.tip('rbox:0.4', beak, 0, 0.86, 0.36, PI / 2 + 0.12, 0, 0, 0.3, 0.62, 0.32, { grad: 0.1 });
+    s.tip('rbox:0.4', '#ffe04a', 0, 0.71, 0.36, PI / 2 + 0.2, 0, 0, 0.24, 0.5, 0.14, { grad: 0 });
+    s.tip('cone:5', '#1c1420', 0, 0.8, 0.92, PI / 2 + 0.75, 0, 0, 0.27, 0.32, 0.27, { grad: 0 });
+  } else {
+    s.tip('cone:4', beak, 0, 0.78, 0.42, PI / 2 - 0.15, PI / 4, 0, 0.3, 0.4, 0.24, { grad: 0.2 });
+    s.tip('cone:4', shade(beak, -0.2), 0, 0.72, 0.42, PI / 2 + 0.3, PI / 4, 0, 0.22, 0.26, 0.18, { grad: 0 });
+  }
   if (o.crest !== false) for (let i = -1; i <= 1; i++) s.tip('cone:4', o.crest || dk, i * 0.1, 1.12, 0.06 - Math.abs(i) * 0.05, -0.45 - Math.abs(i) * 0.2, 0, -i * 0.4, 0.12, 0.32 - Math.abs(i) * 0.06, 0.08, { grad: -0.2, glow: o.crestGlow || 0 });
   if (o.hat) {
     s.put('cyl:8', o.hat, 0, 1.18, 0.0, 0.86, 0.08, 0.8, -0.1, 0, 0, { grad: 0 });
@@ -516,19 +544,19 @@ function worm(c, o = {}) {
 // ---------- Répartition par nom (zones 0 à 5) ----------
 const MON = {
   'Gobelin bagarreur': gobBrawler, 'Gobelin lanceur': gobSpear,
-  'Boule de poils': c => furball(c, { col: '#f4f4f8', col2: '#d8dce8', horns: '#c8a070' }),
+  'Boule de poils': c => furball(c, { col: '#c09a70', col2: '#8a6442', ears: '#a87c52', earIn: '#e8b8a0', nose: '#3a2420', foot: '#7a5638' }),
   'Canonnier gobelin': cannonCart, 'Ogre cogneur': ogre,
-  'Piaf vorace': c => bird(c, {}),
+  'Toucan vorace': c => bird(c, { toucan: true, beak: '#ff9a2a' }),
   'Crapaud gluant': c => blob(c, { R: 0.7, flat: 0.62, mouth: 'wide', belly: '#d8f0a0', angry: true, hop: 0.24, sq: 0.1, white: '#fff4a0' }),
-  'Loup des ombres': c => beast(c, { eye: '#ffe24a' }),
+  'Loup grognon': c => beast(c, { eye: '#ffe24a' }),
   'Golem moussu': c => golem(c, { moss: '#5aa83a', eye: '#b8ff5a' }),
-  'Gardien de pierre bleue': c => golem(c, { runes: true }),
-  'Crabe trotteur': c => crab(c, {}),
+  'Totem grincheux': c => golem(c, { totem: true, eye: '#ffe48a' }),
+  'Crabe pressé': c => crab(c, {}),
   'Gloop des eaux': c => blob(c, { dome: true, R: 0.68, flat: 0.95, shine: true, drop: true, feet: false, glow: 0.12, hop: 0.12, sq: 0.12 }),
   'Mouette pirate': c => bird(c, { col: '#f4f4f0', dk: '#c8c8c0', lt: '#ffffff', beak: '#ffb02a', hat: '#2a2030', patch: true, crest: false }),
   'Crabe géant': c => crab(c, { big: 1.6 }),
   'Ombre aquatique': c => ghost(c, { spooky: true, hair: '#7affe8', eye: '#ffffff' }),
-  'Boule de neige vivante': c => furball(c, { col: '#f0f6ff', col2: '#ffffff', n: 20, foot: '#a8b8d8' }),
+  'Boule de neige vivante': c => furball(c, { col: '#eef4ff', col2: '#ffffff', n: 14, foot: '#a8b8d8', snowman: true }),
   'Yéti des glaces': yeti,
   'Esprit du givre': c => ghost(c, { crown2: '#e0f8ff', eye: '#ffffff', spooky: true }),
   'Golem de glace': c => golem(c, { ice: true, crystals: true, eye: '#ffffff' }),
@@ -538,10 +566,10 @@ const MON = {
   'Araignée de brume': c => crab(c, { kind: 'spider', legs: 4, claws: false }),
   'Revenant': c => ghost(c, { hood: '#3a4a48', eye: '#7affd0' }),
   'Chevalier déchu': c => biped(c, { head: 'helm', horns: '#d8d0c0', cape: '#1a2a28', shield: '#2a3a38', weapon: '#7affd0', bladeGlow: 0.7, eyeC: '#7affd0', trimGlow: 0.4 }),
-  'Larve du Néant': c => worm(c, { antennae: true, eyeGlow: 0.3, pupil: '#ff4ad8' }),
-  'Rôdeur abyssal': c => beast(c, { spikes: '#c0a0ff', spikeGlow: 0.6, eye: '#ff4ad8', horns: '#e0d0ff' }),
-  'Œil du Néant': c => { blob(c, { oneEye: true, R: 0.6, flat: 1, feet: false, pupil: '#ff2ab8', eyeGlow: 1.1, mouth: false, hop: 0.06, sq: 0.04, tentacles: true }); c.s.part(null); },
-  'Scarabée du Néant': c => crab(c, { kind: 'beetle', claws: false }),
+  'Larve lunaire': c => worm(c, { antennae: true, eyeGlow: 0.2, pupil: '#2a5ad8' }),
+  'Rôdeur abyssal': c => beast(c, { spikes: '#ffd54a', spikeGlow: 0.5, eye: '#ffe48a', horns: '#fff0c0' }),
+  'Œil baladeur': c => { blob(c, { oneEye: true, R: 0.6, flat: 1, feet: false, pupil: '#ff8a2a', eyeGlow: 0.5, mouth: false, hop: 0.06, sq: 0.04, tentacles: true }); c.s.part(null); },
+  'Scarabée étoilé': c => crab(c, { kind: 'beetle', claws: false }),
   'Dévoreur affamé': c => worm(c, { maw: true, segs: 6, spikes: '#ffa0c0' }),
 };
 const BODY = { blob, humanoid: c => goblinBody(c, { hat: 'band' }), golem, beast, bird, crab, ghost, worm };
@@ -687,7 +715,8 @@ function chibi(c, o = {}) {
   c.h = cy + R + 0.2;
 }
 const PET = {
-  poro: c => furball(c, { col: '#f8f8fc', col2: '#e0e4f0', horns: '#d8b080', R: 0.6 }),
+  // Pompon : petite boule abricot, oreilles rondes et écharpe rouge (elle ne la quitte jamais)
+  poro: c => furball(c, { col: '#ffcf94', col2: '#fff0d4', ears: '#f0a85e', earIn: '#ffd0c0', foot: '#e09a50', scarf: '#e0483a', scarf2: '#ffe48a', n: 20, R: 0.6 }),
   brambi: c => chibi(c, { extra: (s, cy, R) => {
     for (let i = 0; i < 9; i++) { const a = i * 2.4, y = 0.5 - (i % 3) * 0.35; s.tip('cone:4', '#e8c8a0', Math.cos(a) * R * 0.95, cy + y * R, Math.sin(a) * R * 0.95 - 0.05, Math.sin(a) * 1.2, 0, -Math.cos(a) * 1.2, 0.08, 0.18, 0.08, { grad: 0 }); }
     s.tip('cone:5', '#5aa83a', 0.1, cy + R * 0.9, 0, 0, 0, -0.5, 0.12, 0.3, 0.12); s.put('sph:5:3', '#7ad04a', 0.24, cy + R * 1.18, 0, 0.26, 0.1, 0.16, 0, 0, -0.4);
@@ -699,9 +728,11 @@ const PET = {
     s.symTip('wedge', '#ff6ad8', R * 0.9, cy, 0, 0, 0, -1.3, 0.06, 0.32, 0.26, { glow: 0.3 });
     s.part([0, 0.3, -R * 0.8], { ry: 0.5, f: 2 }); s.tip('cone:5', col, 0, 0.3, -R * 0.8, -1.4, 0, 0, 0.3, 0.5, 0.3); s.part(null);
   } }),
-  phenix: c => chibi(c, { wings: '#bfeaff', float: true, extra: (s, cy, R) => {
-    for (let i = -1; i <= 1; i++) s.tip('oct', '#e0f8ff', i * 0.14, cy + R * 0.85, -0.05, -0.3, 0, -i * 0.4, 0.14, 0.38 - Math.abs(i) * 0.1, 0.14, { glow: 0.7 });
-    s.tip('cone:4', '#ffd54a', 0, cy - 0.04, R * 0.92, PI / 2 - 0.2, PI / 4, 0, 0.16, 0.2, 0.16);
+  // Frisquet : bébé dragon sorbet (cornes en cornet de glace, cuillerée de menthe sur la tête, petite queue)
+  phenix: c => chibi(c, { wings: '#ffd0e0', float: true, extra: (s, cy, R, col) => {
+    s.put('sph:8:6', '#a8f0d0', 0, cy + R * 0.92, 0, 0.62, 0.42, 0.62, 0, 0, 0, { grad: 0.1 }); s.put('sph:6:4', '#ff4a6a', 0, cy + R * 1.32, 0, 0.18, 0.18, 0.18, 0, 0, 0, { grad: 0 });
+    s.symTip('cone:5', '#d8a050', R * 0.62, cy + R * 0.7, 0, 0, 0, -0.7, 0.18, 0.36, 0.18, { grad: 0.1 });
+    s.tip('cone:5', col, 0, cy - R * 0.5, -R * 0.7, -1.9, 0, 0, 0.3, 0.6, 0.3); s.put('oct', '#a8f0d0', 0, cy - R * 0.7, -R * 1.7, 0.2, 0.26, 0.2);
   } }),
   wisp: c => chibi(c, { float: true, glow: 0.5, eyeGlow: 0.2, extra: (s, cy, R) => {
     s.put('frust:0.22:0.3:6', '#3a3a30', 0, cy + R * 0.98, 0, 1, 0.12, 1, 0, 0, 0, { grad: 0 });
@@ -709,7 +740,7 @@ const PET = {
     s.put('frust:0.32:0.22:6', '#3a3a30', 0, 0.16, 0, 1, 0.1, 1, 0, 0, 0, { grad: 0 });
     for (let i = 0; i < 4; i++) { const a = i / 4 * TAU + PI / 4; s.put('box', '#3a3a30', Math.cos(a) * R * 0.98, cy, Math.sin(a) * R * 0.98, 0.06, R * 1.9, 0.06, 0, 0, 0, { grad: 0 }); }
   } }),
-  voidy: c => worm(c, { segs: 4, antennae: true, eyeGlow: 0.2 }),
+  voidy: c => worm(c, { segs: 4, antennae: true }),
   // Cocotte : petite marmite vivante (couvercle, anses, vapeur)
   cocotte: c => chibi(c, { col: '#5e6676', dk: '#30343e', lt: '#7c8696', extra: (s, cy, R) => {
     s.put('cyl:12', '#3a404c', 0, cy + R * 0.86, 0, R * 1.75, 0.09, R * 1.75);
@@ -718,8 +749,8 @@ const PET = {
     s.put('tor:0.04:4:18', '#ff9a3a', 0, cy - R * 0.1, 0, R * 2.02, R * 2.02, R * 2.02, PI / 2, 0, 0, { glow: 0.6 });
     for (let i = 0; i < 3; i++) s.put('sph:6:4', '#ffffff', (i - 1) * 0.16, cy + R * 1.2 + i * 0.13, -0.05, 0.16 - i * 0.03, 0.14 - i * 0.03, 0.16 - i * 0.03, 0, 0, 0, { glow: 0.25 });
   } }),
-  // Givret : bébé yéti tout duveteux, cristaux de glace sur la tête
-  givret: c => furball(c, { col: '#f2f9ff', col2: '#d4eafa', horns: '#9ae0ff', R: 0.6 }),
+  // Givret : bébé yéti tout duveteux, cache-oreilles rose
+  givret: c => furball(c, { col: '#bfe4fa', col2: '#eef9ff', muff: '#ff7a9a', foot: '#7ab8dc', n: 20, R: 0.6 }),
   // Grigou : petit coffre gourmand (cerclage d'or, serrure, pièce sur la tête, dents)
   grigou: c => chibi(c, { col: '#a8642a', dk: '#5a3214', lt: '#c88a4a', extra: (s, cy, R) => {
     s.put('tor:0.06:4:18', '#ffd54a', 0, cy + R * 0.2, 0, R * 2.04, R * 2.04, R * 2.04, PI / 2, 0, 0, { glow: 0.2 });

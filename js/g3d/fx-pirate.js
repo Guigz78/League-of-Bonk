@@ -1,4 +1,4 @@
-// Effets 3D de Morgane la capitaine pirate, branchés sur Fx (fx.js) par deux appels : eventPir (ultime, salves, impacts
+// Effets 3D de Bonnie la capitaine pirate, branchés sur Fx (fx.js) par deux appels : eventPir (ultime, salves, impacts
 // de la Bordée) et framePir (chaque image : balles et éclairs des pistolets, sabre qui balaie et vagues de la Lame des
 // marées, canon posé, boulets qui roulent et boulets ramés, perroquets et aras, boulets de la Bordée en vol).
 // L'état des armes est lu dans PIRS (js/arsenal-pirate.js), celui de l'ultime dans run.pirU (js/champion-pirate.js), les
@@ -201,7 +201,7 @@ const FX = {
     fx.star(f.x, f.y, f.z, 9 * a + 3, W, a);
     if (!f.g_e) { f.g_e = 1; for (let i = 0; i < 3 && fx.stars.length < 300; i++) { const an = Math.random() * TAU; fx.stars.push({ x: f.x, y: f.y, z: f.z, vx: Math.cos(an) * 80, vy: Math.sin(an) * 60, vz: 60, g: 200, life: 0.4, max: 0.4, c: f.evo ? (i ? '#22e8c8' : '#ffd23a') : (i ? '#ff3a4a' : '#2a6ae8'), s: 1.1 }); } }
   },
-  // pièce d'or rapportée par un ara : vole de la victime vers Morgane
+  // pièce d'or rapportée par un ara : vole de la victime vers Bonnie
   pirCoin(fx, f, k) {
     const p = fx.run.p, e = k * k * (3 - 2 * k), x = f.x + (p.x - f.x) * e, y = f.y + (p.y - f.y) * e, h = f.z + Math.sin(k * PI) * 60 + (40 - f.z) * e;
     fx.glow(x, y, h, 12, '#ffd23a', 0.9); fx.star(x, y, h, 6, '#fff0a0', 1);
@@ -218,14 +218,14 @@ function sabreSlash(fx, f, k, st) {
 }
 
 // ---------- Bordée (run.pirU) : navire au bord de l'écran, boulets en vol, cibles au sol ----------
-// le navire vole à PIRB.alt du sol, à PIRB.side de Morgane (côté sh.side) : il arrive, tire ses salves (il roule), repart
+// le navire vole à PIRB.alt du sol, à PIRB.side de Bonnie (côté sh.side) : il arrive, tire ses salves (il roule), repart
 function ship(fx, st, dt, t) {
   const sh = st.ship, p = fx.run.p, B = PIRB.broadside;
   sh.t += dt; sh.roll = Math.max(0, sh.roll - dt * 2.5);
   if (sh.out) sh.out += dt;
   const inK = clamp(sh.t / 0.45, 0, 1), outK = clamp(sh.out / 0.7, 0, 1);
   if (outK >= 1 || sh.t > 6) { st.ship = null; return; }
-  // au bord de l'écran quelle que soit sa largeur (demi-largeur visible au niveau de Morgane, en px du jeu) : coque à moitié visible
+  // au bord de l'écran quelle que soit sa largeur (demi-largeur visible au niveau de Bonnie, en px du jeu) : coque à moitié visible
   const g = fx.gfx, half = g.ppu && g.vw ? g.vw / 2 / g.ppu() : B.side + 12, cx = g.cam ? g.cam.x : p.x;
   const off = (1 - inK * inK * (3 - 2 * inK)) * 260 + outK * outK * 300, x = cx - sh.side * (half - 12 + off), y = p.y + 20, h = B.alt + Math.sin(t * 2) * 6;
   const P = get(st, fx, 'galleon'), r = Math.sin(sh.t * 18) * sh.roll * 0.12 * sh.side, k = 1.05;

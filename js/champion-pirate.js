@@ -1,4 +1,4 @@
-// Morgane la capitaine pirate : ultime (Bordée) et effets en cours, mélangés à Run (run.js : Object.assign(Run.prototype,
+// Bonnie la capitaine pirate : ultime (Bordée) et effets en cours, mélangés à Run (run.js : Object.assign(Run.prototype,
 // PIR), comme js/champions-c1.js). Passif « Butin » = talents de CLASSES : goldPct (or en plus, save.playerStats ; ne compte
 // pas dans la chance des cartes, run.luck0) et lootUp (chance qu'un coffre de butin monte d'un rang, run.lootTier).
 // Bordée : son navire (hors de l'écran, d'un côté) tire trois salves de boulets ; chaque boulet vole en cloche vers un point
@@ -30,7 +30,7 @@ const BALLS = Array.from({ length: 36 }, () => ({ on: false, sx: 0, sy: 0, x: 0,
 export const PIR = {
   ultPir(A) {
     const p = this.p, B = PIRB.broadside;
-    // le navire est du côté où il y a le moins de monstres : il tire par-dessus Morgane, vers eux (side 1 : à gauche)
+    // le navire est du côté où il y a le moins de monstres : il tire par-dessus Bonnie, vers eux (side 1 : à gauche)
     let l = 0, r = 0;
     for (const e of this.onScreen()) if (e.x < p.x) l++; else r++;
     const side = l === r ? (Math.random() < 0.5 ? -1 : 1) : l > r ? -1 : 1;
@@ -43,7 +43,7 @@ export const PIR = {
   // une salve : per boulets, chacun vers un monstre de l'écran (au hasard) ou un point de l'écran
   pirVolley() {
     const p = this.p, U = this.pirU, B = PIRB.broadside, T = this.onScreen();
-    const sx = p.x - U.side * B.side; U.sy = p.y + 20; // le navire suit Morgane, au bord de l'écran
+    const sx = p.x - U.side * B.side; U.sy = p.y + 20; // le navire suit Bonnie, au bord de l'écran
     for (let i = 0, k = 0; i < B.per && k < BALLS.length; k++) {
       const b = BALLS[k];
       if (b.on) continue;

@@ -1,4 +1,4 @@
-// Répliques qui ont une voix (fichiers voices/<id>.mp3, champion : <id>-m / <id>-f). Généré par tools/voices/split.py.
+// Répliques qui ont une voix (fichiers voices/<id>.mp3, héros : <id>-m / <id>-f). Généré par tools/voices/split.py.
 export const VOICES = new Set([
   'c1-intro-0',
   'c1-intro-1',

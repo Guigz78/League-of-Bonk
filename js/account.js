@@ -167,7 +167,7 @@ export async function signInSheet() {
 }
 
 // ---------- Compte (bouton en haut à droite) ----------
-// profil (avatar Google ou champion, nom, titre), quelques chiffres de la progression, sauvegarde en ligne (connexion,
+// profil (avatar Google ou héros, nom, titre), quelques chiffres de la progression, sauvegarde en ligne (connexion,
 // état de la synchronisation, déconnexion)
 export async function accountSheet() {
   const u = cloud.user, c = CLASSES[save.cls] || Object.values(CLASSES)[0], st = save.stats;

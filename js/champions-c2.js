@@ -1,4 +1,4 @@
-// Champions C2 : Frida la Cryomancienne, Gaïa la Druidesse. Ultimes, passifs et effets en cours, mélangés à Run
+// Héros C2 : Frida la Cryomancienne, Gaïa la Druidesse. Ultimes, passifs et effets en cours, mélangés à Run
 // (run.js : Object.assign(Run.prototype, C2), comme js/champions-c1.js). Passifs = talents de CLASSES :
 // chill (Frida) : ses coups ralentissent (run.hitEnemy -> chillC2 ; run.updateEnemies lit e.chillT / e.chillK),
 // regenPct (Gaïa) : part des PV max rendue chaque seconde (tickC2), pickup (Gaïa) : ramassage en plus (save.playerStats).

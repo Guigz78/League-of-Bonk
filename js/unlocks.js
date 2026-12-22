@@ -1,7 +1,7 @@
-// Déblocages façon Megabonk (L2) : ce qui est verrouillé au départ (data.js LOCKED, CLASSES[id].locked, auras, titres,
+// Déblocages (L2) : ce qui est verrouillé au départ (data.js LOCKED, CLASSES[id].locked, auras, titres,
 // Abysse), défis qui le débloquent (UNLOCK_CHALLENGES, progression lue dans save.stats et les records save.rec tenus
 // d'après run.track), fin de partie (records, maîtrise, Abysse, défis), écran « Défis » et choix de l'aura.
-// Magasin de clés partagé : save.unlocks = { 'w:<arme>': true, 'cls:<champion>': true, … } (la Saison L1 y écrit aussi).
+// Magasin de clés partagé : save.unlocks = { 'w:<arme>': true, 'cls:<héros>': true, … } (la Saison L1 y écrit aussi).
 import { CLASSES, WEAPONS, TOMES, BOOSTS, EVOLUTIONS, ZONES, LOOT_TIERS, LOCKED, AURAS, UNLOCK_TITLES, CHALLENGE_CATS, UNLOCK_CHALLENGES,
   MASTERY, masteryOf } from './data.js';
 import { save, persist } from './save.js';
@@ -16,14 +16,14 @@ const keys = () => (save.unlocks ||= {});
 export const unlocked = key => !!keys()[key];
 // arme ('w'), tome ('t') ou bonus ('boost') : libre s'il n'est pas verrouillé au départ, ou s'il a été débloqué
 export const isFree = (kind, id) => !(LOCKED[kind] || []).includes(id) || unlocked(kind + ':' + id);
-// l'arme de départ d'un champion lui reste toujours ouverte
-// armes : celles de l'arsenal du champion seulement (data.js ARSENAL) ; son arme de départ est toujours permise
+// l'arme de départ d'un héros lui reste toujours ouverte
+// armes : celles de l'arsenal du héros seulement (data.js ARSENAL) ; son arme de départ est toujours permise
 export const canPickWeapon = (id, cls) => CLASSES[cls]?.weapon === id || ((CLASSES[cls]?.arsenal || [id]).includes(id) && isFree('w', id));
 export const canPickTome = id => isFree('t', id);
 export const clsLocked = id => !!CLASSES[id]?.locked && !unlocked('cls:' + id);
 export const unlockedBoostIds = () => Object.keys(BOOSTS).filter(id => isFree('boost', id));
 
-// auras : celles de la table + une aura de maîtrise par champion ('m_<id>')
+// auras : celles de la table + une aura de maîtrise par héros ('m_<id>')
 export function auraDef(id) {
   if (AURAS[id]) return AURAS[id];
   const c = typeof id === 'string' && id.startsWith('m_') ? CLASSES[id.slice(2)] : null;
@@ -31,7 +31,7 @@ export function auraDef(id) {
 }
 // titres des défis et de la maîtrise (« Âme de Lumi ») : la Saison (L1) peut les lister
 export const l2Titles = () => ({ ...UNLOCK_TITLES, ...Object.fromEntries(Object.values(CLASSES).map(c => ['m_' + c.id, `Âme de ${c.name}`])) });
-// couleur d'aura choisie pour la forme ultime d'un champion (null = celle d'origine)
+// couleur d'aura choisie pour la forme ultime d'un héros (null = celle d'origine)
 export function auraColor(cls) {
   const id = save.aura?.[cls];
   return id && unlocked('aura:' + id) ? auraDef(id)?.color || null : null;
@@ -42,7 +42,7 @@ export function setAura(cls, id) {
   persist({ touch: false });
 }
 // l'aura choisie remplace celle du dernier stade partout (modèle 3D, effets d'évolution, fiches) sans toucher au rendu :
-// la couleur du dernier stade de chaque champion est lue à travers un accesseur
+// la couleur du dernier stade de chaque héros est lue à travers un accesseur
 const AURA0 = {}; // couleurs d'origine
 for (const [cls, evs] of Object.entries(EVOLUTIONS)) {
   const last = evs?.[evs.length - 1];
@@ -57,7 +57,7 @@ export function keyInfo(key) {
   if (k === 'w' && WEAPONS[id]) return { icon: WEAPONS[id].icon, name: WEAPONS[id].name, kind: 'Arme' };
   if (k === 't' && TOMES[id]) return { icon: TOMES[id].icon, name: TOMES[id].name, kind: 'Tome' };
   if (k === 'boost' && BOOSTS[id]) return { icon: BOOSTS[id].icon, name: BOOSTS[id].name, kind: 'Bonus' };
-  if (k === 'cls' && CLASSES[id]) return { icon: 'user', name: CLASSES[id].name, kind: 'Champion' };
+  if (k === 'cls' && CLASSES[id]) return { icon: 'user', name: CLASSES[id].name, kind: 'Héros' };
   if (k === 'aura' && auraDef(id)) return { icon: 'aura', name: `Aura ${auraDef(id).name}`, kind: 'Aura', color: auraDef(id).color };
   if (k === 'title') return { icon: 'flag', name: `Titre « ${l2Titles()[id] || id} »`, kind: 'Titre' };
   if (k === 'abyss') return { icon: 'abyss', name: 'Abysse', kind: 'Mode' };
@@ -65,7 +65,7 @@ export function keyInfo(key) {
 }
 
 // ---------- Défis ----------
-// défis affichés (ceux d'un champion absent de cette version sont masqués)
+// défis affichés (ceux d'un héros absent de cette version sont masqués)
 export const challengeList = () => UNLOCK_CHALLENGES.filter(c => !c.need || CLASSES[c.need]);
 const progOf = c => { try { return Math.max(0, +c.prog(save) || 0); } catch (e) { return 0; } };
 export const challengeFor = key => challengeList().find(c => (c.rw.keys || [c.rw.key]).includes(key)) || null;
@@ -89,7 +89,7 @@ export function checkChallenges() {
     if (c.rw.chest != null) s.pendingChests.push(chestFor(c.rw.chest));
     got.push({ c, keys: ks });
   }
-  // paliers du niveau du champion : aura (niveau 3) et titre (niveau 7)
+  // paliers du niveau du héros : aura (niveau 3) et titre (niveau 7)
   for (const [cls, xp] of Object.entries(s.mastery || {})) {
     const lv = masteryOf(xp).lv;
     if (lv >= MASTERY.at.aura) K['aura:m_' + cls] = true;
@@ -99,7 +99,7 @@ export function checkChallenges() {
   return got;
 }
 
-// records de la partie (run.track) : victimes par arme, niveau par champion, combo, évolutions, élites, soins, boss
+// records de la partie (run.track) : victimes par arme, niveau par héros, combo, évolutions, élites, soins, boss
 export function recordRun(t = {}, cls = save.cls) {
   const r = save.rec ||= {};
   r.wk ||= {}; r.lvl ||= {};
@@ -127,7 +127,7 @@ export function endRunL2(sum = {}, { cleared = [], worlds = [], k = 0 } = {}) {
   return { ms, got, gold: A.gold, abyss: A.tiers };
 }
 
-// accueil : champion verrouillé (sauvegarde venue d'ailleurs) remplacé, défis remplis validés (sauvegardes d'avant : ce qui
+// accueil : héros verrouillé (sauvegarde venue d'ailleurs) remplacé, défis remplis validés (sauvegardes d'avant : ce qui
 // est déjà acquis est rendu d'un coup)
 export function l2Home() {
   if (save.cls && clsLocked(save.cls)) { save.cls = 'mage'; persist({ touch: false }); }
@@ -173,11 +173,11 @@ export function lockLine(key) {
   return `Défi « ${c.name} » : ${c.txt} (${fmt(S.p)}/${fmt(c.n)})`;
 }
 
-// encadré d'un champion verrouillé (écran des champions)
+// encadré d'un héros verrouillé (écran des héros)
 export function clsLockPanel(id) {
   const c = challengeFor('cls:' + id), S = c ? challengeState(c) : null;
   return `<div class="cs-lock">${iconImg('lock', 24)}
-      <div><b>Champion verrouillé</b><small>${c ? esc(c.txt) : 'Se débloque avec la Saison'}</small>
+      <div><b>Héros verrouillé</b><small>${c ? esc(c.txt) : 'Se débloque avec la Saison'}</small>
       ${S ? `<div class="df-prog">${bar(S.k, false)}<em>${fmt(S.p)}/${fmt(c.n)}</em></div>` : ''}</div>
       <button class="btn ghost small" data-act="defis">Défis</button></div>`;
 }
@@ -204,7 +204,7 @@ export function defisTile() {
     </button>`;
 }
 
-// choix de l'aura de la forme ultime (écran des champions) : d'origine, puis toutes les auras (verrouillées grisées)
+// choix de l'aura de la forme ultime (écran des héros) : d'origine, puis toutes les auras (verrouillées grisées)
 export function auraPicker(cls) {
   const cur = save.aura?.[cls] || '';
   if (!AURA0[cls]) return '';
@@ -219,7 +219,7 @@ export function auraPicker(cls) {
 // touche une aura : choisie si débloquée, sinon on dit comment l'obtenir
 export function pickAura(cls, id) {
   if (id && !unlocked('aura:' + id)) {
-    const m = id.startsWith('m_') ? `Atteignez le niveau ${MASTERY.at.aura} avec ${CLASSES[id.slice(2)]?.name || 'ce champion'}` : lockLine('aura:' + id);
+    const m = id.startsWith('m_') ? `Atteignez le niveau ${MASTERY.at.aura} avec ${CLASSES[id.slice(2)]?.name || 'ce héros'}` : lockLine('aura:' + id);
     toast(`${iconImg('lock', 16)} ${esc(m)}`, 3000);
     return false;
   }
@@ -235,10 +235,10 @@ export function defisScreen(back) {
     const count = (ids, ok) => `${ids.filter(ok).length}/${ids.length}`;
     const auraIds = [...Object.keys(AURAS), ...Object.keys(CLASSES).map(c => 'm_' + c)];
     const kinds = [
-      ['sword', 'Armes', count(Object.keys(WEAPONS).filter(id => !WEAPONS[id].own), id => isFree('w', id))], // sans les armes propres à un champion (faux de Nyx)
+      ['sword', 'Armes', count(Object.keys(WEAPONS).filter(id => !WEAPONS[id].own), id => isFree('w', id))], // sans les armes propres à un héros (faux de Nyx)
       ['tome', 'Tomes', count(Object.keys(TOMES), id => isFree('t', id))],
       ['potion', 'Bonus', count(Object.keys(BOOSTS), id => isFree('boost', id))],
-      ['user', 'Champions', count(Object.keys(CLASSES), id => !clsLocked(id))],
+      ['user', 'Héros', count(Object.keys(CLASSES), id => !clsLocked(id))],
       ['aura', 'Auras', count(auraIds, id => unlocked('aura:' + id))],
     ];
     const cats = [{ id: 'all', name: 'Tous' }, ...CHALLENGE_CATS].filter(C => C.id === 'all' || L.some(x => x.c.cat === C.id));
@@ -258,7 +258,7 @@ export function defisScreen(back) {
     };
     mount(`<div class="defis scroll">
       <div class="cs-bar"><button class="icon-btn" data-act="back" aria-label="Retour">${iconImg('back', 20)}</button><h2 class="cs-title">Défis</h2><span class="df-count"><b>${done}</b>/${L.length}</span></div>
-      <p class="df-intro muted">Réussissez des défis pour débloquer des champions, des tomes, des bonus, des auras et l'Abysse. Chaque champion a déjà ses 4 armes ; un tome verrouillé n'apparaît pas pendant les parties.</p>
+      <p class="df-intro muted">Réussissez des défis pour débloquer des héros, des tomes, des bonus, des auras et l'Abysse. Chaque héros a déjà ses 4 armes ; un tome verrouillé n'apparaît pas pendant les parties.</p>
       <div class="df-sum"><span class="pbar"><i style="width:${(done / L.length * 100).toFixed(1)}%"></i></span>
         <div class="df-kinds">${kinds.map(([ic, n, v]) => `<span>${iconImg(ic, 16)}<small>${n}</small><b>${v}</b></span>`).join('')}</div></div>
       <div class="df-cats" role="tablist">${cats.map(C => `<button class="df-cat ${C.id === dfCat ? 'on' : ''}" data-act="cat" data-c="${C.id}" role="tab" aria-selected="${C.id === dfCat}">${esc(C.name)}</button>`).join('')}</div>

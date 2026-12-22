@@ -14,16 +14,16 @@ const s = n => (n > 1 ? 's' : '');
 const RAR_F = ['commune', 'rare', 'épique', 'légendaire']; // « pièce rare », « pièces épiques »
 const chestShort = t => { const n = (LOOT_TIERS[t]?.name || 'Coffre').replace(/^Coffre\s+(en\s+)?/i, ''); return n.charAt(0).toUpperCase() + n.slice(1); };
 const partIc = (r, size = 22) => `<span class="part-ic r-${RARITIES[r]}">${iconImg('part', size)}</span>`;
-// portrait d'un champion (jamais d'erreur si son modèle 3D manque)
+// portrait d'un héros (jamais d'erreur si son modèle 3D manque)
 const heroImg = id => { try { return heroURL(id, null, 0); } catch (e) { return ''; } };
-// champion verrouillé qu'une récompense peut débloquer (sinon : récompense de remplacement)
+// héros verrouillé qu'une récompense peut débloquer (sinon : récompense de remplacement)
 const clsOpen = id => !!CLASSES[id]?.locked && !save.unlocks?.['cls:' + id];
 
 // contenu d'une récompense (palier, calendrier) : [{ html (icône), t (texte), c (couleur) }]
 export function rwItems(R, out = []) {
   if (!R) return out;
   if (R.cls) {
-    if (clsOpen(R.cls)) out.push({ html: `<img class="px spr st-hero" src="${heroImg(R.cls)}" alt="">`, t: `Champion : ${CLASSES[R.cls].name}`, c: 'var(--acc)' });
+    if (clsOpen(R.cls)) out.push({ html: `<img class="px spr st-hero" src="${heroImg(R.cls)}" alt="">`, t: `Héros : ${CLASSES[R.cls].name}`, c: 'var(--acc)' });
     else rwItems(R.alt, out);
   }
   const chests = [].concat(R.chest ?? []);
@@ -43,7 +43,7 @@ export function rwItems(R, out = []) {
 // texte court de ce qui a été donné (toasts, bilan de saison)
 export function gotText(g) {
   const o = Array.isArray(g) ? sumUp(g) : g || {}, out = [];
-  for (const id of o.cls || []) out.push(`champion <b>${esc(CLASSES[id]?.name || id)}</b>`);
+  for (const id of o.cls || []) out.push(`héros <b>${esc(CLASSES[id]?.name || id)}</b>`);
   const ch = o.chests || [];
   for (const t of [...new Set(ch)].sort((a, b) => b - a)) { const n = ch.filter(x => x === t).length; out.push(`<b>${n > 1 ? n + ' × ' : ''}${esc(LOOT_TIERS[t].name)}</b>`); }
   if (o.parts) out.push(`${o.parts} pièce${s(o.parts)}`);
@@ -54,13 +54,13 @@ export function gotText(g) {
   return out.join(', ') || 'rien';
 }
 
-// après une récompense : nouveau champion mis en scène, titres et coffres annoncés
+// après une récompense : nouveau héros mis en scène, titres et coffres annoncés
 async function celebrate(list) {
   const S = sumUp(list);
   for (const id of S.cls) {
     sfx('levelup'); buzz(60);
     await modal({
-      title: `${iconImg('user', 22)} Nouveau champion`,
+      title: `${iconImg('user', 22)} Nouveau héros`,
       body: `<div class="new-champ"><img class="px spr" src="${heroImg(id)}" alt=""><b>${esc(CLASSES[id].name)}</b><small>${esc(CLASSES[id].role || '')}</small>
         <p>${esc(CLASSES[id].desc || '')}</p><p class="muted">Choisissez-le depuis l'accueil (« Changer »).</p></div>`,
       buttons: [{ label: 'Génial !', cls: 'primary', value: true }], dismissable: true,
@@ -108,14 +108,14 @@ export function homeGoals(defis) {
   </nav>`;
 }
 
-// boutons posés à côté du champion, seulement quand il y a quelque chose à prendre : cadeau du jour, coffres
+// boutons posés à côté du héros, seulement quand il y a quelque chose à prendre : cadeau du jour, coffres
 export function homeSide() {
   const L = loginState(), n = save.pendingChests.length;
   const b = (act, ic, label, k) => `<button class="goal hot side" data-act="${act}">${iconImg(ic, 30)}<b>${label}</b><i class="badge count">${k}</i></button>`;
   return n || L.ready ? `<div class="hero-side">${L.ready ? b('login', 'gift', 'Cadeau', 1) : ''}${n ? b('chests', 'chest', 'Coffres', n) : ''}</div>` : '';
 }
 
-// titre affiché sous le nom du champion (accueil) : touche = choix du titre
+// titre affiché sous le nom du héros (accueil) : touche = choix du titre
 export function heroTitle() {
   return `<button class="sc-title" data-act="title" aria-label="Choisir un titre">${iconImg('flag', 12)}<span>${esc(titleName() || TITLES.recrue.name)}</span></button>`;
 }
@@ -344,7 +344,7 @@ export async function titleSheet() {
       const on = t.own && t.name === cur;
       return `<button class="ttl ${t.own ? '' : 'locked'} ${on ? 'on' : ''}" data-t="${t.id}" ${t.own ? '' : 'disabled'}>
         ${iconImg(t.own ? 'flag' : 'lock', 18)}<span><b>${esc(t.name)}</b><small>${esc(t.how)}</small></span>${on ? iconImg('check', 16) : ''}</button>`;
-    }).join('')}</div><p class="q-reset">Le titre s'affiche sous le nom de votre champion</p>`;
+    }).join('')}</div><p class="q-reset">Le titre s'affiche sous le nom de votre héros</p>`;
   };
   const p = modal({ title: `${iconImg('flag', 22)} Titres`, body: `<div id="${id}">${body()}</div>`, buttons: [{ label: 'Fermer', cls: 'primary', value: true }], dismissable: true });
   const root = document.getElementById(id);

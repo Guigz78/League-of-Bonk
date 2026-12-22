@@ -1,4 +1,4 @@
-// Rendu du jeu : 3D low-poly façon Megabonk (caméra fixe, js/g3d). Le reste du jeu passe uniquement par ce module.
+// Rendu du jeu : 3D low-poly (caméra fixe, js/g3d). Le reste du jeu passe uniquement par ce module.
 // Sans WebGL 2 (iOS trop ancien) : game.js refuse la partie avec un message ; portraits et bandeaux sont alors une
 // image vide et les aperçus animés ne font rien (jamais d'erreur dans les menus).
 import * as V3 from './g3d/index.js';

@@ -5,14 +5,14 @@
 import { THREE, S, TAU, PITCH, clamp, rand, easeOut, backOut, col, shade, Build, G, T, lowpoly, Pool, RingPool, LanePool, alphaMat, ADD, TX, billboardGeo, pillarGeo, flatGeo } from './kit.js';
 import { TOTEMS } from '../data.js';
 import { LOOT_GLOW } from './tex2d.js';
-import { initC1, eventC1, frameC1 } from './fx-c1.js'; // champions C1 (Nyx, Sora, Ragnar)
-import { initC2, eventC2, frameC2 } from './fx-c2.js'; // champions C2 (Frida, Gaïa)
+import { initC1, eventC1, frameC1 } from './fx-c1.js'; // héros C1 (Nyx, Sora, Ragnar)
+import { initC2, eventC2, frameC2 } from './fx-c2.js'; // héros C2 (Frida, Gaïa)
 import { initW1, eventW1, frameW1 } from './fx-w1.js'; // Arsenal W1 (armes de Lumi, Kira, Brok, Frida)
 import { frameW2 } from './fx-w2.js'; // arsenal W2 (armes de Nyx et de Sora)
 import { frameW3 } from './fx-w3.js'; // arsenal W3 (armes de Ragnar et de Gaïa)
 import { eventEng, frameEng } from './fx-engineer.js'; // Tess l'ingénieure (armes, frappe orbitale)
 import { eventMonk, frameMonk } from './fx-monk.js'; // Kenji le moine (poings, ki, dragons, mille poings)
-import { eventPir, framePir } from './fx-pirate.js'; // Morgane la capitaine pirate (armes, bordée)
+import { eventPir, framePir } from './fx-pirate.js'; // Bonnie la capitaine pirate (armes, bordée)
 
 const SWEEP_ARC = 3.5;
 const PRISM = ['#ff7ad8', '#7ae8ff', '#ffe45a', '#9aff8a']; // prisme solaire : une couleur par rayon
@@ -52,7 +52,7 @@ export class Fx {
     this.dagger = mk(b => { b.add(G.box(0.85, 0.06, 0.24), '#e8eef8', T(0.25, 0, 0)); b.add(G.cone(0.13, 0.32, 4), '#ffffff', T(0.82, 0, 0, 1, 1, 0.4, 0, 0, -Math.PI / 2)); b.add(G.box(0.1, 0.1, 0.5), '#e6b422', T(-0.2, 0, 0)); b.add(G.box(0.34, 0.1, 0.1), '#6a3a2a', T(-0.42, 0, 0)); }, 240);
     this.boom = mk(b => { for (let i = 0; i < 3; i++) { const a = i / 3 * TAU; b.add(G.box(1.1, 0.1, 0.32), i ? '#f4f0e0' : '#e6b422', T(Math.cos(a) * 0.45, 0, Math.sin(a) * 0.45, 1, 1, 1, 0, -a + 0.3)); } b.add(G.cyl(0.22, 0.22, 0.16, 6), '#e6b422', T()); }, 40);
     this.snow = mk(b => { b.add(G.ico(0.6, 1), '#ffffff', T(), 0.05); b.add(G.ico(0.35, 0), '#e0f0ff', T(0.25, 0.3, 0.1), 0.05); }, 40);
-    this.crys = mk(b => { b.add(G.oct(1), '#bfeaff', T(0, 0, 0, 2.2, 0.8, 0.8), 0.15); b.add(G.oct(0.6), '#ffffff', T(0.5, 0, 0, 2, 0.6, 0.6)); }, 8, basic({ vertexColors: true, transparent: true, opacity: 0.92, depthWrite: true }));
+    this.crys = mk(b => { b.add(G.oct(1), '#7ae8a0', T(0, 0, 0, 2.2, 0.8, 0.8), 0.15); b.add(G.oct(0.6), '#ffffff', T(0.5, 0, 0, 2, 0.6, 0.6)); }, 8, basic({ vertexColors: true, transparent: true, opacity: 0.92, depthWrite: true }));
     this.orb = mk(b => { b.add(G.ico(0.42, 1), '#f0e0ff', T(), 0.05); }, 24, basic({ vertexColors: true, transparent: false, depthWrite: true }));
     // tir ennemi : goutte de feu orientée dans le sens du vol, cernée de sombre (lisible sur tous les sols), cœur blanc brûlant
     const drop = (b, k, c0, c1) => { b.add(G.ico(0.42 * k, 1), c0, T(), 0.05); b.add(G.cone(0.37 * k, 1.15 * k, 7), c1, T(-0.62 * k, 0, 0, 1, 1, 1, 0, 0, Math.PI / 2), 0.08); };
@@ -87,8 +87,8 @@ export class Fx {
     // arrivée dans le monde par le portail
     const p = this.run.p;
     for (let i = 0; i < 3; i++) this.rings.push({ x: p.x, y: p.y, r0: 10, r1: 150 + i * 70, t: -i * 0.12, max: 0.7, c: i ? '#c06aff' : '#7ae8ff', w: 7 });
-    this.c1 = initC1(this); // champions C1 : ultimes, haches de Ragnar, fureur, danse des ombres (fx-c1.js)
-    this.c2 = initC2(this); // champions C2 : hiver éternel, colère de la forêt, givre, sève (fx-c2.js)
+    this.c1 = initC1(this); // héros C1 : ultimes, haches de Ragnar, fureur, danse des ombres (fx-c1.js)
+    this.c2 = initC2(this); // héros C2 : hiver éternel, colère de la forêt, givre, sève (fx-c2.js)
     this.w1 = initW1(this); // Arsenal W1 : étoiles, flèches explosives, pièges, boucliers, marteaux, stalactites, grêle (fx-w1.js)
   }
 
@@ -157,12 +157,12 @@ export class Fx {
   // ---------- Événements ----------
   onEvent(ev) {
     const run = this.run, p = run.p;
-    if (this.c1 && eventC1(this, ev)) return; // champions C1
-    if (this.c2 && eventC2(this, ev)) return; // champions C2
+    if (this.c1 && eventC1(this, ev)) return; // héros C1
+    if (this.c2 && eventC2(this, ev)) return; // héros C2
     if (ev.type === 'w1') return void eventW1(this, ev); // Arsenal W1
     if (eventEng(this, ev)) return; // Tess : frappe orbitale
     if (eventMonk(this, ev)) return; // Kenji : coups, ki, mille poings
-    if (eventPir(this, ev)) return; // Morgane : bordée
+    if (eventPir(this, ev)) return; // Bonnie : bordée
     switch (ev.type) {
       case 'hit': {
         const e = ev.e, h = e.r * 1.2 + e.fly;
@@ -264,9 +264,9 @@ export class Fx {
       case 'gigaQuake': this.ring(ev.x, ev.y, 30, 160, '#ffb04a', 10, 0.35); this.puff(ev.x, ev.y, 10, 60, 0.8, '#d8c0a0'); break;
       case 'gigaLaser': if (ev.e) this.burstStars(ev.e.x, ev.e.y, ev.e.r, 16, '#ff6a9a', 260); break;
       case 'ult':
-        this.bursts.push({ x: p.x, y: p.y, h: 20, r: ev.kind === 'nova' ? 320 : 260, t: 0, max: 0.6, c: ev.kind === 'crystal' ? '#9ad8ff' : '#ffe48a' });
-        for (let i = 0; i < 2; i++) this.ring(p.x, p.y, 20, ev.kind === 'nova' ? 340 : 260, i ? W : ev.kind === 'crystal' ? '#9ad8ff' : '#ffd54a', 12, 0.6, -i * 0.1);
-        this.pillars.push({ x: p.x, y: p.y, w: 120, h: 600, t: 0, max: 0.8, c: ev.kind === 'crystal' ? '#9ad8ff' : '#ffe48a' });
+        this.bursts.push({ x: p.x, y: p.y, h: 20, r: ev.kind === 'nova' ? 320 : 260, t: 0, max: 0.6, c: ev.kind === 'crystal' ? '#9affb8' : '#ffe48a' });
+        for (let i = 0; i < 2; i++) this.ring(p.x, p.y, 20, ev.kind === 'nova' ? 340 : 260, i ? W : ev.kind === 'crystal' ? '#9affb8' : '#ffd54a', 12, 0.6, -i * 0.1);
+        this.pillars.push({ x: p.x, y: p.y, w: 120, h: 600, t: 0, max: 0.8, c: ev.kind === 'crystal' ? '#9affb8' : '#ffe48a' });
         break;
       case 'revive': this.bursts.push({ x: p.x, y: p.y, h: 20, r: 280, t: 0, max: 0.7, c: '#5ae87a' }); this.pillars.push({ x: p.x, y: p.y, w: 120, h: 600, t: 0, max: 1, c: '#5ae87a' }); break;
       case 'win': for (let i = 0; i < 90; i++) this.confetti(); break;
@@ -430,7 +430,7 @@ export class Fx {
     this.burstStars(p.x, p.y, 40, 10 + Math.round(20 * k), c, 260 + 200 * k);
     if (ev.n >= 100) { this.pillars.push({ x: p.x, y: p.y, w: 70 + 50 * k, h: 500, t: 0, max: 0.8, c }); this.halo(c, 2); }
   }
-  // champion de la horde : il tombe du ciel dans une colonne violette (le rendu le fait chuter) et fend le sol
+  // héros de la horde : il tombe du ciel dans une colonne violette (le rendu le fait chuter) et fend le sol
   miniFx(e) {
     if (!e) return;
     e.g_mini = 1;
@@ -522,7 +522,7 @@ export class Fx {
       const R = e.r * (e.boss ? 1.25 : 1.15);
       this.ringAt(e.x, e.y, R, e.boss ? '#ff3a3a' : '#c06aff', 0.9, 0.14, 0.16, 1, 0, 0, 0, 0.5);
       if (e.elite || e.enraged) this.glow(e.x, e.y, e.r * 0.9 + up, e.r * 2.2 * (1 + Math.sin(t * 5) * 0.08), e.enraged ? '#ff3a3a' : '#d08aff', e.enraged ? 0.55 : 0.4);
-      // champion : couronne d'or qui tourne au sol, lueur dorée au-dessus de la tête
+      // héros : couronne d'or qui tourne au sol, lueur dorée au-dessus de la tête
       if (e.mini) {
         this.ringAt(e.x, e.y, e.r * 1.75, '#ffd54a', 0.9, 0.05, 0, 1, t * 0.7, 12, 0.6, 0.6, true);
         this.glow(e.x, e.y, e.r * 2.5 + up, e.r * 1.4 * (1 + Math.sin(t * 6) * 0.1), '#ffd54a', 0.55);
@@ -545,7 +545,8 @@ export class Fx {
         this.glow(e.x, e.y, e.r + up, e.r * (2 + Math.sin(t * 30) * 0.3), e.phase === 'summonW' ? '#c06aff' : '#ff3a6a', 0.75);
       if (e.giga) this.gigaDeco(e, up, t);
     }
-    if (e.freeze > 0 && Math.random() < 0.05) this.sparkle(e.x + rand(-e.r, e.r), e.y, e.r + up, '#bfeaff');
+    if (e.dizzyT > run.runTime && !e.boss) for (let k = 0; k < 2; k++) { const q = t * 7 + k * Math.PI + e.x; this.glow(e.x + Math.cos(q) * e.r * 0.9, e.y + Math.sin(q) * e.r * 0.5, e.r * 2.3 + up, 7, '#ffe48a', 0.95); } // étourdi : étoiles qui tournent
+    if (e.freeze > 0 && Math.random() < 0.05) this.sparkle(e.x + rand(-e.r, e.r), e.y, e.r + up, e.dizzyT > run.runTime ? '#ffe48a' : '#bfeaff');
     if ((e.mad || (run.overtime > 0 && !e.boss)) && Math.random() < 0.02) this.sparks.push({ x: e.x, y: e.y, z: e.r * 2 + up, vx: 0, vy: 0, vz: 80, life: 0.5, max: 0.5, c: '#ff5a2a', w: 2 });
   }
 
@@ -569,14 +570,14 @@ export class Fx {
     if (tg && !tg.dead && !tg.burrowed && !run.dying) this.ringAt(tg.x, tg.y, tg.r * 1.45 + 6, '#ff3a3a', 0.85, 0.09, 0.05, 1, t * 1.4, 4, 0, 0.45);
     this.alerts(dt);
     this.heroFx(dt);
-    frameC1(this, dt); // champions C1
-    frameC2(this, dt); // champions C2
+    frameC1(this, dt); // héros C1
+    frameC2(this, dt); // héros C2
     frameW1(this, dt); // Arsenal W1
     frameW2(this, dt); // arsenal W2
     frameW3(this, dt); // arsenal W3
     frameEng(this, dt); // Tess : tourelles, drones, flammes, mines, frappe orbitale
     frameMonk(this, dt); // Kenji : poings fantômes, boules de ki, ondes, dragons, flux
-    framePir(this, dt); // Morgane : balles, sabre, canon, perroquets, bordée
+    framePir(this, dt); // Bonnie : balles, sabre, canon, perroquets, bordée
     this.bloodFx(dt);
     this.particles(dt);
     // particules du jeu (éclats colorés)
@@ -617,9 +618,11 @@ export class Fx {
       else if (s.type === 'snow') { const k = s.R / 56; this.snow.put(s.x * S, Math.max(0.3, s.z * S * 0.9 + 0.5), s.y * S, s.t * 8, 1.1 * k + 0.4); this.shadow(s.x, s.y, 28, 0.3); if (s.t > s.dur * 0.6) this.ringAt(s.tx, s.ty, s.R, '#e8f4ff', 0.35 * (s.t / s.dur), 0.1, 0.15); }
       else if (s.type === 'crystal') {
         this.crys.put(s.x * S, 1.4, s.y * S, -a, 1.3);
-        this.glow(s.x, s.y, 28, 80, '#7ac8ff', 0.75);
-        this.line(s.x * S, 1.4, s.y * S, (s.x - Math.cos(a) * 160) * S, 1.4, (s.y - Math.sin(a) * 160) * S, 1.4, '#9ad8ff', 0.55);
-        if (Math.random() < 0.6) this.stars.push({ x: s.x + rand(-20, 20), y: s.y + rand(-14, 14), z: 28 + rand(-10, 10), vx: -s.vx * 0.1, vy: -s.vy * 0.1, vz: 0, life: 0.4, max: 0.4, c: '#bfeaff', s: 1 });
+        this.glow(s.x, s.y, 28, 80, '#7affa8', 0.75);
+        // tourbillon de vent autour de la flèche
+        for (let k = 0; k < 3; k++) this.ra.ring((s.x - Math.cos(a) * k * 34) * S, 1.4, (s.y - Math.sin(a) * k * 34) * S, 1.5 - k * 0.3, col('#d8ffe4'), 0.5 - k * 0.13, 0, 0.12, 0.7, t * 14 + k * 2, 0, 0, 0.6);
+        this.line(s.x * S, 1.4, s.y * S, (s.x - Math.cos(a) * 160) * S, 1.4, (s.y - Math.sin(a) * 160) * S, 1.4, '#a8ffc4', 0.55);
+        if (Math.random() < 0.6) this.stars.push({ x: s.x + rand(-20, 20), y: s.y + rand(-14, 14), z: 28 + rand(-10, 10), vx: -s.vx * 0.1, vy: -s.vy * 0.1, vz: 0, life: 0.4, max: 0.4, c: '#e0ffe8', s: 1 });
       } else if (s.type === 'pet') { this.glow(s.x, s.y, 24, 16, '#c08aff', 1); this.glow(s.x, s.y, 24, 7, W, 1); }
     }
     // tirs ennemis : gouttes de feu à cœur blanc, traînée, halo et ombre
@@ -665,7 +668,7 @@ export class Fx {
       const k = 1 - f.life / f.max;
       if (f.type === 'slash') {
         // grand croissant lumineux (blanc et bleu) qui balaie devant le héros ; tourbillon du Titan : or et feu
-        // couleurs imposées par l'effet (c1 cœur, c2 bord, c3 sol) : faux de Nyx, danse de Sora (champions C1)
+        // couleurs imposées par l'effet (c1 cœur, c2 bord, c3 sol) : faux de Nyx, danse de Sora (héros C1)
         const ev = f.c1 ? f.evo : EW.sword, sweep = Math.min(1, k * 2.2), a0 = f.a - 1.3, R = f.r, al = 1 - k;
         this.ra.ring(f.x * S, 0.9, f.y * S, R * S, col(f.c1 || (ev ? '#ffc04a' : '#ffe9a8')), al * 0.95, 0, ev ? 0.5 : 0.42, 2.6 * sweep / TAU, a0, 0, 0, 0.9);
         this.ra.ring(f.x * S, 0.92, f.y * S, R * 1.08 * S, col(f.c2 || (ev ? '#ff7a2a' : '#9ad8ff')), al * 0.7, 0, 0.12, 2.6 * sweep / TAU, a0, 0, 0, 0.3);

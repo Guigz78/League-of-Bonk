@@ -1,4 +1,4 @@
-// Niveau des champions : XP gagnée à chaque partie avec un champion (run.track), niveaux 1 à 10 (+1,5 % de dégâts et de PV
+// Niveau des héros : XP gagnée à chaque partie avec un héros (run.track), niveaux 1 à 10 (+1,5 % de dégâts et de PV
 // par niveau, appliqué par save.js playerStats) et un bonus spécial à chaque niveau (MASTERY.perks : vitesse, aura,
 // or, relance, garde, titre et ultime, expérience, coffres, arme de départ niveau 2), puis améliorations à l'infini : une
 // étoile toutes les MASTERY.star XP (+0,5 % de dégâts et de PV et un petit bonus tournant, MASTERY.starCycle).
@@ -23,7 +23,7 @@ export function masteryXp(t = {}, cleared = 0, diff = 0, abyss = 0) {
   return Math.max(0, Math.round((+t.kills || 0) * M.kills + (+t.level || 0) * M.level + cleared * (M.world + M.diff * diff) * (1 + M.abyss * abyss)));
 }
 
-// ajoute l'XP au champion ; renvoie l'avant / après pour le bilan
+// ajoute l'XP au héros ; renvoie l'avant / après pour le bilan
 export function gainMastery(cls, xp) {
   save.mastery ||= {};
   const x0 = save.mastery[cls] || 0, a = masteryOf(x0), b = masteryOf(x0 + xp);
@@ -37,13 +37,13 @@ const bonusTxt = (lv, st) => { const b = masteryBonus(lv, st); return b.dmg ? `+
 const bar = (cur, next) => `<span class="pbar cy"><i style="width:${next ? Math.min(100, cur / next * 100).toFixed(1) : 100}%"></i></span>`;
 const starTag = n => (n ? ` <i class="ms-stars">★ ${n}</i>` : '');
 
-// petite pastille du niveau (onglets de l'écran des champions)
+// petite pastille du niveau (onglets de l'écran des héros)
 export function masteryChip(cls) {
   const lv = masteryLv(cls);
   return `<i class="ms-chip ${lv >= MASTERY.max ? 'gold' : ''}" aria-label="Niveau ${lv}">${lv}</i>`;
 }
 
-// encadré de la fiche d'un champion : niveau, barre d'XP, bonus, paliers, étoiles à l'infini
+// encadré de la fiche d'un héros : niveau, barre d'XP, bonus, paliers, étoiles à l'infini
 export function masteryPanel(cls) {
   const M = masteryOf(save.mastery?.[cls]), name = CLASSES[cls]?.name || '', top = M.lv >= MASTERY.max;
   const next = MASTERY.miles.find(m => m > M.lv);
@@ -67,7 +67,7 @@ export function masteryResult(ms) {
   // passage de niveau : chaque bonus spécial gagné est mis en avant (carte animée)
   const miles = ms.miles.map(m => { const I = mileInfo(m, ms.cls); return `<div class="ms-up">${iconImg(I.icon, 30)}<span><small>Niveau ${m} · bonus spécial</small><b>${esc(I.name)}</b><em>${esc(I.txt)}</em></span></div>`; }).join('')
     + Array.from({ length: Math.min(st, 5) }, (_, i) => { const n = (ms.s0 || 0) + i + 1; return `<div class="ms-up star">${iconImg('star', 30)}<span><small>Étoile ${n} · amélioration infinie</small><b>+${pc(MASTERY.starPer)} de dégâts et de PV</b><em>${esc(starTxt(n))}</em></span></div>`; }).join('');
-  return `<h3 class="section-t">Champion <small>+${fmt(ms.xp)} XP</small></h3>
+  return `<h3 class="section-t">Héros <small>+${fmt(ms.xp)} XP</small></h3>
     <div class="ms-res ${up || st > 0 ? 'up' : ''} ${top ? 'gold' : ''}">
       <span class="ms-lv"><small>Niveau</small><b>${ms.to}</b></span>
       <div class="ms-txt"><b>${esc(name)} ${up ? `niveau ${ms.from} <i class="rs-arrow">→</i> ${ms.to}` : `niveau ${ms.to}`}${starTag(ms.stars)}</b>

@@ -1,6 +1,6 @@
-// Héros 3D des champions C2 : Frida (cryomancienne), Gaïa (druidesse). Même marionnette, mêmes pièces et même style
+// Héros 3D des héros C2 : Frida (cryomancienne), Gaïa (druidesse). Même marionnette, mêmes pièces et même style
 // chibi que les autres (models-heroes.js prête ses pièces : build(sh, C, evo, K)). 5 stades d'évolution visibles chacun,
-// aura de super guerrier au dernier (models-heroes.js). atk = animation d'attaque propre au champion ; leurs armes ne
+// aura de super guerrier au dernier (models-heroes.js). atk = animation d'attaque propre au héros ; leurs armes ne
 // tirent rien : fx-c2.js la déclenche (onde de givre de Frida, champignon semé par Gaïa).
 import { THREE, PI, TAU, lerp, smooth, shade } from './models-kit.js';
 

@@ -1,4 +1,4 @@
-// Tests ciblés de season.js / daily.js dans la vraie page (fausse date) : récompenses (champion verrouillé, titres en
+// Tests ciblés de season.js / daily.js dans la vraie page (fausse date) : récompenses (héros verrouillé, titres en
 // double), titres de save.unlocks, XP en Abysse, Bonus du jour (épuisement et remise à zéro le lendemain), longue
 // absence (une seule saison de plus), quêtes de la semaine finies données d'office, calendrier qui boucle, succès.
 // Usage : PORT=8781 node units.mjs
@@ -20,13 +20,13 @@ const r = await p.evaluate(async () => {
   const S = await import('/js/save.js'), SE = await import('/js/season.js'), DA = await import('/js/daily.js'), D = await import('/js/data.js');
   const T = [], ok = (c, m) => T.push([!!c, m]);
   const save = S.save; Object.assign(save, S.freshSave()); save.cls = 'mage';
-  // a. champion absent -> récompense de remplacement
+  // a. héros absent -> récompense de remplacement
   let g0 = save.gold, out = SE.grant({ cls: 'fantome', alt: { gold: 300 } });
-  ok(save.gold === g0 + 300 && !save.unlocks?.['cls:fantome'] && !out.some(x => x.k === 'cls'), 'a. champion absent : remplacement (300 or)');
-  // b. champion verrouillé -> clé d'unlock (contrat L2), puis remplacement la fois suivante
+  ok(save.gold === g0 + 300 && !save.unlocks?.['cls:fantome'] && !out.some(x => x.k === 'cls'), 'a. héros absent : remplacement (300 or)');
+  // b. héros verrouillé -> clé d'unlock (contrat L2), puis remplacement la fois suivante
   D.CLASSES.fantome = { id: 'fantome', name: 'Fantôme', locked: true };
   out = SE.grant({ cls: 'fantome', alt: { gold: 300 } });
-  ok(save.unlocks['cls:fantome'] === true && out[0].k === 'cls', 'b. champion verrouillé débloqué (save.unlocks["cls:fantome"])');
+  ok(save.unlocks['cls:fantome'] === true && out[0].k === 'cls', 'b. héros verrouillé débloqué (save.unlocks["cls:fantome"])');
   g0 = save.gold; out = SE.grant({ cls: 'fantome', alt: { gold: 300 } });
   ok(save.gold === g0 + 300, 'b. déjà débloqué : remplacement');
   delete D.CLASSES.fantome;
@@ -84,7 +84,7 @@ const r = await p.evaluate(async () => {
   ok(s2.prev.auto.length === t1 - 2 && s2.prev.tier === t1 && save.gold > g0, `h. ${t1 - 2} paliers donnés d'office`);
   ok(SE.seasonDay().day === 1 && SE.seasonDay().left === 20, 'h. jour 1/20');
   // i. succès : nombre, étoiles d'un monde, titre d'un succès
-  ok(SE.achList().length >= 73, `i. ${SE.achList().length} succès (73 + champions et giga boss)`);
+  ok(SE.achList().length >= 73, `i. ${SE.achList().length} succès (73 + héros et giga boss)`);
   save.diffCleared[0] = 3; save.stats.kills = 260000; save.title = null;
   const got = SE.checkAchievements().map(a => a.id);
   ok(got.includes('star_0') && got.includes('kills3') && save.titles.fleau && save.title === 'fleau', 'i. étoiles du monde 1, Massacre III et son titre');

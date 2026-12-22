@@ -2,7 +2,7 @@
 // (Kira), boucliers volants et marteaux du jugement (Brok), stalactites et orages de grêle (Frida). Branché sur Fx (fx.js)
 // par trois appels, comme fx-c1.js : initW1 (création), eventW1 (événements 'w1' : impacts, explosions, morsures, rebonds,
 // ondes, éclats, grêlons) et frameW1 (chaque image : objets en vol lus sur les armes w.q / w.q2, geste d'attaque du héros).
-// Tout est instancié ; les modèles d'une arme sont construits la 1re fois qu'elle apparaît (d'avance pour le champion
+// Tout est instancié ; les modèles d'une arme sont construits la 1re fois qu'elle apparaît (d'avance pour le héros
 // joué). Ne modifie jamais la partie (seulement gfx.hs, l'état d'animation du héros).
 import { S, TAU, PITCH, clamp, rand, easeOut, backOut, col, Build, G, T, lowpoly, Pool, THREE } from './kit.js';
 
@@ -81,7 +81,7 @@ const MK = {
 
 export function initW1(fx) {
   const st = { P: {}, fn: {}, list: [] };
-  for (const id of fx.run.cls.arsenal || []) if (MK[id]) pools(fx, st, id); // champion joué : modèles prêts d'avance
+  for (const id of fx.run.cls.arsenal || []) if (MK[id]) pools(fx, st, id); // héros joué : modèles prêts d'avance
   return st;
 }
 function pools(fx, st, id) {

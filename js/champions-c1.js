@@ -1,4 +1,4 @@
-// Champions C1 : Nyx la Vampire, Sora l'Ombre, Ragnar le Berserker. Ultimes et effets en cours, mélangés à Run
+// Héros C1 : Nyx la Vampire, Sora l'Ombre, Ragnar le Berserker. Ultimes et effets en cours, mélangés à Run
 // (run.js : Object.assign(Run.prototype, C1)). Les passifs sont des talents de CLASSES : lifesteal (Nyx) et dodge (Sora)
 // s'ajoutent à l'équipement comme l'armure de Brok ; rage (Ragnar) multiplie les dégâts dans run.hitEnemy (rageMul).
 // L'arme de Nyx (faux sanglante, 'scythe') est dans run.js avec les autres armes.

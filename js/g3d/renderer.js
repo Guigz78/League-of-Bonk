@@ -1,4 +1,4 @@
-// Rendu 3D low-poly d'une partie, façon Megabonk : caméra haute de trois quarts à orientation FIXE (jamais de
+// Rendu 3D low-poly d'une partie, : caméra haute de trois quarts à orientation FIXE (jamais de
 // rotation, pas de zoom qui pompe), suivi doux, sous un calque 2D net (chiffres, flèches, mini-carte, joystick).
 // Image complète : ombres portées du soleil, HDR, anticrénelage, halo lumineux et étalonnage (post.js). Mode allégé (vieux
 // appareils, option Graphismes « Léger », rendu logiciel) : sans tout cela, en basse résolution (effet pixel). Le jeu (run.js) ne connaît que :
@@ -88,7 +88,7 @@ export class Gfx {
     this.sunR = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 0, -1), SUN_DIR).normalize(); this.sunU = new THREE.Vector3().crossVectors(SUN_DIR, this.sunR);
     R.shadowMap.type = THREE.PCFShadowMap;
     this.post = null; this.intro = 1; this.scr = { hurt: 0, bars: 0, flash: 0.8 };
-    if (L.dark) { this.lamp = new THREE.PointLight(col(L.dark && run.zone.bg === 'void' ? '#ffd0ff' : '#c8fff0'), 26, 16, 1.2); this.scene.add(this.lamp); }
+    if (L.dark) { this.lamp = new THREE.PointLight(col(L.dark && run.zone.bg === 'void' ? '#fff0c8' : '#c8fff0'), 26, 16, 1.2); this.scene.add(this.lamp); }
     // monde : le décor évite les points d'intérêt (coffres, autels, totems, autel du boss, centre)
     const avoid = [...run.chests, ...run.shrines, ...(run.totems || []), ...run.pickups.filter(i => i.type === 'loot'), { x: 0, y: 0, r: 170 }, ...(run.altar ? [{ x: run.altar.x, y: run.altar.y, r: 200 }] : [])];
     this.world = new World3D(this.scene, run.zone, avoid);
@@ -398,7 +398,7 @@ export class Gfx {
       let up = e.fly * 0.9, sq = e.g_sq || 0;
       if (e.fly) up += Math.sin(e.bob * 0.45) * 3;
       if (e.jumpH > 0) up += e.jumpH; else if (e.jumpH < 0) up += e.jumpH * 0.12;
-      if (e.g_mini > 0) { // le champion tombe du ciel puis fend le sol
+      if (e.g_mini > 0) { // le héros tombe du ciel puis fend le sol
         e.g_mini -= dt * 2.4;
         if (e.g_mini <= 0) fx.miniLand(e); else up += e.g_mini * e.g_mini * 320;
       }
@@ -412,7 +412,7 @@ export class Gfx {
       s.rot = Math.PI / 2 - e.ang; s.scale = k; s.anim = e.bob; s.sq = sq * (e.boss ? 0.25 : e.elite ? 0.5 : 1);
       s.flash = e.flash > 0 ? 1 : 0; // les gros monstres atténuent eux-mêmes le flash
       if (e.g_new > 0) { e.g_new -= dt * 1.5; s.flash = Math.max(s.flash, e.g_new); }
-      s.freeze = e.freeze > 0; s.mad = !!(e.mad || (ot && !e.boss)); s.alpha = body === 'ghost' ? 0.88 : 1;
+      s.freeze = e.freeze > 0 && !(e.dizzyT > run.runTime); s.mad = !!(e.mad || (ot && !e.boss)); s.alpha = body === 'ghost' ? 0.88 : 1;
       P.add(e, s);
       // traînée de charge : images fantômes
       if (e.g_trail > 0) {

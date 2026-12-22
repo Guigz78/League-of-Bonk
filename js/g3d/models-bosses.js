@@ -1,5 +1,5 @@
-// Boss 3D uniques (variante 'b' du MonsterPool) : Roi Gobelin, Ronce-Brûlante, Léviathan pourpre, Cryophénix,
-// Geôlier spectral, Ver-Roi du Néant ; et le giga boss Gorgoth (3 formes, une par phase). Même chaîne que les monstres (géométrie animée dans le shader) ;
+// Boss 3D uniques (variante 'b' du MonsterPool) : Roi Gobelin, Ronce-Brûlante, Léviathan pourpre, Dragon Sorbet,
+// Geôlier spectral, Ver-Roi glouton ; et le giga boss Gorgoth (3 formes, une par phase). Même chaîne que les monstres (géométrie animée dans le shader) ;
 // la « pose » (rugissement, élan d'attaque) lève les bras, ouvre les gueules, redresse les têtes.
 import { THREE, PI, TAU, shade } from './models-kit.js';
 import { BOSS, crown } from './models-monsters.js';
@@ -162,101 +162,125 @@ BOSS['Léviathan pourpre'] = c => {
   c.h = 3.4;
 };
 
-// ---------- Cryophénix : oiseau de glace aux ailes de cristal ----------
-BOSS['Cryophénix'] = c => {
-  const { s, P } = c, ice = P.m, deep = P.d, frost = P.l;
-  // queue de longues plumes qui flottent
-  for (let i = -2; i <= 2; i++) {
-    s.part([i * 0.1, 0.7, -0.5], { sway: 0.08, rx: 0.15, f: 1.3, off: i * 0.8 });
-    const rx = -1.75 + Math.abs(i) * 0.12, rz = -i * 0.3, L = 1.9 - Math.abs(i) * 0.3;
-    s.tip('rbox:0.45', i % 2 ? frost : ice, i * 0.1, 0.7, -0.5, rx, 0, rz, 0.26, L, 0.06, { grad: -0.3, glow: 0.3 });
-    const d = new THREE.Vector3(0, 1, 0).applyEuler(new THREE.Euler(rx, 0, rz));
-    s.put('oct', '#ffffff', i * 0.1 + d.x * L, 0.7 + d.y * L, -0.5 + d.z * L, 0.2, 0.2, 0.3, 0, 0, 0, { glow: 1 });
+// ---------- Dragon Sorbet : dragon rose tout en boules de glace, cornes en cornet, ailes à la fraise ----------
+BOSS['Dragon Sorbet'] = c => {
+  const { s, P } = c, rose = P.m, deep = P.d, cream = P.l, mint = '#a8f0d0', mintD = '#6ac8a4', cone = '#d8a050', coneD = '#a8702e', cherry = '#ff3a5a';
+  // queue en boules de glace de plus en plus petites, pointe à la menthe
+  [[0.85, 0.72, -0.75, rose], [0.68, 0.62, -1.2, cream], [0.52, 0.66, -1.58, mint], [0.38, 0.82, -1.86, rose]].forEach(([d, y, z, col], i) => {
+    s.part([0, 0.75, -0.6], { sway: 0.05 + i * 0.05, f: 1.3, off: -i * 0.6 });
+    s.put('sph:8:6', col, 0, y, z, d, d * 0.95, d, 0, 0, 0, { grad: 0.2 });
+  });
+  s.tip('oct', mint, 0, 0.92, -1.95, -1.0, 0, 0, 0.36, 0.6, 0.2, { grad: 0.1, glow: 0.2 });
+  s.part(null);
+  // corps : une grosse boule fraise, ventre crème, nappage qui coule et vermicelles
+  s.put('sph:10:8', rose, 0, 0.98, 0, 1.42, 1.34, 1.6, -0.2, 0, 0, { grad: 0.25 });
+  s.put('sph:9:7', cream, 0, 0.84, 0.42, 0.96, 0.98, 0.76, 0, 0, 0, { grad: 0.1 });
+  s.put('sph:9:6', mint, 0, 1.42, -0.12, 1.12, 0.6, 1.2, -0.2, 0, 0, { grad: 0.1 });
+  for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + 0.3; s.put('sph:6:5', mint, Math.cos(a) * 0.55, 1.3 - (i % 2) * 0.12, -0.1 + Math.sin(a) * 0.58, 0.26, 0.44, 0.26, 0, 0, 0, { grad: 0 }); }
+  for (let i = 0; i < 12; i++) { const a = i * 2.4, r = 0.2 + (i % 4) * 0.1; s.put('box', ['#ffd54a', cherry, '#ffffff', '#5ac8ff'][i % 4], Math.cos(a) * r, 1.7 - r * 0.3, -0.12 + Math.sin(a) * r, 0.05, 0.05, 0.16, 0, a, 0, { grad: 0 }); }
+  // pattes
+  for (const sd of [1, -1]) {
+    s.part([0.36 * sd, 0.5, 0.1], { rx: 0.25, off: sd > 0 ? 0 : PI, body: 0 });
+    s.put('sph:7:5', deep, 0.38 * sd, 0.3, 0.16, 0.36, 0.42, 0.44, 0, 0, 0, { grad: 0.15 });
+    for (let i = -1; i <= 1; i++) s.tip('cone:4', '#fff6e8', (0.38 + i * 0.1) * sd, 0.16, 0.34, PI / 2 + 0.3, 0, 0, 0.08, 0.16, 0.08, { grad: 0 });
   }
   s.part(null);
-  // corps
-  s.put('sph:9:7', ice, 0, 0.95, 0, 1.3, 1.3, 1.6, -0.3, 0, 0, { grad: 0.25, glow: 0.1 });
-  s.put('sph:8:6', '#f4fbff', 0, 0.82, 0.38, 0.84, 0.86, 0.66, 0, 0, 0, { grad: 0.1, glow: 0.15 });
-  for (const sd of [1, -1]) { s.part([0.22 * sd, 0.45, 0.1], { rx: 0.25, off: sd > 0 ? 0 : PI, body: 0 }); s.tip('cyl:4', '#c8e8ff', 0.22 * sd, 0.45, 0.1, PI - 0.3, 0, 0, 0.08, 0.36, 0.08); s.put('cone:3', '#e0f4ff', 0.22 * sd, 0.12, 0.24, 0.24, 0.12, 0.3, PI / 2, 0, 0); }
+  // cou et tête : museau rond, narines qui fument de froid, cornes en cornet de glace, cerise sur le crâne
+  s.part([0, 1.4, 0.35], { rx: 0.08, f: 1, off: 0.8, pose: [-0.55, 0, 0, 0.15] });
+  s.seg('sph:8:6', rose, [0, 1.25, 0.4], [0, 1.95, 0.62], 0.62, 0.62);
+  s.put('sph:9:7', rose, 0, 2.16, 0.68, 0.98, 0.86, 0.92, 0, 0, 0, { grad: 0.15 });
+  s.put('sph:8:6', cream, 0, 2.02, 1.12, 0.7, 0.46, 0.62, 0, 0, 0, { grad: 0.1 });
+  s.sym('sph:5:4', deep, 0.14, 2.14, 1.4, 0.09, 0.07, 0.05, 0, 0, 0, { grad: 0 });
+  s.put('sph:7:5', '#7a1a3a', 0, 1.87, 1.2, 0.46, 0.16, 0.42, 0, 0, 0, { grad: 0 });
+  s.symTip('cone:4', '#ffffff', 0.17, 1.95, 1.36, PI, 0, 0, 0.09, 0.17, 0.08, { grad: 0 });
+  s.eye(0.28, 2.32, 1.02, 0.15, { white: '#ffffff', pupil: '#5a2a8a', glow: 0.3, pr: 0.6, tall: 1.1, ry: 0.45 });
+  s.eye(-0.28, 2.32, 1.02, 0.15, { white: '#ffffff', pupil: '#5a2a8a', glow: 0.3, pr: 0.6, tall: 1.1, ry: -0.45 });
+  s.sym('box', deep, 0.28, 2.5, 1.06, 0.34, 0.09, 0.08, 0, 0.45, 0.42, { grad: 0 });
+  for (const sd of [1, -1]) {
+    s.tip('cone:6', cone, 0.34 * sd, 2.42, 0.5, -0.45, 0, -0.55 * sd, 0.3, 0.78, 0.3, { grad: 0.15 });
+    s.put('tor:0.08:4:8', coneD, 0.42 * sd, 2.56, 0.45, 0.27, 0.27, 0.27, PI / 2 - 0.45, 0, -0.55 * sd, { grad: 0 });
+    s.tip('wedge', mint, 0.46 * sd, 2.12, 0.5, -0.4, 0, -1.3 * sd, 0.07, 0.5, 0.4, { grad: 0.1 });
+  }
+  s.put('sph:8:6', mint, 0, 2.58, 0.6, 0.66, 0.36, 0.62, 0, 0, 0, { grad: 0.1 });
+  s.put('sph:7:6', cherry, 0, 2.84, 0.6, 0.26, 0.26, 0.26, 0, 0, 0, { grad: 0.1, glow: 0.2 }); s.tip('cyl:4', '#5a8a3a', 0, 2.94, 0.6, -0.2, 0, 0.3, 0.04, 0.22, 0.04, { grad: 0 });
   s.part(null);
-  // cou + tête : crête de cristaux, bec, yeux bleus lumineux
-  s.part([0, 1.3, 0.35], { rx: 0.08, f: 1, off: 0.8, pose: [-0.55, 0, 0, 0.15] });
-  s.seg('sph:7:5', ice, [0, 1.25, 0.45], [0, 1.8, 0.7], 0.5, 0.5);
-  s.put('sph:8:6', ice, 0, 1.98, 0.78, 0.76, 0.7, 0.74, 0, 0, 0, { grad: 0.15, glow: 0.1 });
-  s.tip('cone:4', GOLD, 0, 1.94, 1.08, PI / 2 + 0.15, PI / 4, 0, 0.26, 0.5, 0.26, { grad: 0.2 });
-  s.eye(0.22, 2.06, 1.04, 0.1, { white: '#ffffff', pupil: '#2a8aff', glow: 1.4, pr: 0.6, tall: 0.85, ry: 0.6 });
-  s.eye(-0.22, 2.06, 1.04, 0.1, { white: '#ffffff', pupil: '#2a8aff', glow: 1.4, pr: 0.6, tall: 0.85, ry: -0.6 });
-  s.sym('box', deep, 0.22, 2.18, 1.06, 0.26, 0.07, 0.06, 0, 0.6, 0.4, { grad: 0 });
-  for (let i = -3; i <= 3; i++) s.tip('oct', i % 2 ? frost : '#ffffff', i * 0.12, 2.24, 0.68 - Math.abs(i) * 0.06, -0.7 - Math.abs(i) * 0.12, 0, -i * 0.28, 0.2, 1.2 - Math.abs(i) * 0.18, 0.2, { grad: -0.2, glow: 0.8 });
-  s.part(null);
-  // grandes ailes de cristal (battent lentement)
+  // ailes de dragon : trois doigts et une membrane pâle
   for (const [sd] of L2) {
-    s.part([0.5 * sd, 1.15, 0], { rz: 0.6 * sd, f: 1.3, pose: [0, 0.6 * sd, 0, 0] });
-    s.put('rbox:0.4', ice, 1.0 * sd, 1.25, -0.05, 1.1, 0.16, 0.7, 0, 0, 0.25 * sd, { grad: 0, glow: 0.15 });
-    for (let i = 0; i < 6; i++) {
-      const x = (0.6 + i * 0.3) * sd, L = 1.0 + (i < 3 ? i * 0.25 : (5 - i) * 0.2 + 0.4);
-      s.tip('oct', i % 2 ? frost : ice, x, 1.25 + i * 0.08, -0.05, -0.15, 0, -sd * (1.25 + i * 0.12), 0.32, L, 0.14, { grad: -0.3, glow: 0.45 });
-    }
+    s.part([0.5 * sd, 1.35, -0.15], { rz: 0.55 * sd, f: 1.3, pose: [0, 0.6 * sd, 0, 0] });
+    s.seg('cyl:5', deep, [0.45 * sd, 1.35, -0.15], [1.35 * sd, 2.0, -0.2], 0.15);
+    for (const [x, y, z] of [[2.5, 1.95, -0.35], [2.2, 1.25, -0.5], [1.55, 0.85, -0.55]]) s.seg('cyl:4', deep, [1.35 * sd, 2.0, -0.2], [x * sd, y, z], 0.09);
+    s.put('rbox:0.2', '#ffc0d8', 1.86 * sd, 1.72, -0.34, 0.95, 0.52, 0.05, 0.1, 0.15 * sd, -0.18 * sd, { grad: 0.2, glow: 0.15 });
+    s.put('rbox:0.2', cream, 1.62 * sd, 1.34, -0.42, 0.85, 0.56, 0.05, 0.15, 0.15 * sd, 0.5 * sd, { grad: 0.2, glow: 0.15 });
+    s.put('rbox:0.2', '#ffc0d8', 1.02 * sd, 1.32, -0.36, 0.8, 0.62, 0.05, 0.15, 0.1 * sd, 0.45 * sd, { grad: 0.2, glow: 0.15 });
+    s.tip('cone:4', mintD, 1.35 * sd, 2.0, -0.2, 0, 0, -0.3 * sd, 0.14, 0.34, 0.14, { grad: 0 });
   }
   s.part(null);
   c.body = [0.14, 0.05, 0, 1];
-  c.h = 2.6;
+  c.h = 2.9;
 };
 
-// ---------- Geôlier spectral : spectre encapuchonné, chaînes, lanterne et faux ----------
+// ---------- Geôlier spectral : fantôme prune à cape et tricorne, trousseau de clés, clé géante en guise de masse ----------
 BOSS['Geôlier spectral'] = c => {
-  const { s, P } = c, cloak = '#1f3a34', cloakD = '#122420', soul = P.m, chain = '#8a9a98';
-  // robe en lambeaux
-  s.put('frust:0.55:0.95:8', cloak, 0, 1.0, 0, 1, 1.4, 0.9, 0, 0, 0, { grad: -0.25, glow: 0.05 });
+  const { s, P } = c, coat = '#5a3a6e', coatD = '#3a2448', skin = '#d8c8f0', gold = P.m, goldD = P.d, wood = '#6a4426';
+  // manteau de gardien en lambeaux, boutons dorés
+  s.put('frust:0.55:0.95:8', coat, 0, 1.0, 0, 1, 1.4, 0.9, 0, 0, 0, { grad: -0.25, glow: 0.05 });
   for (let i = 0; i < 8; i++) {
     const a = i / 8 * TAU;
     s.part([Math.cos(a) * 0.8, 0.3, Math.sin(a) * 0.7], { sway: 0.1, rx: 0.2, f: 1.4, off: i * 1.1 });
-    s.tip('cone:4', i % 2 ? cloak : cloakD, Math.cos(a) * 0.8, 0.36, Math.sin(a) * 0.7, PI + Math.sin(a) * 0.3, 0, -Math.cos(a) * 0.3, 0.42, 0.6, 0.3, { grad: 0 });
+    s.tip('cone:4', i % 2 ? coat : coatD, Math.cos(a) * 0.8, 0.36, Math.sin(a) * 0.7, PI + Math.sin(a) * 0.3, 0, -Math.cos(a) * 0.3, 0.42, 0.6, 0.3, { grad: 0 });
   }
   s.part(null);
-  s.put('rbox:0.4', cloak, 0, 1.85, -0.05, 1.5, 0.8, 1.1, 0, 0, 0, { grad: 0.15 });
-  // chaînes autour du corps
-  for (let i = 0; i < 9; i++) { const a = i / 9 * PI * 1.1 - 0.2; s.put('tor:0.2:3:6', chain, Math.cos(a) * 0.8, 1.2 + i * 0.07, Math.sin(a) * 0.6 + 0.1, 0.22, 0.22, 0.22, 0, a, PI / 2 * (i % 2), { grad: 0 }); }
-  s.put('rbox:0.2', '#5a5a48', 0.5, 0.95, 0.55, 0.3, 0.36, 0.14, 0, 0.4, 0, { grad: 0 }); // cadenas
-  s.put('box', GOLD_D, 0.5, 0.92, 0.63, 0.06, 0.12, 0.02, 0, 0.4, 0, { grad: 0 });
-  // capuche, visage vide, yeux d'âme
-  s.part([0, 2.0, 0.05], { rx: 0.05, f: 1, off: 0.4, pose: [-0.35, 0, 0, 0.1] });
-  s.put('rbox:0.45', cloak, 0, 2.5, 0.0, 1.1, 1.0, 1.0, 0, 0, 0, { grad: 0.1 });
-  s.tip('cone:5', cloak, 0, 2.85, -0.3, -1.3, 0, 0, 0.6, 0.8, 0.5, { grad: 0 });
-  s.put('sph:7:5', '#050208', 0, 2.42, 0.36, 0.8, 0.74, 0.4, 0, 0, 0, { grad: 0 });
-  s.eye(0.17, 2.46, 0.5, 0.11, { white: null, pupil: soul, glow: 2, pr: 1, tall: 1.3, noHi: true, ry: 0.2 });
-  s.eye(-0.17, 2.46, 0.5, 0.11, { white: null, pupil: soul, glow: 2, pr: 1, tall: 1.3, noHi: true, ry: -0.2 });
-  s.put('box', soul, 0, 2.2, 0.52, 0.3, 0.05, 0.03, 0, 0, 0, { grad: 0, glow: 1.2 });
-  crown(s, 0, 3.0, -0.02, 0.6, '#5a6a68', soul);
+  s.put('rbox:0.4', coat, 0, 1.85, -0.05, 1.5, 0.8, 1.1, 0, 0, 0, { grad: 0.15 });
+  for (let i = 0; i < 4; i++) s.put('sph:6:4', gold, 0, 2.0 - i * 0.3, 0.56 + i * 0.05, 0.13, 0.13, 0.08, 0, 0, 0, { grad: 0, glow: 0.3 });
+  // ceinture et trousseau : un gros anneau et ses clés dépareillées
+  s.put('frust:0.66:0.7:8', wood, 0, 1.18, 0, 1, 0.16, 0.92, 0, 0, 0, { grad: 0 });
+  s.part([0.56, 1.1, 0.6], { rz: 0.14, f: 1.6, off: 0.6 });
+  s.put('tor:0.08:5:12', goldD, 0.56, 0.92, 0.66, 0.46, 0.46, 0.46, 0, 0.35, 0, { grad: 0, glow: 0.2 });
+  for (const [dx, r, col] of [[-0.12, 0.35, gold], [0.02, 0, '#c8d0dc'], [0.16, -0.35, '#e08a4a']]) { s.tip('cyl:4', col, 0.56 + dx, 0.74, 0.7, PI, 0, r, 0.07, 0.42, 0.07, { grad: 0, glow: 0.15 }); s.put('box', col, 0.62 + dx * 2.0, 0.42, 0.72, 0.13, 0.07, 0.05, 0, 0, r, { grad: 0, glow: 0.15 }); }
   s.part(null);
-  // bras : faux (main droite), lanterne d'âmes (main gauche)
+  // tête de fantôme : visage pâle, gros sourcils, moustache, tricorne à plume
+  s.part([0, 2.0, 0.05], { rx: 0.05, f: 1, off: 0.4, pose: [-0.35, 0, 0, 0.1] });
+  s.put('rbox:0.45', coatD, 0, 2.18, 0.0, 1.15, 0.3, 0.95, 0, 0, 0, { grad: 0.1 });
+  s.put('sph:9:7', skin, 0, 2.5, 0.06, 1.06, 1.0, 0.98, 0, 0, 0, { grad: 0.12, glow: 0.12 });
+  s.eye(0.21, 2.58, 0.5, 0.15, { white: '#fffbe8', pupil: '#5a2a18', glow: 0.5, pr: 0.5, tall: 1.2, ry: 0.35 });
+  s.eye(-0.21, 2.58, 0.5, 0.15, { white: '#fffbe8', pupil: '#5a2a18', glow: 0.5, pr: 0.5, tall: 1.2, ry: -0.35 });
+  s.sym('rbox:0.4', coatD, 0.22, 2.77, 0.5, 0.36, 0.1, 0.1, 0, 0.3, 0.38, { grad: 0 });
+  s.put('sph:6:5', '#b89ae0', 0, 2.44, 0.58, 0.2, 0.2, 0.2, 0, 0, 0, { grad: 0 });
+  s.symTip('sph:6:4', '#f4f0ff', 0.0, 2.34, 0.58, 0, 0, -1.25, 0.16, 0.42, 0.12, { grad: 0 });
+  s.put('box', '#3a1a3a', 0, 2.2, 0.5, 0.3, 0.07, 0.05, 0, 0, 0, { grad: 0 });
+  s.put('frust:0.5:0.42:8', coatD, 0, 3.02, 0, 1, 0.36, 0.95, 0, 0, 0, { grad: 0.1 });
+  for (let i = 0; i < 3; i++) { const a = i / 3 * TAU + PI / 2; s.put('rbox:0.35', coat, Math.cos(a + PI / 3) * 0.42, 3.0, Math.sin(a + PI / 3) * 0.42, 1.0, 0.3, 0.12, 0, -(a + PI / 3) + PI / 2, 0, { grad: 0 }); s.put('rbox:0.35', gold, Math.cos(a + PI / 3) * 0.44, 3.16, Math.sin(a + PI / 3) * 0.44, 1.0, 0.06, 0.14, 0, -(a + PI / 3) + PI / 2, 0, { grad: 0, glow: 0.3 }); }
+  s.tip('rbox:0.45', '#ff7a4a', -0.4, 3.08, -0.1, -0.5, 0, 0.6, 0.2, 0.8, 0.08, { grad: 0.1 });
+  s.part(null);
+  // bras : clé géante (main droite), bougie (main gauche)
   for (const sd of [1, -1]) {
     s.part([0.75 * sd, 2.0, 0], { rx: 0.25, off: sd > 0 ? PI : 0, f: 1, pose: sd < 0 ? [-2.7, 0, 0, 0] : [-1.4, 0.3, 0, 0] });
-    s.seg('frust:0.5:0.3:6', cloak, [0.75 * sd, 2.05, 0], [0.95 * sd, 1.25, 0.15], 0.5, 0.5);
-    s.put('sph:6:4', '#a8d8c8', 0.98 * sd, 1.12, 0.2, 0.26, 0.26, 0.26, 0, 0, 0, { glow: 0.4 });
-    if (sd < 0) {
-      s.tip('cyl:5', '#3a2a24', -0.98, 0.3, 0.2, 0.15, 0, 0, 0.1, 2.6, 0.1, { grad: 0 });
-      const tx = -0.98, ty = 0.3 + Math.cos(0.15) * 2.5, tz = 0.2 + Math.sin(0.15) * 2.5;
-      s.put('box', '#5a6a68', tx, ty, tz, 0.16, 0.16, 0.16, 0, 0, 0, { grad: 0 });
-      s.add('arc:0.08:1.6:8', '#d8f0e8', new THREE.Matrix4().makeTranslation(tx + 0.75, ty - 0.1, tz).multiply(new THREE.Matrix4().makeRotationZ(PI * 0.5)).multiply(new THREE.Matrix4().makeScale(1.6, 1.6, 0.6)), { grad: 0, glow: 0.6 });
+    s.seg('frust:0.5:0.3:6', coat, [0.75 * sd, 2.05, 0], [0.95 * sd, 1.25, 0.15], 0.5, 0.5);
+    s.put('frust:0.24:0.2:6', gold, 0.95 * sd, 1.26, 0.15, 1, 0.1, 1, 0, 0, 0, { grad: 0, glow: 0.2 });
+    s.put('sph:6:4', skin, 0.98 * sd, 1.12, 0.2, 0.28, 0.28, 0.28, 0, 0, 0, { glow: 0.2 });
+    if (sd < 0) { // tige, anneau en trèfle en bas, panneton denté en haut
+      s.tip('cyl:6', gold, -0.98, 0.3, 0.2, 0.15, 0, 0, 0.17, 2.5, 0.17, { grad: 0, glow: 0.35 });
+      const tx = -0.98, ty = 0.3 + Math.cos(0.15) * 2.4, tz = 0.2 + Math.sin(0.15) * 2.4;
+      s.put('rbox:0.2', gold, tx - 0.36, ty - 0.02, tz, 0.62, 0.2, 0.15, 0, 0, 0, { grad: 0, glow: 0.35 }); s.put('rbox:0.2', gold, tx - 0.28, ty - 0.36, tz - 0.05, 0.46, 0.2, 0.15, 0, 0, 0, { grad: 0, glow: 0.35 });
+      s.put('rbox:0.2', gold, tx - 0.58, ty - 0.12, tz, 0.18, 0.4, 0.15, 0, 0, 0, { grad: 0, glow: 0.35 }); s.put('sph:6:5', goldD, tx, ty + 0.1, tz, 0.3, 0.3, 0.3, 0, 0, 0, { grad: 0 });
+      for (const [dx, dy] of [[0, -0.3], [-0.2, -0.02], [0.2, -0.02]]) s.put('tor:0.1:5:10', gold, -0.98 + dx, 0.28 + dy, 0.18, 0.42, 0.42, 0.5, 0, 0, 0, { grad: 0, glow: 0.35 });
     } else {
-      s.put('cyl:4', chain, 0.98, 0.95, 0.2, 0.04, 0.3, 0.04, 0, 0, 0, { grad: 0 });
-      s.put('frust:0.18:0.26:6', '#3a3a30', 0.98, 0.78, 0.2, 1, 0.08, 1, 0, 0, 0, { grad: 0 });
-      s.put('cyl:6', soul, 0.98, 0.6, 0.2, 0.36, 0.34, 0.36, 0, 0, 0, { grad: 0, glow: 1.8 });
-      s.put('frust:0.26:0.18:6', '#3a3a30', 0.98, 0.42, 0.2, 1, 0.08, 1, 0, 0, 0, { grad: 0 });
+      s.put('cyl:8', goldD, 0.98, 1.28, 0.34, 0.42, 0.06, 0.42, 0, 0, 0, { grad: 0 });
+      s.put('cyl:7', '#fff4dc', 0.98, 1.44, 0.34, 0.2, 0.34, 0.2, 0, 0, 0, { grad: 0.1 });
+      s.tip('cone:5', '#ff9a2a', 0.98, 1.6, 0.34, 0, 0, 0, 0.2, 0.38, 0.2, { grad: -0.4, glow: 1.6 }); s.put('sph:5:4', '#fff0a0', 0.98, 1.68, 0.34, 0.1, 0.16, 0.1, 0, 0, 0, { grad: 0, glow: 2 });
     }
   }
   s.part(null);
   c.body = [0.16, 0.05, 0, 1];
-  c.h = 3.3;
+  c.h = 3.4;
 };
 
-// ---------- Ver-Roi du Néant : ver géant dressé hors d'un gouffre, couronné, gueule circulaire ----------
-BOSS['Ver-Roi du Néant'] = c => {
-  const { s, P } = c, sk = P.m, dk = P.d, rune = P.l, plate = '#4a1a78';
+// ---------- Ver-Roi glouton : ver géant dressé hors d'un gouffre, couronné d'or, gueule circulaire, serviette de table au cou ----------
+BOSS['Ver-Roi glouton'] = c => {
+  const { s, P } = c, sk = P.m, dk = P.d, rune = P.l, plate = '#8a3418';
   // gouffre au sol
-  s.put('tor:0.14:5:14', '#3a1a58', 0, 0.05, 0, 1.7, 1.7, 1.7, PI / 2, 0, 0, { grad: 0 });
-  s.put('cyl:14', '#0a0414', 0, 0.02, 0, 1.6, 0.03, 1.6, 0, 0, 0, { grad: 0, glow: 0 });
+  s.put('tor:0.14:5:14', '#1c2c58', 0, 0.05, 0, 1.7, 1.7, 1.7, PI / 2, 0, 0, { grad: 0 });
+  s.put('cyl:14', '#060a18', 0, 0.02, 0, 1.6, 0.03, 1.6, 0, 0, 0, { grad: 0, glow: 0 });
   for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; s.tip('cone:4', dk, Math.cos(a) * 0.98, 0.06, Math.sin(a) * 0.98, Math.sin(a) * 0.6, 0, -Math.cos(a) * 0.6, 0.14, 0.42, 0.14, { grad: 0, glow: 0.2 }); }
   // tentacules autour
   for (let i = 0; i < 4; i++) {
@@ -279,14 +303,17 @@ BOSS['Ver-Roi du Néant'] = c => {
   const hy = 0.35 + segs * 0.42 + 0.2;
   s.part([0, 0.2, 0], { sway: 0.025 * 49, rz: 0.06, f: 1.1, off: -3.3, pose: [-0.45, 0, 0, 0.2] });
   s.put('sph:10:8', sk, 0, hy, 0.1, 1.5, 1.3, 1.4, 0, 0, 0, { grad: 0.2 });
-  s.put('cyl:12', '#2a0414', 0, hy - 0.05, 0.72, 1.0, 0.1, 1.0, PI / 2 - 0.25, 0, 0, { grad: 0 });
+  s.put('cyl:12', '#3a0a10', 0, hy - 0.05, 0.72, 1.0, 0.1, 1.0, PI / 2 - 0.25, 0, 0, { grad: 0 });
   for (let k = 0; k < 2; k++) for (let i = 0; i < 10; i++) {
     const a = i / 10 * TAU + k * 0.3, rr = 0.48 - k * 0.18;
-    s.tip('cone:4', k ? '#ffd0e0' : '#fff6f0', Math.cos(a) * rr, hy - 0.05 + Math.sin(a) * rr, 0.74 - k * 0.06, 0, 0, a + PI / 2, 0.1, 0.24 - k * 0.06, 0.08, { grad: 0 });
+    s.tip('cone:4', k ? '#ffe8c0' : '#fff6f0', Math.cos(a) * rr, hy - 0.05 + Math.sin(a) * rr, 0.74 - k * 0.06, 0, 0, a + PI / 2, 0.1, 0.24 - k * 0.06, 0.08, { grad: 0 });
   }
-  s.put('sph:6:4', '#ff2a6a', 0, hy - 0.05, 0.62, 0.3, 0.3, 0.1, 0, 0, 0, { grad: 0, glow: 1.6 });
-  for (let i = 0; i < 6; i++) { const a = PI * (0.15 + i * 0.14); s.put('sph:5:3', '#ffe8ff', Math.cos(a) * 0.62, hy + Math.sin(a) * 0.5, 0.52, 0.14, 0.14, 0.08, 0, 0, 0, { glow: 0.6 }); s.put('sph:4:3', '#ff2ad8', Math.cos(a) * 0.62, hy + Math.sin(a) * 0.5, 0.57, 0.08, 0.08, 0.04, 0, 0, 0, { glow: 1.6 }); }
-  crown(s, 0, hy + 0.66, -0.05, 0.9, '#c8a0ff', '#ff2ad8');
+  s.put('sph:6:4', '#ff5a6a', 0, hy - 0.05, 0.62, 0.3, 0.3, 0.1, 0, 0, 0, { grad: 0, glow: 1.6 });
+  for (let i = 0; i < 6; i++) { const a = PI * (0.15 + i * 0.14); s.put('sph:5:3', '#ffffff', Math.cos(a) * 0.62, hy + Math.sin(a) * 0.5, 0.52, 0.14, 0.14, 0.08, 0, 0, 0, { glow: 0.6 }); s.put('sph:4:3', '#2a1a10', Math.cos(a) * 0.62, hy + Math.sin(a) * 0.5, 0.57, 0.08, 0.08, 0.04, 0, 0, 0, { grad: 0 }); }
+  crown(s, 0, hy + 0.66, -0.05, 0.9, GOLD, '#4ad8ff');
+  // serviette à carreaux nouée sous la gueule
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3 - i; j++) s.put('box', (i + j) % 2 ? '#e8483a' : '#fff8ec', (j - (2 - i) / 2) * 0.3, hy - 0.72 - i * 0.26, 0.74 - i * 0.03, 0.3, 0.26, 0.06, -0.12, 0, 0, { grad: 0 });
+  s.put('tor:0.1:4:14', '#fff8ec', 0, hy - 0.56, 0.06, 1.36, 1.36, 1.3, PI / 2, 0, 0, { grad: 0 });
   for (let i = 0; i < 5; i++) s.tip('cone:4', rune, -0.5 + i * 0.25, hy + 0.66, -0.3, -0.4, 0, (2 - i) * 0.25, 0.12, 0.5, 0.12, { glow: 1 });
   s.part(null);
   c.body = [0.02, 0, 0.02, 0];

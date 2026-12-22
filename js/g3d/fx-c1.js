@@ -1,4 +1,4 @@
-// Effets 3D des champions C1 (Nyx, Sora, Ragnar), branchés sur Fx (fx.js) par trois appels : initC1 (création),
+// Effets 3D des héros C1 (Nyx, Sora, Ragnar), branchés sur Fx (fx.js) par trois appels : initC1 (création),
 // eventC1 (événements de la partie : ultimes, bonds de l'ombre, ondes de choc) et frameC1 (chaque image : haches de
 // Ragnar, fureur, rage, danse des ombres). La faux de Nyx réutilise le croissant 'slash' de fx.js (couleurs c1/c2/c3).
 // Ne modifie jamais la partie.

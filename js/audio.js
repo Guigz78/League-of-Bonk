@@ -128,7 +128,7 @@ const r = (a, b) => a + Math.random() * (b - a);
 
 const SFX = {
   tap: () => pop(r(700, 900), 0, 0.09),
-  // voix du mode histoire (bulles de dialogue) : champion, Pompon (aiguë), boss (grave)
+  // voix du mode histoire (bulles de dialogue) : héros, Pompon (aiguë), boss (grave)
   talk: () => { pop(r(420, 520), 0, 0.06); pop(r(520, 620), 0.07, 0.05); },
   talkHi: () => { pop(r(1000, 1200), 0, 0.05); pop(r(1200, 1400), 0.06, 0.05); },
   talkLow: () => { wood(r(180, 230), 0, 0.12); wood(r(150, 190), 0.09, 0.1); },
@@ -476,7 +476,7 @@ export async function playVoice(url) {
 // étouffe la musique (pause, menus de niveau, défaite) : elle continue, lointaine, au lieu de se couper
 export function duckMusic(on) { ducked = on; if (!on && ctx) hushSting(); level(0.1); }
 
-// ---------- Champions C1 : faux de Nyx, festin de sang, danse des ombres de Sora, fureur de Ragnar ----------
+// ---------- Héros C1 : faux de Nyx, festin de sang, danse des ombres de Sora, fureur de Ragnar ----------
 Object.assign(SFX, {
   // faux : souffle grave qui siffle + petit tintement métallique
   scythe: () => { noise({ d: 0.2, v: 0.13, filter: ['bandpass', 500], q: 1.5, sweepTo: 2400 }); osc({ type: 'triangle', f: r(1800, 2100), to: 1200, d: 0.12, v: 0.03, at: 0.06 }); },
@@ -495,7 +495,7 @@ Object.assign(SFX, {
 });
 Object.assign(MIN_GAP, { scythe: 0.08, dash: 0.06 });
 
-// ---------- Champions C2 : hiver éternel de Frida, colère de la forêt de Gaïa ----------
+// ---------- Héros C2 : hiver éternel de Frida, colère de la forêt de Gaïa ----------
 Object.assign(SFX, {
   // hiver éternel : bourrasque qui siffle, craquement de glace puis carillon cristallin qui descend
   winter: () => {
@@ -624,7 +624,7 @@ Object.assign(SFX, {
   flowmax: () => [880, 1109, 1319, 1760].forEach((f, i) => osc({ type: 'sine', f, d: 0.18, v: 0.04, at: i * 0.05 })),
 });
 Object.assign(MIN_GAP, { punch: 0.05, punchbig: 0.08, kipalm: 0.1, kiboom: 0.12, chiwave: 0.15, dragon: 0.2 });
-// ---------- Morgane la capitaine pirate : pistolets, sabre, canon, perroquet, bordée ----------
+// ---------- Bonnie la capitaine pirate : pistolets, sabre, canon, perroquet, bordée ----------
 Object.assign(SFX, {
   // pistolet à silex : claquement sec et petit coup sourd
   pirShot: () => { noise({ d: 0.09, v: 0.15, filter: ['bandpass', r(1600, 2000)], q: 0.8, sweepTo: 500 }); osc({ type: 'sine', f: 190, to: 60, d: 0.08, v: 0.1 }); },

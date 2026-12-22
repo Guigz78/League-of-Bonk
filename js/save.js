@@ -1,5 +1,5 @@
 // Sauvegarde locale (toujours) + calcul des statistiques du joueur.
-import { CLASSES, ZONES, UPGRADES, ITEM_BASES, BOSS_ITEMS, ACHIEVEMENTS, DIFFICULTIES, PARTS, RARITIES, LOOT_TIERS, CHEST_LOOT, FORGE, BOOSTS, BOOST_SLOTS, RENAMED,
+import { CLASSES, ZONES, UPGRADES, ITEM_BASES, BOSS_ITEMS, ACHIEVEMENTS, DIFFICULTIES, PARTS, RARITIES, LOOT_TIERS, CHEST_LOOT, FORGE, BOOSTS, BOOST_SLOTS, RENAMED, nameKey,
   AFFIXES, AFFIX_POOLS, LEGEND_EFFECTS, ITEM_RESCALE, LOCKED, ABYSS_TIERS, MYTHIC, MYTHIC_ITEMS, MYTHIC_POWERS, masteryOf, masteryBonus, masteryPerks, upgMax, PETS } from './data.js';
 
 const KEY = 'lob_save_v1';
@@ -47,8 +47,8 @@ export function freshSave() {
     daily: null,        // quêtes du jour : { day, quests: [{ id, n, tier, gold, base, claimed }] }
     login: { day: 0, last: '' }, // calendrier de connexion : prochain jour (0 à 19, 20 jours), dernière date réclamée
     // L2 : déblocages { clé: true } ('w:', 't:', 'boost:', 'cls:', 'aura:', 'title:', 'abyss'), défis réussis { id: date },
-    // records des parties (rec, voir freshRec), XP de maîtrise par champion, Abysse (palier battu et palier choisi par
-    // monde), aura de la forme ultime choisie par champion { cls: id } ; l2 = version (absente sur une sauvegarde d'avant :
+    // records des parties (rec, voir freshRec), XP de maîtrise par héros, Abysse (palier battu et palier choisi par
+    // monde), aura de la forme ultime choisie par héros { cls: id } ; l2 = version (absente sur une sauvegarde d'avant :
     // la migration rend ce que le joueur possède, les défis déjà remplis sont validés au retour à l'accueil)
     unlocks: {}, chal: {}, rec: freshRec(), mastery: {}, abyss: [0, 0, 0, 0, 0, 0], abyssSel: [0, 0, 0, 0, 0, 0], aura: {}, l2: 1,
     // ===== L1 : saison, quêtes de la semaine, succès, titres (season.js, daily.js) =====
@@ -56,7 +56,7 @@ export function freshSave() {
     weekly: null,       // quêtes de la semaine : { week, quests: [{ id, n, tier, gold, xp, base, claimed }] }
     feats: { combo: 0, c200: 0, st3: 0, evoRun: 0, evo: {}, boss: {}, leg: [], weekly: 0, tierBest: 0, seasons: 0 }, // compteurs (succès, quêtes)
     titles: {},         // titres gagnés : { id: date } (les clés 'title:*' de save.unlocks comptent aussi)
-    title: null,        // titre affiché sous le nom du champion
+    title: null,        // titre affiché sous le nom du héros
     run: null,
     nextId: 1,
     itemsV: 2,          // échelle des statistiques d'objets (migrateItems)
@@ -66,10 +66,12 @@ export function freshSave() {
 export let save = load();
 
 function load() {
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (raw) return migrate(JSON.parse(raw));
-  } catch (e) { /* stockage indisponible */ }
+  let raw = null;
+  try { raw = localStorage.getItem(KEY); } catch (e) { /* stockage indisponible */ }
+  if (raw) try { return migrate(JSON.parse(raw)); } catch (e) {
+    console.error('sauvegarde illisible : copie gardée', e);
+    try { if (!localStorage.getItem(KEY + '_secours')) localStorage.setItem(KEY + '_secours', raw); } catch (e2) { /* stockage plein */ }
+  }
   return freshSave();
 }
 
@@ -97,11 +99,11 @@ function migrate(s) {
 }
 
 // ---------- L2 : déblocages, records, maîtrise, Abysse ----------
-// records : victimes par arme, meilleur niveau par champion, meilleur combo, évolutions d'armes dans une partie, élites,
+// records : victimes par arme, meilleur niveau par héros, meilleur combo, évolutions d'armes dans une partie, élites,
 // PV rendus par le vol de vie, combat de boss le plus court (s, 0 = aucun), boss battu après les 3 totems de son monde
 export function freshRec() { return { wk: {}, lvl: {}, combo: 0, evoRun: 0, elites: 0, heal: 0, bossFast: 0, totemBoss: 0 }; }
 // toujours remis en forme (sauvegardes cloud anciennes). Sauvegarde d'avant les déblocages (pas de l2) : ce qu'il possède
-// reste à lui (bonus en stock, champion choisi) ; les défis déjà remplis par ses statistiques sont validés (et payés) au
+// reste à lui (bonus en stock, héros choisi) ; les défis déjà remplis par ses statistiques sont validés (et payés) au
 // retour à l'accueil (unlocks.js, l2Home)
 function migrateL2(out, s) {
   const int = (v, max) => Math.max(0, Math.min(max, Math.floor(+v || 0)));
@@ -117,7 +119,7 @@ function migrateL2(out, s) {
   out.abyss = out.zoneCleared.map((_, i) => int(ab[i], ABYSS_TIERS));
   out.abyssSel = out.zoneCleared.map((_, i) => Math.min(int(sel[i], ABYSS_TIERS), out.abyss[i] + 1));
   out.aura = Object.fromEntries(Object.entries(obj(s.aura)).filter(([, id]) => typeof id === 'string' && out.unlocks['aura:' + id]));
-  if (out.cls && !CLASSES[out.cls]) out.cls = null; // champion inconnu de cette version : nouveau choix au démarrage
+  if (out.cls && !CLASSES[out.cls]) out.cls = null; // héros inconnu de cette version : nouveau choix au démarrage
   if (!(s.l2 >= 1)) { // « tout ce qu'il possède »
     for (const id of Object.keys(out.boosts || {})) if (LOCKED.boost.includes(id)) out.unlocks['boost:' + id] = true;
     if (out.cls && CLASSES[out.cls].locked) out.unlocks['cls:' + out.cls] = true;
@@ -137,7 +139,7 @@ function migrateItems(out, s) {
   out.itemsV = 2;
 }
 
-// L1 : compteurs des succès toujours complets (anciennes sauvegardes : boss par champion = parties gagnées avec lui),
+// L1 : compteurs des succès toujours complets (anciennes sauvegardes : boss par héros = parties gagnées avec lui),
 // titres valides. Saison et quêtes de la semaine sont vérifiées par season.js et daily.js à la lecture.
 function migrateL1(out, base, s) {
   const obj = v => (v && typeof v === 'object' && !Array.isArray(v) ? v : null);
@@ -167,8 +169,11 @@ function cleanSettings(o) {
 // l'univers a changé de noms : bestiaire et objets des anciennes sauvegardes suivent
 function renameOld(out) {
   const seen = out.stats.seen || {};
-  for (const [o, n] of Object.entries(RENAMED)) if (seen[o]) { seen[n] = (seen[n] || 0) + seen[o]; delete seen[o]; }
-  for (const it of out.inventory || []) if (RENAMED[it.name]) it.name = RENAMED[it.name];
+  for (const o of Object.keys(seen)) { const n = RENAMED[nameKey(o)]; if (n) { seen[n] = (seen[n] || 0) + seen[o]; delete seen[o]; } }
+  for (const it of out.inventory || []) {
+    if (!it || typeof it.name !== 'string') continue;
+    const m = it.mid && MYTHIC_ITEMS.find(x => x.id === it.mid), n = m ? m.name : RENAMED[nameKey(it.name)]; if (n) it.name = n;
+  }
 }
 
 // v2 -> v3 : pièces, bonus, coffres en attente (toujours remis en forme, comme la difficulté)
@@ -237,12 +242,12 @@ export function resetSave() {
 }
 
 // ---------- Statistiques ----------
-const r3 = v => Math.round(v * 1000) / 1000;
-// champion + améliorations de la Boutique + objets équipés (caractéristique principale, bonus, niveau), plafonds appliqués.
+function r3(v) { return Math.round(v * 1000) / 1000; } // fonction (pas const) : load() s'en sert dès le début du module
+// héros + améliorations de la Boutique + objets équipés (caractéristique principale, bonus, niveau), plafonds appliqués.
 // speed, magnet et gold sont des multiplicateurs (1 = normal) ; les autres bonus valent 0 par défaut.
 export function playerStats(clsId = save.cls) {
   const c = CLASSES[clsId];
-  const st = { hp: c.hp, atk: c.atk, crit: c.crit, regen: 0, speed: c.speed, magnet: 1 + (c.pickup || 0), gold: 1 + (c.goldPct || 0), // pickup : talent de Gaïa, goldPct : Butin de Morgane
+  const st = { hp: c.hp, atk: c.atk, crit: c.crit, regen: 0, speed: c.speed, magnet: 1 + (c.pickup || 0), gold: 1 + (c.goldPct || 0), // pickup : talent de Gaïa, goldPct : Butin de Bonnie
     critDmg: 0, lifesteal: 0, haste: 0, area: 0, armor: 0, thorns: 0, dodge: 0, xp: 0, ult: 0, effects: [], myth: [] };
   for (const [k, lvl] of Object.entries(save.upgrades)) {
     const per = UPGRADES[k]?.per;
@@ -256,9 +261,9 @@ export function playerStats(clsId = save.cls) {
     if (LEGEND_EFFECTS[it.effect] && !st.effects.includes(it.effect)) st.effects.push(it.effect);
     if (MYTHIC_POWERS[it.myth] && !st.myth.includes(it.myth)) st.myth.push(it.myth);
   }
-  // plafonds : la vitesse plafonne le bonus au-dessus de celle du champion
+  // plafonds : la vitesse plafonne le bonus au-dessus de celle du héros
   for (const [k, A] of Object.entries(AFFIXES)) if (A.max != null) st[k] = k === 'speed' ? Math.min(st.speed, c.speed + A.max) : Math.min(st[k], A.max);
-  const ml = masteryOf(save.mastery?.[clsId]), mb = masteryBonus(ml.lv, ml.stars); // niveau du champion (1 à 10) puis étoiles à l'infini
+  const ml = masteryOf(save.mastery?.[clsId]), mb = masteryBonus(ml.lv, ml.stars); // niveau du héros (1 à 10) puis étoiles à l'infini
   st.hp *= 1 + mb.hp; st.atk *= 1 + mb.dmg;
   const pk = masteryPerks(ml.lv, ml.stars); // bonus spéciaux des niveaux et des étoiles (après les plafonds)
   st.speed *= 1 + pk.speed; st.magnet *= 1 + pk.magnet; st.gold *= 1 + pk.gold; st.xp += pk.xp;

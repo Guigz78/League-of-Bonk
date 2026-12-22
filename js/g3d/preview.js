@@ -1,4 +1,4 @@
-// Aperçu animé d'un champion 3D sur son socle (menus). Un seul contexte WebGL partagé pour tous les aperçus :
+// Aperçu animé d'un héros 3D sur son socle (menus). Un seul contexte WebGL partagé pour tous les aperçus :
 // chaque aperçu est rendu dans un coin du canevas partagé puis recopié dans son propre canevas 2D.
 // L'animation s'arrête d'elle-même quand le canevas quitte la page.
 import { THREE, PI, TAU } from './models-kit.js';
@@ -52,7 +52,7 @@ function loop(now) {
 }
 
 // particules légères devant le héros de l'accueil, selon le monde choisi
-const MOTES = { lane: ['255,244,190', -0.05, 0.02], jungle: ['220,255,150', -0.03, 0.03], river: ['215,245,255', -0.05, 0.01], ice: ['255,255,255', 0.09, 0.03], shadow: ['130,255,205', -0.04, 0.03], void: ['235,140,255', -0.09, 0.01] };
+const MOTES = { lane: ['255,244,190', -0.05, 0.02], jungle: ['220,255,150', -0.03, 0.03], river: ['215,245,255', -0.05, 0.01], ice: ['255,255,255', 0.09, 0.03], shadow: ['130,255,205', -0.04, 0.03], void: ['255,226,130', -0.09, 0.01] };
 function motes(bg, w, h) {
   const [c, vy, vx] = MOTES[bg] || MOTES.lane, L = Array.from({ length: 22 }, () => ({ x: Math.random(), y: Math.random(), k: 0.5 + Math.random(), p: Math.random() * TAU }));
   return (g, t) => {

@@ -1,13 +1,13 @@
 # League of Bonk
 
-Roguelike d'action en **3D low-poly** façon Megabonk / PokéBonk, vu de dessus, dans un univers fantastique original.
+Roguelike d'action en **3D low-poly**, vu de dessus, dans un univers fantastique et rigolo original.
 Version web installable sur iPhone (PWA) : fonctionne **hors connexion**, sauvegarde sur l'appareil, synchronisation optionnelle avec un compte (Google ou lien par e-mail). Nécessite **WebGL 2** (iOS 15 ou plus récent).
 
 ## Jouer
 - Ouvrir le site dans Safari → **Partager** → **Sur l'écran d'accueil**.
-- 3 champions (Mage, Archère, Chevalier), chacun avec son arme de départ et son ultime.
-- Monde ouvert en 3D vu de dessus, jouable à un seul doigt : glissez pour courir, l'ultime se lance tout seul. Caméra fixe qui suit le champion, sans aucune rotation. Les attaques sont automatiques. Survivez 3 à 5 minutes aux hordes puis battez le boss géant.
-- Votre champion évolue pendant la partie (niveaux 8 et 18), façon Pokémon. Explorez la carte : autels (bonus) et coffres (améliorations).
+- 3 héros (Mage, Archère, Chevalier), chacun avec son arme de départ et son ultime.
+- Monde ouvert en 3D vu de dessus, jouable à un seul doigt : glissez pour courir, l'ultime se lance tout seul. Caméra fixe qui suit le héros, sans aucune rotation. Les attaques sont automatiques. Survivez 3 à 5 minutes aux hordes puis battez le boss géant.
+- Votre héros évolue pendant la partie (niveaux 8 et 18). Explorez la carte : autels (bonus) et coffres (améliorations).
 - À chaque niveau : choisissez 1 amélioration parmi 3 (11 armes, 9 tomes, 5 niveaux chacun). Les élites lâchent des coffres.
 - 6 zones, 30 monstres, 5 boss, 6 familiers, équipement, boutique d'améliorations permanentes, succès, bestiaire.
 - À la mort : une deuxième chance par partie (offerte dans le navigateur ; une pub volontaire dans l'app si une régie est branchée).
@@ -45,7 +45,7 @@ il faut ces deux adresses :
 
 ## Tests
 Les tests jouent au jeu dans un vrai Chromium, en iPhone 13 et iPhone SE simulés (Playwright) : chasse aux bugs sur
-tous les écrans et avec chaque champion, logique (déblocages, défis, saison, anciennes sauvegardes), histoire complète,
+tous les écrans et avec chaque héros, logique (déblocages, défis, saison, anciennes sauvegardes), histoire complète,
 objets mythiques, défilement au doigt de chaque écran, joystick tactile, barre du haut, connexion (réponses de Supabase
 simulées, choix entre deux sauvegardes), forge, coffres et options, défi de la semaine et mode infini, expédition
 jusqu'au giga boss.

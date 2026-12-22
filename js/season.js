@@ -165,7 +165,7 @@ export function grant(R, out = []) {
   if (R.cls) {
     const U = save.unlocks || (save.unlocks = {});
     if (CLASSES[R.cls]?.locked && !U['cls:' + R.cls]) { U['cls:' + R.cls] = true; out.push({ k: 'cls', id: R.cls }); }
-    else grant(R.alt, out); // champion absent ou déjà jouable : récompense de remplacement
+    else grant(R.alt, out); // héros absent ou déjà jouable : récompense de remplacement
   }
   for (const t of [].concat(R.chest ?? [])) {
     const tier = Math.max(0, Math.min(LOOT_TIERS.length - 1, t | 0));

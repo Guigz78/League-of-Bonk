@@ -1,7 +1,7 @@
 // Mode histoire « La Grande Marmite » : 12 chapitres. Gorgoth, le Roi des Bonks, a volé la marmite de la soupe du
-// dimanche ; le champion et Pompon (le poro) remontent sa piste de monde en monde. Chaque monde a un chapitre « mission »
+// dimanche ; le héros et Pompon remontent sa piste de monde en monde. Chaque monde a un chapitre « mission »
 // (ramasser des objets, tenir face à la horde, battre des gardes d'élite : js/story-mission.js) puis un chapitre de boss ;
-// le dernier oppose le champion à Gorgoth, suivi d'un banquet final. Un chapitre = un seul niveau, en Normal.
+// le dernier oppose le héros à Gorgoth, suivi d'un banquet final. Un chapitre = un seul niveau, en Normal.
 // Mise en scène : carte de titre du chapitre, bulles avec émotions (colère, joie, tristesse, surprise, réflexion),
 // narration en encadré, Gorgoth en hologramme quand il n'est pas là ; en jeu : réplique du boss et commentaires de Pompon.
 // Progression : save.storyCh = { id: étoiles (bits : 1 terminé, 2 sans résurrection, 4 rapide ou PV) } ; les chapitres
@@ -15,8 +15,8 @@ import { $, esc, fmt, modal } from './ui.js';
 import { earnTitle } from './season.js';
 import { speak, preload, hush } from './voice.js';
 
-// répliques : [qui, texte, émotion] ; qui = h (champion), p (Pompon), b (boss du chapitre), m (chef des gardes du monde),
-// g (Gorgoth en hologramme), n (narration). Émotions : angry, happy, sad, surprise, think. {h} = nom du champion.
+// répliques : [qui, texte, émotion] ; qui = h (héros), p (Pompon), b (boss du chapitre), m (chef des gardes du monde),
+// g (Gorgoth en hologramme), n (narration). Émotions : angry, happy, sad, surprise, think. {h} = nom du héros.
 // mission : collect (n objets icon), survive (t secondes), elites (n gardes) ; fast = 3e étoile (secondes) ;
 // sans fast (survive) : 3e étoile = finir avec plus de la moitié des PV.
 export const STORY = {
@@ -104,12 +104,12 @@ export const STORY = {
         ['h', 'Reste derrière moi, Pompon.', 'think']],
       taunt: 'Je collectionne les âmes… et les recettes de grand-mère !',
       outro: [['b', 'D\'accord ! Voilà la dernière page. Mamie Bonk me faisait peur.', 'sad'],
-        ['p', '« Ingrédient secret : une pincée de Néant. » Pardon ?', 'surprise'],
-        ['h', 'Gorgoth est parti en chercher. Direction le Néant.', 'angry']],
+        ['p', '« Ingrédient secret : une pincée de néant. » Pardon ?', 'surprise'],
+        ['h', 'Gorgoth est parti en chercher.', 'angry']],
       reward: { gold: 600, chest: 2 } },
-    { id: 'c10', zone: 5, title: 'Les gardes du Néant', fast: 270,
+    { id: 'c10', zone: 5, title: 'Les gardes du Grand Rien', fast: 270,
       mission: { type: 'elites', n: 4, icon: '🎯', name: 'Gardes', what: 'Battez les 4 gardes de Gorgoth' },
-      intro: [['n', 'Le Néant. Il n\'y a rien. Vraiment rien. Même pas un banc.'],
+      intro: [['n', 'Il n\'y a rien. Vraiment rien. Même pas un banc.'],
         ['g', 'Mes gardes d\'élite vont vous réduire en purée !', 'angry'],
         ['p', 'En purée ? Il ne pense vraiment qu\'à manger.', 'think'],
         ['h', 'Quatre gardes ? On en a vu d\'autres.', 'happy']],
@@ -125,7 +125,7 @@ export const STORY = {
         ['h', 'Pompon, sors les bols. On va récupérer cette marmite.', 'angry']],
       reward: { gold: 800, chest: 3 } },
     { id: 'c12', zone: 5, giga: true, title: 'Le Roi des Bonks', fast: 330,
-      intro: [['n', 'Au cœur du Néant, une énorme marmite fume doucement.'],
+      intro: [['n', 'Une énorme marmite fume doucement.'],
         ['b', 'QUI OSE DÉRANGER MA SOUPE ?! Je suis GORGOTH, ROI DES BONKS !', 'angry'],
         ['h', 'Rends la Grande Marmite, Gorgoth !', 'angry'],
         ['b', 'JAMAIS ! Viens la chercher, si tu l\'oses !', 'angry']],
@@ -135,7 +135,7 @@ export const STORY = {
         ['p', 'Tu peux venir. Mais c\'est toi qui fais la vaisselle.', 'happy'],
         ['b', '…Je peux avoir deux bols ?', 'happy']],
       epilogue: [['n', 'Le dimanche suivant, toute la vallée est venue manger la soupe.'],
-        ['n', 'Le Roi Gobelin a servi avec sa louche. Le Cryophénix a refroidi les bols.'],
+        ['n', 'Le Roi Gobelin a servi avec sa louche.'],
         ['n', 'Le Ver-Roi en a repris trois fois. Gorgoth a fait la vaisselle. En chantant.'],
         ['p', 'Meilleure soupe de toute ma vie. Et j\'ai seulement six mois.', 'happy']],
       end: 'Tout le monde a eu sa soupe. Même Gorgoth.',
@@ -182,7 +182,7 @@ function who(k, c) {
   const B = bossDef(c);
   return { name: B.name, color: '#ff6a5a', img: creatureURL(`${z.id}-${z.monsters.length}-${B.name}`, B.body, B.pal, { boss: true }), side: 'r', voice: 'talkLow' };
 }
-// typographie française : espace insécable avant ! ? : ; et nom du champion
+// typographie française : espace insécable avant ! ? : ; et nom du héros
 const say = t => esc(t.replace('{h}', (CLASSES[save.cls] || {}).name || 'Héros')).replace(/ ([!?:;»])/g, ' $1').replace(/([«]) /g, '$1 ');
 // portrait du chapitre (boss, gardes ou Gorgoth)
 export const bossImgOf = n => { const c = CH[n]; return who(c.mission?.type === 'elites' ? 'm' : 'b', c).img; };

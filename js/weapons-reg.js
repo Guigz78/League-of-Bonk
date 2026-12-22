@@ -1,4 +1,4 @@
-// Armes des arsenaux de champions (ajoutées par js/arsenal-*.js) : chaque champion a ses 4 armes (data.js ARSENAL) et
+// Armes des arsenaux de héros (ajoutées par js/arsenal-*.js) : chaque héros a ses 4 armes (data.js ARSENAL) et
 // seules les siennes lui sont proposées. Les nouvelles armes se branchent ici sans toucher au grand switch de run.js :
 // WX[id] = {
 //   stats(c) -> { dmg, cd, n, R, … }  (c = { A, ar, h, L, lv, E, p, run } : A = dégâts de base, ar = taille, h = recharge,

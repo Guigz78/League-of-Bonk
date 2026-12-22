@@ -1,4 +1,4 @@
-// Effets 3D des champions C2 (Frida, Gaïa), branchés sur Fx (fx.js) par trois appels, comme fx-c1.js : initC2 (création),
+// Effets 3D des héros C2 (Frida, Gaïa), branchés sur Fx (fx.js) par trois appels, comme fx-c1.js : initC2 (création),
 // eventC2 (événements de la partie : ultimes, gel, tirs brisés, éclatement, épines) et frameC2 (chaque image : givre sous
 // les monstres ralentis, blocs de glace et neige d'Hiver éternel, racines et couronne d'épines de la Colère de la forêt,
 // sève de Gaïa, geste d'attaque du héros quand son arme frappe). Ne modifie jamais la partie (seulement gfx.hs, l'état

@@ -49,11 +49,11 @@ export const THEMES = {
     props: [['tree', 3], ['grave', 2.4], ['lantern', 1], ['rock', 1.4]], ambient: 'mist', dark: 0.42,
   },
   void: {
-    g0: '#3a2058', g1: '#2e1848', g2: '#4a2c70', tuft: '#24103a', tuft2: '#7a4ab0',
-    path: 'void', pave: ['#4e3a72', '#7a62a8', '#2e2048', '#22163a'], border: ['#3a2a58', '#6a58a0', '#22163a', '#160e28'],
-    crack: '#e070ff', flowers: ['#e070ff', '#7ad0ff'],
-    tree: 'crystal', leaf: ['#b05aff', '#7428c8', '#f0b8ff'], trunk: '#2a1440', rock: ['#5a4a7a', '#362a50', '#8a7ab0'],
-    roof: ['#a04ae8', '#e0a8ff', '#5a1a98'], flag: '#c050ff', moss: '#e070ff',
+    g0: '#1e3266', g1: '#182852', g2: '#2a4280', tuft: '#12204a', tuft2: '#4a6cc0',
+    path: 'void', pave: ['#44588c', '#6e86c0', '#26355e', '#1a2648'], border: ['#304270', '#5c72a8', '#1a2648', '#101a34'],
+    crack: '#ffd86a', flowers: ['#ffe48a', '#7ad0ff'],
+    tree: 'crystal', leaf: ['#ffc83a', '#d8902a', '#fff0b0'], trunk: '#1a2448', rock: ['#4a5c88', '#2c3a60', '#7c90c0'],
+    roof: ['#3a6ae8', '#a8c8ff', '#1a3a98'], flag: '#ffd54a', moss: '#ffe48a',
     props: [['tree', 2.4], ['tentacle', 1.6], ['rock', 2], ['vcrystal', 1.2]], ambient: 'void', dark: 0.5,
   },
 };

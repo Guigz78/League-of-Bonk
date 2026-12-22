@@ -56,7 +56,7 @@ function zone(run, x, y, R, dmg, o, f = null) {
 }
 // immobilise (les boss sont seulement ralentis)
 const hold = (e, s) => { if (e.boss) e.slow = Math.max(e.slow, s); else e.freeze = Math.max(e.freeze, s); };
-// les n ennemis les plus forts à l'écran (boss, champion, élites, puis les plus gros PV), sans doublon
+// les n ennemis les plus forts à l'écran (boss, héros, élites, puis les plus gros PV), sans doublon
 function strongest(run, n, out) {
   out.length = 0;
   const T = run.onScreen();
@@ -268,7 +268,7 @@ addWeapons({
   },
 
   // ---------- Brok : Marteau du jugement ----------
-  // Un marteau sacré apparaît au-dessus de l'ennemi le plus fort à l'écran (boss, champion, élites…) et s'abat en 0,55 s :
+  // Un marteau sacré apparaît au-dessus de l'ennemi le plus fort à l'écran (boss, héros, élites…) et s'abat en 0,55 s :
   // gros coup au centre, onde de choc autour (dégâts wave, recul). Niveau 5 : un 2e marteau sur le 2e plus fort. Évolué
   // (Jugement divin) : 3 marteaux géants, une 2e onde plus large juste après, les monstres touchés sont étourdis.
   hammer: {

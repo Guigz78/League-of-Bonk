@@ -39,8 +39,8 @@ export function soilTex(bg) {
       for (let i = 0; i < 90; i++) { const x = r() * N, y = r() * N, L = 14 + r() * 34; g.strokeStyle = r() < 0.6 ? 'rgba(255,255,255,.4)' : 'rgba(150,170,205,.2)'; g.lineWidth = 1 + r() * 3; wrap(g, N, x, y, 60, (X, Y) => { g.beginPath(); g.moveTo(X, Y); g.quadraticCurveTo(X + L * 0.5, Y - 5, X + L, Y + 2); g.stroke(); }); }
       for (let i = 0; i < 70; i++) { g.fillStyle = 'rgba(255,255,255,.8)'; g.fillRect(r() * N, r() * N, 1.3, 1.3); }
     } else if (bg === 'void') {
-      for (let i = 0; i < 26; i++) { let x = r() * N, y = r() * N, a = r() * 6.28; const P = [[x, y]]; for (let k = 0; k < 4; k++) { a += (r() - 0.5) * 1.3; x += Math.cos(a) * 16; y += Math.sin(a) * 16; P.push([x, y]); } g.strokeStyle = r() < 0.7 ? 'rgba(50,40,80,.38)' : 'rgba(255,240,255,.25)'; g.lineWidth = 1 + r() * 1.6; wrap(g, N, P[0][0], P[0][1], 80, (X, Y) => { g.beginPath(); for (const [px, py] of P) g.lineTo(px - P[0][0] + X, py - P[0][1] + Y); g.stroke(); }); }
-      for (let i = 0; i < 160; i++) { g.fillStyle = r() < 0.5 ? 'rgba(70,60,110,.25)' : 'rgba(255,250,255,.25)'; g.fillRect(r() * N, r() * N, 2, 2); }
+      for (let i = 0; i < 26; i++) { let x = r() * N, y = r() * N, a = r() * 6.28; const P = [[x, y]]; for (let k = 0; k < 4; k++) { a += (r() - 0.5) * 1.3; x += Math.cos(a) * 16; y += Math.sin(a) * 16; P.push([x, y]); } g.strokeStyle = r() < 0.7 ? 'rgba(20,34,80,.38)' : 'rgba(255,250,225,.25)'; g.lineWidth = 1 + r() * 1.6; wrap(g, N, P[0][0], P[0][1], 80, (X, Y) => { g.beginPath(); for (const [px, py] of P) g.lineTo(px - P[0][0] + X, py - P[0][1] + Y); g.stroke(); }); }
+      for (let i = 0; i < 160; i++) { g.fillStyle = r() < 0.5 ? 'rgba(40,60,110,.25)' : 'rgba(255,250,225,.4)'; g.fillRect(r() * N, r() * N, 2, 2); }
     } else {
       for (let i = 0; i < 1500; i++) { // brins d'herbe, tous un peu penchés dans le même sens
         const x = r() * N, y = r() * N, L = 5 + r() * 8, a = -1.35 + (r() - 0.5) * 1.1, k = r();

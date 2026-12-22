@@ -1,4 +1,4 @@
-// Héros 3D de Morgane la capitaine pirate. Même marionnette, mêmes pièces et même style chibi que les autres
+// Héros 3D de Bonnie la capitaine pirate. Même marionnette, mêmes pièces et même style chibi que les autres
 // (models-heroes.js prête ses pièces : build(sh, C, evo, K)) : grand tricorne à plume et tête de mort, manteau rouge à
 // galons d'or (pans longs, revers, jabot), cache-œil, longue tresse, hautes bottes à revers, deux pistolets à silex en
 // main et un sabre d'abordage au fourreau. 5 stades visibles chacun : Corsaire (épaulettes, ceinture d'étoffe, baudrier,
@@ -63,7 +63,7 @@ function wheel(s, col, x, y, z, r, glow) {
 // doublon (pièce d'or) debout
 const coin = (s, x, y, z, ry, glow) => { s.put('cyl:10', '#ffd23a', x, y, z, 0.2, 0.04, 0.2, PI / 2, ry, 0, { grad: 0, glow }); s.put('box', '#fff0a0', x, y, z, 0.08, 0.08, 0.05, 0, ry, PI / 4, { grad: 0, glow: glow + 0.3 }); };
 
-// ---------- Morgane (capitaine pirate) ----------
+// ---------- Bonnie (capitaine pirate) ----------
 function buildPirate(sh, C, evo, K) {
   const coat = C[1], coatS = C[2], shirt = C[3], gold = C.a, hair = C.h, skin = C.s, dark = C.c;
   const [H, E, HR, CH, HP, L, R, AL, AR, W, OF, CP, FL] = ['head', 'eyes', 'hair', 'chest', 'hips', 'legL', 'legR', 'armL', 'armR', 'wpn', 'off', 'cape', 'float'].map(sh);

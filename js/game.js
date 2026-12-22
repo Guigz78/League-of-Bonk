@@ -9,7 +9,7 @@ import { iconImg } from './art.js';
 import { heroURL, creatureURL, mountPreview, zoneBannerURL, supported } from './visuals.js';
 import { rng } from './pixel.js';
 import { sfx, music, stopMusic, cacheMedia, MEDIA_V } from './audio.js';
-import { voiceFiles } from './voice.js';
+import { voiceFiles, VOICE_V } from './voice.js';
 import { mount, $, $$, bind, modal, toast, fmt, pct, esc, countUp } from './ui.js';
 import { Run, LS, BOSS_LV, MSG_T } from './run.js';
 import { showRewardedAd, hasAds } from './ads.js';
@@ -19,7 +19,7 @@ import { loginState, dailyBadge, questList, weeklyList } from './daily.js';
 // L1 : saison, quêtes de la semaine, calendrier de 20 jours, succès, titres
 import { seasonRun, checkAchievements } from './season.js';
 import { homeGoals, homeSide, seasonScreen, runPassBlock, questSheet, loginSheet, achBlock, titleSheet, seasonNotice } from './season-ui.js';
-// L2 : défis de déblocage, maîtrise des champions, Abysse
+// L2 : défis de déblocage, maîtrise des héros, Abysse
 import { l2Home, endRunL2, l2Results, defisScreen, defisCount, clsLocked, clsLockPanel, auraPicker, pickAura, isFree, lockLine } from './unlocks.js';
 import { masteryPanel, masteryChip, masteryLv } from './mastery.js';
 import { runDiff, abyssTop, abyssBlock, abyssInfo, abyssRewards, abyssPause } from './abyss.js';
@@ -32,7 +32,7 @@ import { chestScreen, lootAgg, partIcon } from './chests.js';
 import { forgeTab, selectForge, doCraft, doForgeMyth, doFuse, mythInfo } from './forge.js';
 import { settings, accountSheet, signGoogle, signInSheet, loginStrip, hideLoginStrip } from './account.js';
 
-export const APP_VERSION = 'v52'; // affichée dans les options (même numéro que le cache hors ligne de sw.js)
+export const APP_VERSION = 'v53'; // affichée dans les options (même numéro que le cache hors ligne de sw.js)
 let tab = 'adventure';
 let battle = null;
 let gearFilter = 'all';
@@ -144,7 +144,7 @@ export function home(t) {
 // sons et voix gardés d'avance pour jouer sans réseau : une fois par version des sons, après un moment à l'accueil
 let mediaT = 0;
 function keepMedia() {
-  const key = 'lob-media', mark = `${MEDIA_V}:${voiceFiles().length}`; let done = null; try { done = localStorage.getItem(key); } catch (e) { return; }
+  const key = 'lob-media', mark = `${MEDIA_V}:${voiceFiles().length}:${VOICE_V}`; let done = null; try { done = localStorage.getItem(key); } catch (e) { return; }
   if (done === mark || !navigator.serviceWorker?.controller) return;
   clearTimeout(mediaT); mediaT = setTimeout(async () => { if (battle || document.hidden) return; if (await cacheMedia(voiceFiles())) try { localStorage.setItem(key, mark); } catch (e) { /* stockage plein */ } }, 6000);
 }
@@ -191,7 +191,7 @@ const handlers = {
   buyBoost: el => doBuyBoost(el.dataset.id),
 };
 
-// valeur d'une caractéristique du champion (fiche complète)
+// valeur d'une caractéristique du héros (fiche complète)
 function heroStat(k, st) {
   const v = st[k] || 0;
   if (k === 'hp' || k === 'atk') return fmt(v);
@@ -203,10 +203,10 @@ function heroStat(k, st) {
 
 async function statsSheet() {
   const st = playerStats(), c = CLASSES[save.cls];
-  // « max » : bonus de l'équipement et de la Boutique au plafond (le vol de vie affiché compte en plus le talent des champions)
+  // « max » : bonus de l'équipement et de la Boutique au plafond (le vol de vie affiché compte en plus le talent des héros)
   const capped = k => AFFIXES[k]?.max != null && (k === 'speed' ? st.speed >= c.speed + AFFIXES[k].max - 0.0005 : st[k] - (k === 'lifesteal' ? LS.base : 0) >= AFFIXES[k].max - 0.0005);
   for (const k of ['lifesteal', 'dodge', 'armor']) if (c[k]) st[k] = Math.min(AFFIXES[k].max, (st[k] || 0) + c[k]); // talents de classe (Nyx, Sora, Brok), plafonnés comme en partie
-  st.lifesteal = Math.min(LS.max, (st.lifesteal || 0) + LS.base); // + talent de tous les champions (vol de vie de base)
+  st.lifesteal = Math.min(LS.max, (st.lifesteal || 0) + LS.base); // + talent de tous les héros (vol de vie de base)
   const shown = STAT_ORDER.filter(k => ['hp', 'atk', 'crit', 'critDmg', 'speed'].includes(k) || (k === 'magnet' || k === 'gold' ? st[k] > 1.0005 : st[k] > 0.0005));
   await modal({
     title: `Statistiques de ${esc(c.name)}`,
@@ -214,13 +214,13 @@ async function statsSheet() {
     body: `<div class="hstats">${shown.map(k => `<div class="hs ${capped(k) ? 'cap' : ''}">${iconImg(AFX[k][0], 22)}<span>${esc(k === 'critDmg' ? 'Dégâts des critiques' : k === 'speed' ? 'Vitesse de course' : AFFIXES[k]?.name || k)}</span><b>${heroStat(k, st)}</b>${capped(k) ? '<em>max</em>' : ''}</div>`).join('')}</div>
       ${st.myth?.length ? `<h4>Pouvoirs mythiques</h4>${st.myth.map(mythBox).join('')}` : ''}
       ${st.effects.length ? `<h4>Effets légendaires</h4>${st.effects.map(effectBox).join('')}` : ''}
-      <p class="muted hs-note">Champion, améliorations de la Boutique et équipement réunis.</p>`,
+      <p class="muted hs-note">Héros, améliorations de la Boutique et équipement réunis.</p>`,
     buttons: [{ label: 'Fermer', cls: 'primary', value: true }],
     dismissable: true,
   });
 }
 
-// fiche compacte du champion (onglet Équipement)
+// fiche compacte du héros (onglet Équipement)
 function heroCard() {
   const c = CLASSES[save.cls], st = playerStats();
   const more = STAT_ORDER.filter(k => !['hp', 'atk', 'crit', 'speed'].includes(k) && (k === 'magnet' || k === 'gold' ? st[k] > 1.0005 : st[k] > 0.0005)).length + st.effects.length;
@@ -237,7 +237,7 @@ function heroCard() {
         <span>${iconImg('arrow', 16)}<b>${pct(st.speed)}</b></span>
         <em class="hc-more">${more ? `+${more} bonus · ` : ''}Toutes les statistiques ›</em>
       </button>
-      <button class="btn ghost small hc-change" data-act="changeClass">${iconImg('swap', 14)} Changer de champion</button>
+      <button class="btn ghost small hc-change" data-act="changeClass">${iconImg('swap', 14)} Changer de héros</button>
     </div>
   </section>`;
 }
@@ -349,7 +349,7 @@ function specialBlock(X) {
     <span class="sr-rw"><em>${iconImg('gold', 14)} +${fmt(X.gold)} or (temps tenu)</em></span></div>`;
 }
 
-// Accueil : tout tient sur un écran. En haut, les objectifs (boutons ronds) ; au centre, le champion (touche = changer) ;
+// Accueil : tout tient sur un écran. En haut, les objectifs (boutons ronds) ; au centre, le héros (touche = changer) ;
 // en bas (sous le pouce), JOUER et deux raccourcis : le monde et l'histoire.
 function adventureTab() {
   const c = CLASSES[save.cls], first = firstSteps(), vet = save.stats.runs > 0;
@@ -367,7 +367,7 @@ function adventureTab() {
     ${vet ? homeGoals(defisCount()) : ''}
     <div class="hero-zone">
     ${vet ? homeSide() : ''}${homeTip(first)}
-    <button class="home-hero" data-act="changeClass" aria-label="Changer de champion">
+    <button class="home-hero" data-act="changeClass" aria-label="Changer de héros">
       <canvas class="hc-3d"></canvas>
       ${save.pet ? `<img class="px spr hc-pet" src="${creatureURL('pet-' + save.pet, PETS[save.pet].body, PETS[save.pet].pal)}" alt="">` : ''}
       <span class="hh-id"><small>${esc(c.role)}</small><b>${esc(c.name)}</b><em>${iconImg('medal', 12)} Niveau ${masteryLv(save.cls)}</em></span>
@@ -584,8 +584,8 @@ function classSelect(first) {
   const render = (keep = false) => {
     const c = CLASSES[sel], lk = clsLocked(sel), y = keep ? $('.class-select')?.scrollTop || 0 : 0;
     mount(`<div class="class-select">
-      ${first ? `<div class="title-logo"><div class="l1">League of</div><div class="l3">B<em>o</em>nk</div></div><p class="cs-sub">Choisissez votre champion</p>`
-        : `<div class="cs-bar"><button class="icon-btn" data-act="back" aria-label="Retour">${iconImg('back', 20)}</button><h2 class="cs-title">Champions</h2></div>`}
+      ${first ? `<div class="title-logo"><div class="l1">League of</div><div class="l3">B<em>o</em>nk</div></div><p class="cs-sub">Choisissez votre héros</p>`
+        : `<div class="cs-bar"><button class="icon-btn" data-act="back" aria-label="Retour">${iconImg('back', 20)}</button><h2 class="cs-title">Héros</h2></div>`}
       <div class="cs-stage"><canvas class="cs-3d"></canvas><div class="cs-id"><span class="role">${esc(c.role)}</span><h3>${esc(c.name)}</h3></div></div>
       <div class="cs-tabs">${Object.values(CLASSES).filter(k => !first || !clsLocked(k.id)).map(k => `<button class="cs-tab ${k.id === sel ? 'on' : ''} ${clsLocked(k.id) ? 'locked' : ''} ${masteryLv(k.id) >= DATA.MASTERY.max ? 'm-gold' : ''}" data-act="pick" data-c="${k.id}"><img class="px spr" src="${heroURL(k.id, k.colors)}" alt=""><span>${k.tab || k.role}</span>${clsLocked(k.id) ? `<i class="cs-lk">${iconImg('lock', 14)}</i>` : masteryChip(k.id)}</button>`).join('')}</div>
       <section class="cs-detail">
@@ -607,8 +607,8 @@ function classSelect(first) {
         <div class="evo-chain">${EVOLUTIONS[c.id].map((e, i) => `<span class="evo ${e.aura ? 'final' : ''}" style="--d:${(i * 0.05).toFixed(2)}s${e.aura ? `;--aura:${e.aura}` : ''}">
           <em>${i ? `Niv. ${e.lvl}` : 'Départ'}</em><span class="evo-img"><img class="px spr" src="${heroURL(c.id, null, i)}" alt=""></span>
           <b>${esc(i ? e.name.replace(c.name + ' ', '') : c.name)}</b></span>`).join('')}</div>
-        ${lk ? '' : `<h4 class="evo-t">Niveau du champion</h4>${masteryPanel(sel)}${auraPicker(sel)}`}`}
-        ${first ? '<p class="cs-note">Vous pourrez changer de champion à tout moment.</p>' : ''}
+        ${lk ? '' : `<h4 class="evo-t">Niveau du héros</h4>${masteryPanel(sel)}${auraPicker(sel)}`}`}
+        ${first ? '<p class="cs-note">Vous pourrez changer de héros à tout moment.</p>' : ''}
       </section>
       <div class="cs-foot"><button class="btn primary big" data-act="go" ${lk ? 'disabled' : ''}>${lk ? `${iconImg('lock', 16)} Verrouillé · ${esc(c.name)}` : `${first ? 'Commencer' : 'Choisir'} · ${esc(c.name)}`}</button></div>
     </div>`);
@@ -617,7 +617,7 @@ function classSelect(first) {
     bind($('.class-select'), {
       pick: el => { sel = el.dataset.c; render(); },
       go: () => {
-        if (clsLocked(sel)) return; // champion à débloquer (Défis, Saison)
+        if (clsLocked(sel)) return; // héros à débloquer (Défis, Saison)
         save.cls = sel; persist();
         home('adventure');
       },
@@ -711,7 +711,7 @@ function startRun(z, diff = 0, abyss = 0, { story = null, special = null } = {})
   if (!save.tutorialDone) tutorial(run); // guide en jeu tant qu'il n'a pas été suivi jusqu'au portail
 }
 
-// barre de PV du HUD (en haut, au-dessus de l'expérience) : suit les PV du champion à chaque image
+// barre de PV du HUD (en haut, au-dessus de l'expérience) : suit les PV du héros à chaque image
 function hpBar(r) {
   const row = $('.hud .xprow'), xp = row?.querySelector('.xpbar');
   if (!row || !xp || row.querySelector('.hp-top, #hpFill, .hpbar-p')) return;
@@ -741,7 +741,7 @@ function hpBar(r) {
 // (5 s de jeu) puis s'efface ; la suivante attend que celle-ci soit faite (done). skip : consigne devenue inutile, sautée.
 const COACH = [
   { ic: 'arrow', t: 'Glissez le doigt pour bouger', done: (r, S) => S.moved > 160 },
-  { ic: 'fist', t: 'Votre champion attaque tout seul' },
+  { ic: 'fist', t: 'Votre héros attaque tout seul' },
   { ic: 'upg', t: 'Ramassez les gemmes bleues', done: r => r.p.level > 1 || r.p.xp > 0 },
   { ic: 'star', t: 'Choisissez une amélioration à chaque niveau', when: r => r.p.level > 1, skip: () => !!save.settings.autoPick },
   { emo: '👹', t: `Niveau ${BOSS_LV} : suivez le 👹 jusqu'au boss`, when: r => r.bossCall?.(), skip: r => r.bossSpawned || !!r.portal, done: r => r.bossSpawned },
@@ -1569,7 +1569,7 @@ async function sellJunk() {
 // ---------- Boutique ----------
 function shopTab() {
   return `<h3 class="section-t first">Améliorations permanentes</h3>
-    <p class="muted shop-intro">Elles valent pour tous les champions. Celles marquées <b>∞</b> s'améliorent à l'infini.</p>
+    <p class="muted shop-intro">Elles valent pour tous les héros. Celles marquées <b>∞</b> s'améliorent à l'infini.</p>
     <div class="upgrades">${Object.entries(UPGRADES).map(([k, u]) => {
       const lvl = save.upgrades[k], max = lvl >= DATA.upgMax(k), cost = upgradeCost(k);
       // améliorations infinies : la barre montre les niveaux jusqu'au max d'origine, puis « ∞ »

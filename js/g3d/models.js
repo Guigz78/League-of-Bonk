@@ -1,4 +1,4 @@
-// Personnages 3D low-poly façon Megabonk : point d'entrée pour le moteur (renderer.js) et les menus.
+// Personnages 3D low-poly : point d'entrée pour le moteur (renderer.js) et les menus.
 //
 // Contrat :
 //  heroModel(clsId, evo) → { root, setEvo(evo), update(dt, pose), dispose(), height }

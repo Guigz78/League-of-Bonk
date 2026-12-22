@@ -1,4 +1,4 @@
-// Arsenal de Morgane la capitaine pirate : Pistolets (arme de départ), Sabre d'abordage, Canon, Perroquet, décrits pour
+// Arsenal de Bonnie la capitaine pirate : Pistolets (arme de départ), Sabre d'abordage, Canon, Perroquet, décrits pour
 // weapons-reg.js (stats, fire, lines, size). Chaque arme garde son état en cours (balles, vagues, boulets, perroquets) dans
 // PIRS (arme → état), lu par le rendu js/g3d/fx-pirate.js : rien n'est ajouté à l'objet arme (copié tel quel dans le résumé
 // de fin de partie) ; nouveau monde (run.stage) : état remis à zéro. Projectiles = objets réutilisés (réserve free) : aucune
@@ -7,12 +7,12 @@
 // explosion, coup de bec, pièce d'or) et 'slash' recoloré (sabre).
 // Équilibrage (simulateur l2/sim.mjs, bot qui prend la 1re carte, Normal, monde 1 → 2, une résurrection ; mêmes réglages que
 // les arsenaux W1 / W2 et Tess) : boss du monde 1 / du monde 2 tués. Références (arsenaux complets) : Lumi 12/12, 12/12 ;
-// Brok 11/12, 11/12 ; Kira et Frida 10/12, 7/12 ; Nyx 13/16, 10/16 ; Sora 12/16, 11/16 ; Tess 32/32, 26/32. Morgane : 32/32,
+// Brok 11/12, 11/12 ; Kira et Frida 10/12, 7/12 ; Nyx 13/16, 10/16 ; Sora 12/16, 11/16 ; Tess 32/32, 26/32. Bonnie : 32/32,
 // 30/32 (niveau ~37, ~5 200 victimes : canon 31 à 34 %, pistolets 28 à 33 %, sabre ~25 %, perroquet 11 à 14 % ; ~2
-// évolutions par partie). Difficile, monde 1 : 3/16 (Tess 5/12, Sora 4/12, champions C1 2 à 3 sur 6 à 10). Banc d'essai
+// évolutions par partie). Difficile, monde 1 : 3/16 (Tess 5/12, Sora 4/12, héros C1 2 à 3 sur 6 à 10). Banc d'essai
 // (anneau de 40 monstres, dégâts par seconde en A) : pistolets 2,1 / 17,6 / 39,6 (niv. 1 / 5 / évolués ; flèches 1,6 / 22 /
 // 102), sabre 22 / 53 / 83 (épée de Brok 22 / 56 / 73), canon 2,2 / 7,5 / 36, perroquet 1,4 / 6,3 / 44 (cible unique).
-// Après fusion (difficulté relevée, jeu complet à 11 champions, monde 1, 10 parties) : Morgane 5/10 contre Brok 6/10 et
+// Après fusion (difficulté relevée, jeu complet à 11 héros, monde 1, 10 parties) : Bonnie 5/10 contre Brok 6/10 et
 // Lumi 8/10 ; pistolets non évolués +15 % (0,8 → 0,92 A) pour un début de partie moins faible : 11/14 (Brok 10/14).
 import { addWeapons } from './weapons-reg.js';
 import { sfx } from './audio.js';
@@ -66,7 +66,7 @@ function proj(s, L, x, y, a, v, life, dmg) {
 }
 // coupe arrière d'un projectile : est-il dans le demi-plan devant lui, à moins de w de son axe ? (vagues, boulets ramés)
 const across = (b, e, w) => { const ex = e.x - b.x, ey = e.y - b.y, c = Math.cos(b.a), s = Math.sin(b.a); return Math.abs(-ex * s + ey * c) < w + e.r * 0.5 && Math.abs(ex * c + ey * s) < 22 + e.r * 0.6; };
-const atk = (run, a, k) => run.fx.push({ type: 'pirAtk', a, k, life: 0.2, max: 0.2 }); // geste d'attaque de Morgane (rendu) : k = 1 main droite, 2 main gauche, 3 sabre, 4 ordre
+const atk = (run, a, k) => run.fx.push({ type: 'pirAtk', a, k, life: 0.2, max: 0.2 }); // geste d'attaque de Bonnie (rendu) : k = 1 main droite, 2 main gauche, 3 sabre, 4 ordre
 
 // Réglages communs (exportés : le simulateur d'équilibrage peut les modifier)
 // bullet = vitesse des balles ; hand = écart des deux pistolets ; combo = écart entre deux coups de sabre (s), thrustW =

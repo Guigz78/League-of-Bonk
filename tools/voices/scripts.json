@@ -22,14 +22,14 @@
    "La Rivière Scintillante. L'eau est claire. Les crabes, beaucoup moins.",
    "Les Pics Gelés. Moins quarante degrés. Pompon a mis son écharpe.",
    "Le Marais Hanté. Même la brume a peur de la brume.",
-   "Le Néant. Il n'y a rien. Vraiment rien. Même pas un banc.",
-   "Au cœur du Néant, une énorme marmite fume doucement.",
+   "Il n'y a rien. Vraiment rien. Même pas un banc.",
+   "Une énorme marmite fume doucement.",
    "Le dimanche suivant, toute la vallée est venue manger la soupe.",
-   "Le Roi Gobelin a servi avec sa louche. Le Cryophénix a refroidi les bols.",
+   "Le Roi Gobelin a servi avec sa louche.",
    "Le Ver-Roi en a repris trois fois. Gorgoth a fait la vaisselle. En chantant.",
    "Tout le monde a eu sa soupe. Même Gorgoth."
   ],
-  "prompt": "[warmly] Dimanche matin. Ça sent bon la soupe dans toute la vallée… enfin, ça sentait. [long pause] [warmly] La Jungle Grondante. Il fait chaud, ça pique, et ça grogne. [long pause] [warmly] La Rivière Scintillante. L'eau est claire. Les crabes, beaucoup moins. [long pause] [warmly] Les Pics Gelés. Moins quarante degrés. Pompon a mis son écharpe. [long pause] [warmly] Le Marais Hanté. Même la brume a peur de la brume. [long pause] [warmly] Le Néant. Il n'y a rien. Vraiment rien. Même pas un banc. [long pause] [warmly] Au cœur du Néant, une énorme marmite fume doucement. [long pause] [warmly] Le dimanche suivant, toute la vallée est venue manger la soupe. [long pause] [warmly] Le Roi Gobelin a servi avec sa louche. Le Cryophénix a refroidi les bols. [long pause] [warmly] Le Ver-Roi en a repris trois fois. Gorgoth a fait la vaisselle. En chantant. [long pause] [warmly] Tout le monde a eu sa soupe. Même Gorgoth."
+  "prompt": "[warmly] Dimanche matin. Ça sent bon la soupe dans toute la vallée… enfin, ça sentait. [long pause] [warmly] La Jungle Grondante. Il fait chaud, ça pique, et ça grogne. [long pause] [warmly] La Rivière Scintillante. L'eau est claire. Les crabes, beaucoup moins. [long pause] [warmly] Les Pics Gelés. Moins quarante degrés. Pompon a mis son écharpe. [long pause] [warmly] Le Marais Hanté. Même la brume a peur de la brume. [long pause] [warmly] Il n'y a rien. Vraiment rien. Même pas un banc. [long pause] [warmly] Une énorme marmite fume doucement. [long pause] [warmly] Le dimanche suivant, toute la vallée est venue manger la soupe. [long pause] [warmly] Le Roi Gobelin a servi avec sa louche. [long pause] [warmly] Le Ver-Roi en a repris trois fois. Gorgoth a fait la vaisselle. En chantant. [long pause] [warmly] Tout le monde a eu sa soupe. Même Gorgoth."
  },
  "heroM": {
   "voice": "2i5dPPF5PJ5RQSrDsmUd",
@@ -78,14 +78,14 @@
    "Gorgoth a dû les perdre en fuyant. Ramassons-les toutes !",
    "Il est vraiment très mauvais pour garder des secrets.",
    "Reste derrière moi, Pompon.",
-   "Gorgoth est parti en chercher. Direction le Néant.",
+   "Gorgoth est parti en chercher.",
    "Quatre gardes ? On en a vu d'autres.",
    "Gorgoth n'est plus très loin. Je sens l'odeur de la soupe.",
    "Pompon, sors les bols. On va récupérer cette marmite.",
    "Rends la Grande Marmite, Gorgoth !",
    "C'est tout ? Il suffisait de demander !"
   ],
-  "prompt": "[angry] Quoi ?! La marmite de la soupe du dimanche ? [long pause] [happy] Des carottes ? Pompon, on y va. [long pause] [curious] S'il les veut, c'est qu'elles comptent pour sa soupe. [long pause] [curious] Attention, ses gobelins les surveillent. Ça va secouer. [long pause] [surprised] Oups. On a été repérés. [long pause] [angry] Et avant ça, celles du potager de mamie ! [long pause] [surprised] Attends… il fait VRAIMENT une soupe ?! [long pause] [angry] On tient bon jusqu'à ce qu'ils se fatiguent. [long pause] [surprised] Il est là-bas, au bord de l'eau ! [long pause] [angry] Quelqu'un fait trempette dans notre marmite. [long pause] [angry] On n'a même pas de marmite, c'est justement le problème ! [long pause] [happy] On avance. Gorgoth n'est plus très loin. [long pause] [sad] Brrr… Pourquoi les méchants habitent toujours là où il fait froid ? [long pause] [surprised] Une épice secrète ? C'est un concours de cuisine ou quoi ? [long pause] [happy] Gorgoth a dû les perdre en fuyant. Ramassons-les toutes ! [long pause] [curious] Il est vraiment très mauvais pour garder des secrets. [long pause] [curious] Reste derrière moi, Pompon. [long pause] [angry] Gorgoth est parti en chercher. Direction le Néant. [long pause] [happy] Quatre gardes ? On en a vu d'autres. [long pause] [curious] Gorgoth n'est plus très loin. Je sens l'odeur de la soupe. [long pause] [angry] Pompon, sors les bols. On va récupérer cette marmite. [long pause] [angry] Rends la Grande Marmite, Gorgoth ! [long pause] [surprised] C'est tout ? Il suffisait de demander !"
+  "prompt": "[angry] Quoi ?! La marmite de la soupe du dimanche ? [long pause] [happy] Des carottes ? Pompon, on y va. [long pause] [curious] S'il les veut, c'est qu'elles comptent pour sa soupe. [long pause] [curious] Attention, ses gobelins les surveillent. Ça va secouer. [long pause] [surprised] Oups. On a été repérés. [long pause] [angry] Et avant ça, celles du potager de mamie ! [long pause] [surprised] Attends… il fait VRAIMENT une soupe ?! [long pause] [angry] On tient bon jusqu'à ce qu'ils se fatiguent. [long pause] [surprised] Il est là-bas, au bord de l'eau ! [long pause] [angry] Quelqu'un fait trempette dans notre marmite. [long pause] [angry] On n'a même pas de marmite, c'est justement le problème ! [long pause] [happy] On avance. Gorgoth n'est plus très loin. [long pause] [sad] Brrr… Pourquoi les méchants habitent toujours là où il fait froid ? [long pause] [surprised] Une épice secrète ? C'est un concours de cuisine ou quoi ? [long pause] [happy] Gorgoth a dû les perdre en fuyant. Ramassons-les toutes ! [long pause] [curious] Il est vraiment très mauvais pour garder des secrets. [long pause] [curious] Reste derrière moi, Pompon. [long pause] [angry] Gorgoth est parti en chercher. [long pause] [happy] Quatre gardes ? On en a vu d'autres. [long pause] [curious] Gorgoth n'est plus très loin. Je sens l'odeur de la soupe. [long pause] [angry] Pompon, sors les bols. On va récupérer cette marmite. [long pause] [angry] Rends la Grande Marmite, Gorgoth ! [long pause] [surprised] C'est tout ? Il suffisait de demander !"
  },
  "heroF": {
   "voice": "i6ke7jvmGEVUyV4zjSaT",
@@ -134,14 +134,14 @@
    "Gorgoth a dû les perdre en fuyant. Ramassons-les toutes !",
    "Il est vraiment très mauvais pour garder des secrets.",
    "Reste derrière moi, Pompon.",
-   "Gorgoth est parti en chercher. Direction le Néant.",
+   "Gorgoth est parti en chercher.",
    "Quatre gardes ? On en a vu d'autres.",
    "Gorgoth n'est plus très loin. Je sens l'odeur de la soupe.",
    "Pompon, sors les bols. On va récupérer cette marmite.",
    "Rends la Grande Marmite, Gorgoth !",
    "C'est tout ? Il suffisait de demander !"
   ],
-  "prompt": "[angry] Quoi ?! La marmite de la soupe du dimanche ? [long pause] [happy] Des carottes ? Pompon, on y va. [long pause] [curious] S'il les veut, c'est qu'elles comptent pour sa soupe. [long pause] [curious] Attention, ses gobelins les surveillent. Ça va secouer. [long pause] [surprised] Oups. On a été repérés. [long pause] [angry] Et avant ça, celles du potager de mamie ! [long pause] [surprised] Attends… il fait VRAIMENT une soupe ?! [long pause] [angry] On tient bon jusqu'à ce qu'ils se fatiguent. [long pause] [surprised] Il est là-bas, au bord de l'eau ! [long pause] [angry] Quelqu'un fait trempette dans notre marmite. [long pause] [angry] On n'a même pas de marmite, c'est justement le problème ! [long pause] [happy] On avance. Gorgoth n'est plus très loin. [long pause] [sad] Brrr… Pourquoi les méchants habitent toujours là où il fait froid ? [long pause] [surprised] Une épice secrète ? C'est un concours de cuisine ou quoi ? [long pause] [happy] Gorgoth a dû les perdre en fuyant. Ramassons-les toutes ! [long pause] [curious] Il est vraiment très mauvais pour garder des secrets. [long pause] [curious] Reste derrière moi, Pompon. [long pause] [angry] Gorgoth est parti en chercher. Direction le Néant. [long pause] [happy] Quatre gardes ? On en a vu d'autres. [long pause] [curious] Gorgoth n'est plus très loin. Je sens l'odeur de la soupe. [long pause] [angry] Pompon, sors les bols. On va récupérer cette marmite. [long pause] [angry] Rends la Grande Marmite, Gorgoth ! [long pause] [surprised] C'est tout ? Il suffisait de demander !"
+  "prompt": "[angry] Quoi ?! La marmite de la soupe du dimanche ? [long pause] [happy] Des carottes ? Pompon, on y va. [long pause] [curious] S'il les veut, c'est qu'elles comptent pour sa soupe. [long pause] [curious] Attention, ses gobelins les surveillent. Ça va secouer. [long pause] [surprised] Oups. On a été repérés. [long pause] [angry] Et avant ça, celles du potager de mamie ! [long pause] [surprised] Attends… il fait VRAIMENT une soupe ?! [long pause] [angry] On tient bon jusqu'à ce qu'ils se fatiguent. [long pause] [surprised] Il est là-bas, au bord de l'eau ! [long pause] [angry] Quelqu'un fait trempette dans notre marmite. [long pause] [angry] On n'a même pas de marmite, c'est justement le problème ! [long pause] [happy] On avance. Gorgoth n'est plus très loin. [long pause] [sad] Brrr… Pourquoi les méchants habitent toujours là où il fait froid ? [long pause] [surprised] Une épice secrète ? C'est un concours de cuisine ou quoi ? [long pause] [happy] Gorgoth a dû les perdre en fuyant. Ramassons-les toutes ! [long pause] [curious] Il est vraiment très mauvais pour garder des secrets. [long pause] [curious] Reste derrière moi, Pompon. [long pause] [angry] Gorgoth est parti en chercher. [long pause] [happy] Quatre gardes ? On en a vu d'autres. [long pause] [curious] Gorgoth n'est plus très loin. Je sens l'odeur de la soupe. [long pause] [angry] Pompon, sors les bols. On va récupérer cette marmite. [long pause] [angry] Rends la Grande Marmite, Gorgoth ! [long pause] [surprised] C'est tout ? Il suffisait de demander !"
  },
  "gorgoth": {
   "voice": "AYfOkr1hDQYbhigmRZ16",
@@ -226,7 +226,7 @@
  "boss3": {
   "voice": "Nx7FcZgjGWVrAsCg0Csy",
   "base": "[haughty]",
-  "who": "Cryophénix",
+  "who": "Dragon Sorbet",
   "ids": [
    "c7-outro-0",
    "c7-outro-1",
@@ -270,7 +270,7 @@
  "boss5": {
   "voice": "X79PkZE4sUJaUOQBlYPp",
   "base": "[deep voice] [slowly]",
-  "who": "Ver-Roi du Néant",
+  "who": "Ver-Roi glouton",
   "ids": [
    "c11-outro-0",
    "c11-outro-1",
@@ -332,14 +332,14 @@
    "Regarde ! Des pages déchirées… « Recette de mamie Bonk » !",
    "« Ingrédient secret : une pincée de… » La dernière page manque !",
    "J'ai pas peur, hein. Ce sont mes poils qui tremblent tout seuls.",
-   "« Ingrédient secret : une pincée de Néant. » Pardon ?",
+   "« Ingrédient secret : une pincée de néant. » Pardon ?",
    "En purée ? Il ne pense vraiment qu'à manger.",
    "Le Ver-Roi ? Celui qui mange des mondes entiers ?!",
    "Il est ÉNORME. Et il a l'air d'avoir faim.",
    "Tu peux venir. Mais c'est toi qui fais la vaisselle.",
    "Meilleure soupe de toute ma vie. Et j'ai seulement six mois."
   ],
-  "prompt": "[childlike voice] [high voice] [surprised] Champion ! Debout ! Gorgoth, le Roi des Bonks, a volé la Grande Marmite ! [long pause] [childlike voice] [high voice] [happy] Ses gobelins traînent dans la vallée. Va leur faire bonk ! [long pause] [childlike voice] [high voice] [sad] Une louche sans marmite… c'est tellement triste. [long pause] [childlike voice] [high voice] [surprised] Regarde ! Des carottes partout ! Gorgoth les a semées en courant. [long pause] [childlike voice] [high voice] [happy] Ramassons-les avant lui ! Sept carottes, pas une de moins ! [long pause] [childlike voice] [high voice] [happy] Sept carottes ! Gorgoth va être furieux. [long pause] [childlike voice] [high voice] [curious] Techniquement, c'étaient celles de Gorgoth… [long pause] [childlike voice] [high voice] [surprised] Le Léviathan a envoyé toute son armée de crabes ! [long pause] [childlike voice] [high voice] [curious] Les crabes, ça se fatigue ? Bon… on va voir. [long pause] [childlike voice] [high voice] [happy] Ils repartent ! C'était l'heure de leur goûter, je crois. [long pause] [childlike voice] [high voice] [curious] Ça sent… le bouillon. Et un peu le poisson. [long pause] [childlike voice] [high voice] [angry] Beurk ! On la lavera. Deux fois. [long pause] [childlike voice] [high voice] [curious] Quatre gros gardes bloquent le col. Il faut les battre. [long pause] [childlike voice] [high voice] [curious] Je n'ai pas de pieds. J'ai des poils. [long pause] [childlike voice] [high voice] [happy] Pour avoir l'air cool, je crois. [long pause] [childlike voice] [high voice] [surprised] Regarde ! Des pages déchirées… « Recette de mamie Bonk » ! [long pause] [childlike voice] [high voice] [surprised] « Ingrédient secret : une pincée de… » La dernière page manque ! [long pause] [childlike voice] [high voice] [sad] J'ai pas peur, hein. Ce sont mes poils qui tremblent tout seuls. [long pause] [childlike voice] [high voice] [surprised] « Ingrédient secret : une pincée de Néant. » Pardon ? [long pause] [childlike voice] [high voice] [curious] En purée ? Il ne pense vraiment qu'à manger. [long pause] [childlike voice] [high voice] [surprised] Le Ver-Roi ? Celui qui mange des mondes entiers ?! [long pause] [childlike voice] [high voice] [surprised] Il est ÉNORME. Et il a l'air d'avoir faim. [long pause] [childlike voice] [high voice] [happy] Tu peux venir. Mais c'est toi qui fais la vaisselle. [long pause] [childlike voice] [high voice] [happy] Meilleure soupe de toute ma vie. Et j'ai seulement six mois."
+  "prompt": "[childlike voice] [high voice] [surprised] Champion ! Debout ! Gorgoth, le Roi des Bonks, a volé la Grande Marmite ! [long pause] [childlike voice] [high voice] [happy] Ses gobelins traînent dans la vallée. Va leur faire bonk ! [long pause] [childlike voice] [high voice] [sad] Une louche sans marmite… c'est tellement triste. [long pause] [childlike voice] [high voice] [surprised] Regarde ! Des carottes partout ! Gorgoth les a semées en courant. [long pause] [childlike voice] [high voice] [happy] Ramassons-les avant lui ! Sept carottes, pas une de moins ! [long pause] [childlike voice] [high voice] [happy] Sept carottes ! Gorgoth va être furieux. [long pause] [childlike voice] [high voice] [curious] Techniquement, c'étaient celles de Gorgoth… [long pause] [childlike voice] [high voice] [surprised] Le Léviathan a envoyé toute son armée de crabes ! [long pause] [childlike voice] [high voice] [curious] Les crabes, ça se fatigue ? Bon… on va voir. [long pause] [childlike voice] [high voice] [happy] Ils repartent ! C'était l'heure de leur goûter, je crois. [long pause] [childlike voice] [high voice] [curious] Ça sent… le bouillon. Et un peu le poisson. [long pause] [childlike voice] [high voice] [angry] Beurk ! On la lavera. Deux fois. [long pause] [childlike voice] [high voice] [curious] Quatre gros gardes bloquent le col. Il faut les battre. [long pause] [childlike voice] [high voice] [curious] Je n'ai pas de pieds. J'ai des poils. [long pause] [childlike voice] [high voice] [happy] Pour avoir l'air cool, je crois. [long pause] [childlike voice] [high voice] [surprised] Regarde ! Des pages déchirées… « Recette de mamie Bonk » ! [long pause] [childlike voice] [high voice] [surprised] « Ingrédient secret : une pincée de… » La dernière page manque ! [long pause] [childlike voice] [high voice] [sad] J'ai pas peur, hein. Ce sont mes poils qui tremblent tout seuls. [long pause] [childlike voice] [high voice] [surprised] « Ingrédient secret : une pincée de néant. » Pardon ? [long pause] [childlike voice] [high voice] [curious] En purée ? Il ne pense vraiment qu'à manger. [long pause] [childlike voice] [high voice] [surprised] Le Ver-Roi ? Celui qui mange des mondes entiers ?! [long pause] [childlike voice] [high voice] [surprised] Il est ÉNORME. Et il a l'air d'avoir faim. [long pause] [childlike voice] [high voice] [happy] Tu peux venir. Mais c'est toi qui fais la vaisselle. [long pause] [childlike voice] [high voice] [happy] Meilleure soupe de toute ma vie. Et j'ai seulement six mois."
  },
  "pomponB": {
   "voice": "ZYOBieLaunTiQrTrvNQq",

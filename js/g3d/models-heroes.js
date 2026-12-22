@@ -3,11 +3,11 @@
 // et aura de super guerrier animée au dernier stade (coque de flammes, étincelles, éclairs, cheveux lumineux).
 import { THREE, PI, TAU, clamp, lerp, damp, smooth, angDiff, yawOf, shade, mixC, Shape, Rig, charMaterial, glowTex } from './models-kit.js';
 import { CLASSES, EVOLUTIONS } from '../data.js';
-import { HEROES_C1 } from './models-heroes-c1.js'; // Nyx, Sora, Ragnar (champions C1)
-import { HEROES_C2 } from './models-heroes-c2.js'; // Frida, Gaïa (champions C2)
+import { HEROES_C1 } from './models-heroes-c1.js'; // Nyx, Sora, Ragnar (héros C1)
+import { HEROES_C2 } from './models-heroes-c2.js'; // Frida, Gaïa (héros C2)
 import { HEROES_ENG } from './models-hero-engineer.js'; // Tess (ingénieure)
 import { HEROES_MONK } from './models-hero-monk.js'; // Kenji (moine)
-import { HEROES_PIR } from './models-hero-pirate.js'; // Morgane (capitaine pirate)
+import { HEROES_PIR } from './models-hero-pirate.js'; // Bonnie (capitaine pirate)
 
 // os : [parent, x, y, z] (pivots au repos, le modèle regarde vers +Z, sa gauche est +X)
 const BONES = {
@@ -203,7 +203,7 @@ function buildArcher(sh, C, evo) {
   const tunic = C[1], tunicS = C[2], light = C[3], navy = C.c, hair = C.h, ice = C.a, skin = C.s;
   const [H, E, HR, CH, HP, L, R, AL, AR, W, OF, CP, FL] = ['head', 'eyes', 'hair', 'chest', 'hips', 'legL', 'legR', 'armL', 'armR', 'wpn', 'off', 'cape', 'float'].map(sh);
   boots(L, R, evo >= 3 ? light : LEATHER, { top: evo >= 1 ? light : '#a8743a' });
-  legs(L, R, evo >= 4 ? '#c8e4ff' : navy, { w: 0.22 });
+  legs(L, R, evo >= 4 ? '#d8f4dc' : navy, { w: 0.22 });
   HP.put('frust:0.36:0.44:8', tunic, 0, 0.56, 0, 1, 0.34, 0.92, 0, PI / 8, 0, { grad: 0.2 });
   HP.put('rbox:0.3', LEATHER, 0, 0.74, 0, 0.7, 0.1, 0.5, 0, 0, 0, { grad: 0 });
   HP.put('rbox:0.3', '#e0b040', 0, 0.74, 0.25, 0.14, 0.1, 0.04, 0, 0, 0, { grad: 0, glow: 0.1 });
@@ -224,14 +224,14 @@ function buildArcher(sh, C, evo) {
   arm(AL, 1, tunicS, skin, { cuff: light, glove: LEATHER });
   arm(AR, -1, tunicS, skin, { cuff: light, glove: LEATHER });
   headBlock(H, C);
-  eyes(E, { col: evo >= 4 ? '#14b8c8' : '#1a8ad8', glow: evo >= 4 ? 0.45 : 0, r: 0.105 });
-  brows(H, '#6a7a9a', { angry: 0.16, y: 1.95, th: 0.05 });
+  eyes(E, { col: evo >= 4 ? '#14b86a' : '#3a9a3a', glow: evo >= 4 ? 0.45 : 0, r: 0.105 });
+  brows(H, '#7a3a1c', { angry: 0.16, y: 1.95, th: 0.05 });
   mouth(H, 'smile');
   if (evo >= 4) superHair(HR, hair, 0.85);
   else {
-    // capuche de rôdeuse (pointe vers l'arrière), mèches blanches, queue de cheval qui dépasse
-    const hood = evo === 0 ? tunicS : evo === 4 ? '#e8f6ff' : tunicS, hoodL = evo >= 1 ? ice : light;
-    // mèches blanches (frange + côtés) sous la capuche
+    // capuche de rôdeuse (pointe vers l'arrière), mèches rousses, queue de cheval qui dépasse
+    const hood = evo === 0 ? tunicS : tunicS, hoodL = evo >= 1 ? ice : light;
+    // mèches (frange + côtés) sous la capuche
     H.put('rbox:0.4', hair, 0, 2.02, 0.1, 0.96, 0.34, 0.66, 0, 0, 0, { grad: 0.05 });
     for (const [x, r] of [[-0.25, 0.3], [0.02, -0.1], [0.27, -0.3]]) H.put('rbox:0.4', hair, x, 2.05, 0.41, 0.28, 0.18, 0.12, 0.2, 0, r, { grad: 0 });
     H.sym('rbox:0.4', hair, 0.43, 1.7, 0.22, 0.12, 0.4, 0.2, 0, 0, 0.06, { grad: 0.1 });
@@ -245,13 +245,17 @@ function buildArcher(sh, C, evo) {
     for (let i = 0; i < 3; i++) HR.put('sph:6:5', hair, 0, 1.5 - i * 0.2, -0.6 - i * 0.05, 0.26 - i * 0.03, 0.3, 0.24 - i * 0.02, 0, 0, 0, { grad: 0.1 });
     HR.put('cone:4', hair, 0, 0.84, -0.74, 0.16, 0.24, 0.14, PI, 0, 0, { grad: 0 });
     // plume sur la capuche
-    HR.add('cone:4', evo >= 1 ? '#ffffff' : '#e84a3a', new THREE.Matrix4().makeTranslation(0.4, 2.2, -0.15).multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(-0.9, 0, -0.5))).multiply(new THREE.Matrix4().makeTranslation(0, 0.3, 0)).multiply(new THREE.Matrix4().makeScale(0.14, 0.62, 0.05)), { grad: 0.1 });
-    if (evo === 2) crownOf(HR, light, ice, { y: 2.34, r: 0.34, h: 0.3, glow: 0.4 });
+    HR.add('cone:4', evo === 2 ? '#fff4dc' : '#e84a3a', new THREE.Matrix4().makeTranslation(0.4, 2.2, -0.15).multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(-0.9, 0, -0.5))).multiply(new THREE.Matrix4().makeTranslation(0, 0.3, 0)).multiply(new THREE.Matrix4().makeScale(0.14, 0.62, 0.05)), { grad: 0.1 });
+    if (evo === 2) { // tête de faucon sur la capuche : bec, yeux, plumes
+      H.put('cone:4', '#ffb02a', 0, 2.24, 0.52, 0.22, 0.34, 0.2, PI / 2 + 0.55, PI / 4, 0, { grad: 0.1 });
+      H.sym('sph:6:4', '#fff4dc', 0.24, 2.32, 0.34, 0.18, 0.18, 0.1, 0, 0.3, 0, { grad: 0 }); H.sym('sph:5:3', '#1a1020', 0.25, 2.32, 0.39, 0.09, 0.1, 0.06, 0, 0.3, 0, { grad: 0 });
+      for (let i = -1; i <= 1; i++) HR.put('rbox:0.4', i ? tunicS : light, i * 0.2, 2.5, -0.1 - Math.abs(i) * 0.06, 0.16, 0.4, 0.06, -0.5, 0, -i * 0.4, { grad: 0.1 });
+    }
     if (evo === 3) for (let i = -2; i <= 2; i++) HR.put('oct', '#e8fff8', i * 0.18, 2.5 - Math.abs(i) * 0.08, 0.1, 0.12, 0.42 - Math.abs(i) * 0.1, 0.1, 0, 0, -i * 0.25, { glow: 0.6 });
   }
   // arc (main gauche) : grand arc courbé vertical, corde blanche
   // l'arc est vertical, ventre vers l'avant (+z) ; pendant le tir l'os « off » compense le bras tendu
-  const bowC = evo === 0 ? WOOD : evo === 4 ? '#e8fbff' : evo === 3 ? '#7affe0' : '#bfe6ff', bowG = evo ? 0.35 : 0;
+  const bowC = evo === 0 ? WOOD : evo === 4 ? '#f0fff0' : evo === 3 ? '#7affe0' : evo === 2 ? '#e0b060' : '#a8d86a', bowG = evo ? 0.35 : 0;
   const bx = 0.56, by = 0.78, apex = 0.2, R0 = 0.8 + evo * 0.04, sz = apex - R0 * 0.547;
   OF.add('arc:0.07:2.2:9', bowC, new THREE.Matrix4().makeTranslation(bx, by, apex - R0).multiply(new THREE.Matrix4().makeRotationY(-PI / 2)).multiply(new THREE.Matrix4().makeRotationZ(-1.1)).multiply(new THREE.Matrix4().makeScale(R0 * 2, R0 * 2, 1.5)), { grad: 0, glow: bowG });
   OF.put('cyl:4', '#ffffff', bx, by, sz, 0.025, R0 * 1.78, 0.025, 0, 0, 0, { grad: 0, glow: 0.4 });
@@ -260,15 +264,16 @@ function buildArcher(sh, C, evo) {
   // stades
   if (evo >= 1) {
     for (const sd of [1, -1]) {
-      CH.put('oct', ice, 0.48 * sd, 1.38, 0, 0.26, 0.5, 0.26, 0, 0, -0.35 * sd, { glow: 0.4 });
-      CH.put('oct', light, 0.56 * sd, 1.28, 0.1, 0.16, 0.32, 0.16, 0, 0, -0.75 * sd, { glow: 0.4 });
+      // épaulières : feuilles (stade 2), plumes de faucon (3), aurore (4), rafales (5)
+      const [p1, p2] = evo === 1 ? ['#5aa83a', '#9ad04a'] : evo === 2 ? [tunicS, light] : [ice, light];
+      for (let i = 0; i < 3; i++) CH.put('rbox:0.45', i % 2 ? p2 : p1, (0.46 + i * 0.07) * sd, 1.4 - i * 0.09, 0.02 + (i - 1) * 0.12, 0.2, 0.42, 0.08, (i - 1) * 0.5, 0, -(0.75 + i * 0.25) * sd, { grad: 0.1, glow: evo >= 3 ? 0.35 : 0 });
     }
     capeShape(CP, evo >= 4 ? '#ffffff' : evo === 3 ? navy : navy, light, { len: 0.8 + evo * 0.08, w: 0.8 + evo * 0.05, glow: evo >= 3 ? 0.15 : 0 });
   }
-  if (evo === 2) CH.put('tor:0.22:5:12', '#ffffff', 0, 1.33, -0.02, 0.86, 0.86, 0.66, PI / 2, 0, 0, { grad: 0.1 }); // col de fourrure
+  if (evo === 2) CH.put('tor:0.22:5:12', '#ffffff', 0, 1.33, -0.02, 0.86, 0.86, 0.66, PI / 2, 0, 0, { grad: 0.1 }); // col de plumes
   if (evo === 3) wings(sh, ['#7affe0', '#ff8ae0', '#9a7aff'], { glow: 0.7, k: 0.9, n: 3 }); // ailes d'aurore
   if (evo >= 4) {
-    for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; FL.put('oct', '#e8fbff', Math.cos(a) * 0.95, 1.4 + (i % 2) * 0.35, Math.sin(a) * 0.95, 0.16, 0.36, 0.16, 0, a, 0, { glow: 1 }); }
+    for (let i = 0; i < 6; i++) { const a = i / 6 * TAU; FL.put('oct', i % 2 ? '#9affb8' : '#f0fff0', Math.cos(a) * 0.95, 1.4 + (i % 2) * 0.35, Math.sin(a) * 0.95, 0.16, 0.36, 0.16, 0, a, 0, { glow: 1 }); }
   }
 }
 
@@ -532,11 +537,11 @@ export function heroModel(clsId, evo = 0) {
       // attaques
       if (atk > 0.001) {
         const u = 1 - atk, w = smooth(atk / 0.45);
-        if (HEROES_C1[clsId]?.atk) HEROES_C1[clsId].atk(b, w, u, atk); // champions C1 : faux, dagues, hache
-        else if (HEROES_C2[clsId]?.atk) HEROES_C2[clsId].atk(b, w, u, atk); // champions C2 : sceptre de glace, bâton
+        if (HEROES_C1[clsId]?.atk) HEROES_C1[clsId].atk(b, w, u, atk); // héros C1 : faux, dagues, hache
+        else if (HEROES_C2[clsId]?.atk) HEROES_C2[clsId].atk(b, w, u, atk); // héros C2 : sceptre de glace, bâton
         else if (HEROES_ENG[clsId]?.atk) HEROES_ENG[clsId].atk(b, w, u, atk); // Tess : clé à molette abattue
         else if (HEROES_MONK[clsId]?.atk) HEROES_MONK[clsId].atk(b, w, u, atk); // Kenji : coups de poing, paumes, coup de pied
-        else if (HEROES_PIR[clsId]?.atk) HEROES_PIR[clsId].atk(b, w, u, atk); // Morgane : pistolets, sabre, ordre
+        else if (HEROES_PIR[clsId]?.atk) HEROES_PIR[clsId].atk(b, w, u, atk); // Bonnie : pistolets, sabre, ordre
         else if (clsId === 'knight') {
           // grand coup d'épée horizontal : bras levé sur le côté, balayage vers l'avant et à travers
           const s = smooth(u / 0.28), lift = smooth(u / 0.08);

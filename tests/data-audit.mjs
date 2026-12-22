@@ -9,7 +9,7 @@ const out = await p.evaluate(async () => {
   const bad = [], ok = (c, m) => { if (!c) bad.push(m); };
   const mono = n => /\bvi\b/.test(A.iconImg(n)); // icône du jeu (sinon : étoile pixel de secours)
   const icon = (n, where) => ok(n && mono(n), `icône « ${n} » absente (${where})`);
-  // champions
+  // héros
   for (const [id, c] of Object.entries(D.CLASSES)) {
     ok(D.EVOLUTIONS[id]?.length === 5, `${id} : 5 évolutions`);
     ok(D.ULTS[c.ult], `${id} : ultime ${c.ult}`); if (D.ULTS[c.ult]) icon(D.ULTS[c.ult].icon, 'ultime ' + c.ult);
@@ -25,7 +25,7 @@ const out = await p.evaluate(async () => {
     if (c.locked) ok(D.UNLOCK_CHALLENGES.some(ch => ch.rw?.key === 'cls:' + id || ch.rw?.keys?.includes('cls:' + id)) || D.SEASON_TRACK?.some(r => r.cls === id), `${id} verrouillé : un défi ou le pass le débloque`);
     ok(D.MASTERY.aura?.[id] || D.MASTERY.auras?.[id] || true, '');
   }
-  // armes sans champion, tomes, bonus
+  // armes sans héros, tomes, bonus
   const allArs = new Set(Object.values(D.ARSENAL).flat());
   for (const w of Object.keys(D.WEAPONS)) ok(allArs.has(w) || ['boomerang'].includes(w), `arme ${w} : appartient à aucun arsenal`);
   for (const [k, t] of Object.entries(D.TOMES)) icon(t.icon, 'tome ' + k);
@@ -48,13 +48,13 @@ const out = await p.evaluate(async () => {
     ok(!ids.has(ch.id), `défi en double ${ch.id}`); ids.add(ch.id);
     for (const k of [ch.rw?.key, ...(ch.rw?.keys || [])].filter(Boolean)) ok(keyOk(k), `défi ${ch.id} : récompense ${k}`);
     if (ch.icon) icon(ch.icon, 'défi ' + ch.id);
-    if (ch.need) ok(D.CLASSES[ch.need], `défi ${ch.id} : champion ${ch.need}`);
+    if (ch.need) ok(D.CLASSES[ch.need], `défi ${ch.id} : héros ${ch.need}`);
   }
   // succès : identifiants uniques, titres existants
   const aids = new Set();
   for (const a of [...D.ACHIEVEMENTS, ...(D.ACH_MORE || [])]) { ok(!aids.has(a.id), `succès en double ${a.id}`); aids.add(a.id); if (a.title) ok(D.TITLES[a.title], `succès ${a.id} : titre ${a.title}`); }
   // pass : récompenses
-  for (const [i, r] of (D.SEASON_TRACK || []).entries()) { if (r.title) ok(D.TITLES[r.title], `pass palier ${i + 1} : titre ${r.title}`); if (r.boostId) ok(D.BOOSTS[r.boostId], `pass palier ${i + 1} : bonus ${r.boostId}`); if (r.cls) ok(D.CLASSES[r.cls], `pass palier ${i + 1} : champion ${r.cls}`); }
+  for (const [i, r] of (D.SEASON_TRACK || []).entries()) { if (r.title) ok(D.TITLES[r.title], `pass palier ${i + 1} : titre ${r.title}`); if (r.boostId) ok(D.BOOSTS[r.boostId], `pass palier ${i + 1} : bonus ${r.boostId}`); if (r.cls) ok(D.CLASSES[r.cls], `pass palier ${i + 1} : héros ${r.cls}`); }
   // histoire
   for (let n = 0; n < ST.storyLen; n++) { const c = ST.chapter(n); ok(D.ZONES[c.zone], `chapitre ${n + 1} : monde ${c.zone}`); ok(c.intro?.length && c.outro?.length && (c.mission ? ["collect", "survive", "elites"].includes(c.mission.type) : c.taunt), `chapitre ${n + 1} : dialogues`); ok(D.LOOT_TIERS[c.reward.chest], `chapitre ${n + 1} : coffre`); }
   // familiers

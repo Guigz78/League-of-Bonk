@@ -49,7 +49,7 @@ export const GRADE = {
   river:  { th: 1.02, bloom: 0.8, sh: '#c8deff', hi: '#fffcf0', sat: 1.0, con: 0.16, expo: 1.06, vig: 0.26 },
   ice:    { th: 1.12, bloom: 0.75, sh: '#b0c6ff', hi: '#fff4f2', sat: 1.12, con: 0.3, expo: 0.98, vig: 0.3 },
   shadow: { th: 0.78, bloom: 1.1, sh: '#a8c8e8', hi: '#e8fff4', sat: 1.12, con: 0.22, expo: 1.3, vig: 0.44 },
-  void:   { th: 0.76, bloom: 1.15, sh: '#c0a8f0', hi: '#ffe8ff', sat: 1.0, con: 0.22, expo: 1.3, vig: 0.44 },
+  void:   { th: 0.76, bloom: 1.15, sh: '#a8bcf0', hi: '#fff4dc', sat: 1.0, con: 0.22, expo: 1.3, vig: 0.44 },
 };
 const rgb = (hex, v) => { const n = parseInt(hex.slice(1), 16); return v.set((n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255); };
 

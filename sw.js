@@ -1,5 +1,5 @@
 // Service worker : le jeu fonctionne entièrement hors connexion.
-const VERSION = 'lob-v52';
+const VERSION = 'lob-v53';
 // musiques, bruitages et voix : gros fichiers gardés d'une version à l'autre, chargés à part (js/audio.js : cacheMedia) pour ne
 // jamais empêcher l'installation du jeu ; un fichier modifié change d'adresse (?n, MEDIA_V)
 const MEDIA = 'lob-media-1';

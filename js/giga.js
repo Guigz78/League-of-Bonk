@@ -304,7 +304,7 @@ export const GIGA_METHODS = {
       if (i < n) this.emit('elite', { e: el });
     }
     this.burst(e.x, e.y, 30, 30, '#c06aff', 5);
-    this.msg(`${GIGA.name} appelle ses champions !`);
+    this.msg(`${GIGA.name} appelle ses gardes !`);
   },
 
   // à chaque image tant qu'il vit (run.js update) : la folie (chrono écoulé) ne monte plus pendant le combat final (pas

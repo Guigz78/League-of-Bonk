@@ -1,5 +1,5 @@
-// Monde 3D low-poly façon Megabonk : sol à facettes colorées + texture pixel, chemins, rivières, lacs gelés,
-// brume, failles du Néant, décor instancié (arbres, rochers, buissons, tours…), touffes d'herbe et fleurs,
+// Monde 3D low-poly : sol à facettes colorées + texture pixel, chemins, rivières, lacs gelés,
+// brume, failles du Grand Rien, décor instancié (arbres, rochers, buissons, tours…), touffes d'herbe et fleurs,
 // collines au-delà du bord de la carte, particules d'ambiance. Plan du monde (thème, tracés) : layout.js.
 import { THREE, S, TAU, Build, G, T, lowpoly, col, shade, clamp, TX, billboardGeo, flatGeo, ADD, Pool } from './kit.js';
 import { HALF } from '../data.js';
@@ -20,8 +20,8 @@ export const LOOK = {
   ice:    { fog: '#b8d2f0', fogK: 0.95, sky: '#ffffff', grd: '#6a88b0', hemi: 1.38, sun: '#fff6ea', sunI: 1.7, edge: '#8aa8c8', hill: '#c4d6ec', rim: '#ffffff', rimW: 0.55, rimD: 0.5,
     t: { g0: '#bccfe6', g1: '#aabfda', g2: '#d2e0f2', tuft: '#8eaacb', tuft2: '#e6f0fc', pave: ['#94aac4', '#bfd2e8', '#66809e', '#546e8e'] } },
   shadow: { fog: '#1c3834', fogK: 0.7, sky: '#9affe0', grd: '#14261f', hemi: 1.2, sun: '#b8d8ff', sunI: 0.95, edge: '#18302a', hill: '#22403a', dark: 1, rim: '#a8fff0', rimW: 0.6, rimD: 0.1 },
-  void:   { fog: '#200e34', fogK: 0.7, sky: '#e0a8ff', grd: '#1a0a2a', hemi: 1.15, sun: '#ffb8f0', sunI: 1.0, edge: '#1a0c2a', hill: '#2a1640', dark: 1, rim: '#ffc8ff', rimW: 0.6, rimD: 0.12,
-    t: { g0: '#2e1a4a', g1: '#26143e', g2: '#3c245e' } },
+  void:   { fog: '#0e1a3c', fogK: 0.7, sky: '#a8c4ff', grd: '#0a1430', hemi: 1.15, sun: '#ffe0a8', sunI: 1.0, edge: '#0e1836', hill: '#182650', dark: 1, rim: '#fff0c0', rimW: 0.6, rimD: 0.12,
+    t: { g0: '#182a58', g1: '#13224a', g2: '#22386e' } },
 };
 
 const PCELL = 256, EDGE = 640; // décor par cellules de 256 px ; collines jusqu'à 640 px au-delà du bord
@@ -250,7 +250,7 @@ const DECO = {
   shadow: [['bones', 1.4], ['stump', 1], ['pebbles', 1], ['log', 0.6], ['ferns', 0.5]],
   void: [['shardlet', 1.6], ['pebbles', 1.2], ['bones', 0.4]],
 };
-const PROP_LIGHT = { lantern: [0.6, 1.8, 0, '#a8ffc8', 3.2], vcrystal: [0, 1.4, 0, '#d070ff', 4], tree_crystal: [0, 2.6, 0, '#c070ff', 4.5] };
+const PROP_LIGHT = { lantern: [0.6, 1.8, 0, '#a8ffc8', 3.2], vcrystal: [0, 1.4, 0, '#ffcf5a', 4], tree_crystal: [0, 2.6, 0, '#ffc84a', 4.5] };
 
 // ---------- Monde ----------
 // ---------- Décor qui laisse voir le héros ----------
@@ -562,7 +562,7 @@ export class World3D {
     if (bg === 'jungle' || bg === 'lane' || bg === 'river') { const b = new Build(2); b.add(new THREE.CylinderGeometry(0.05, 0.07, 0.3, 4, 1, true), '#f4ead8', T(0, 0.15, 0)); b.add(G.sph(0.18, 6, 2), '#ff5a3a', T(0, 0.3, 0, 1, 0.6, 1)); add(b, bg === 'jungle' ? 4 : 1.2); }
     if (bg === 'ice') { const b = new Build(2); b.add(G.oct(0.2), '#bfeaff', T(0, 0.25, 0, 0.6, 1.8, 0.6), 0.1); b.add(G.oct(0.14), '#ffffff', T(0.15, 0.15, 0.05, 0.6, 1.4, 0.6, 0, 0, 0.4)); add(b, 4.5); }
     if (bg === 'shadow') { const b = new Build(2); b.add(G.box(0.08, 0.06, 0.5), '#e8e0d0', T(0, 0.04, 0, 1, 1, 1, 0, 0.4)); b.add(G.ico(0.13, 0), '#e8e0d0', T(0.1, 0.1, 0.3)); add(b, 3); }
-    if (bg === 'void') { const b = new Build(2); b.add(G.oct(0.18), '#e070ff', T(0, 0.2, 0, 0.7, 1.8, 0.7), 0.1); add(b, 4.5); }
+    if (bg === 'void') { const b = new Build(2); b.add(G.oct(0.18), '#ffe07a', T(0, 0.2, 0, 0.7, 1.8, 0.7), 0.1); add(b, 4.5); }
     const gm = windy(new THREE.MeshLambertMaterial({ vertexColors: true }), 0.15), fm = windy(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), 0.12); this.mats.push(gm, fm);
     this.dpools = D.map((d, i) => { const P = new Pool(this.group, d.g, bg === 'ice' ? lowpoly() : i ? (d.free ? fm : lowpoly()) : gm, Math.ceil((d.n + 1) * 1.2 * 7 * 9)); P.mesh.castShadow = false; return P; });
     // taches de sol douces (le sol n'est plus uniforme) : herbe sombre, herbe claire, terre
@@ -616,7 +616,7 @@ export class World3D {
     if (this.patchPool) this.patchPool.mesh.visible = !on && this.patchPool.n > 0;
   }
 
-  // particules d'ambiance autour de la caméra (feuilles, lucioles, bulles, neige, brume, Néant)
+  // particules d'ambiance autour de la caméra (feuilles, lucioles, bulles, neige, brume, étoiles)
   buildAmbient() {
     const kind = this.T.ambient, n = kind === 'mist' ? 14 : kind === 'snow' ? 140 : 60;
     const add = kind === 'firefly' || kind === 'void' || kind === 'bubble';
@@ -625,7 +625,7 @@ export class World3D {
     const g = kind === 'leaf' ? new THREE.PlaneGeometry(0.3, 0.16) : billboardGeo();
     this.amb = { kind, pool: new Pool(this.group, g, m, n, { color: true, order: 8 }), q: [] };
     if (kind === 'leaf') m.side = THREE.DoubleSide;
-    const c = { leaf: ['#8acb62', '#5a9a3a'], firefly: ['#d8ff6a'], bubble: ['#ffffff'], snow: ['#ffffff'], mist: ['#9affe0'], void: ['#e070ff', '#ffb0ff'] }[kind] || ['#ffffff'];
+    const c = { leaf: ['#8acb62', '#5a9a3a'], firefly: ['#d8ff6a'], bubble: ['#ffffff'], snow: ['#ffffff'], mist: ['#9affe0'], void: ['#ffe48a', '#fff8dc'] }[kind] || ['#ffffff'];
     for (let i = 0; i < n; i++) this.amb.q.push({ x: (Math.random() - 0.5) * 34, y: Math.random() * 8, z: (Math.random() - 0.5) * 60, ph: Math.random() * TAU, s: 0.6 + Math.random() * 0.8, v: 0.6 + Math.random() * 0.6, c: col(c[i % c.length]) });
   }
 

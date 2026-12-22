@@ -1,4 +1,4 @@
-// Chasse aux bugs : tous les écrans et fenêtres de l'accueil, puis une partie par champion (niveaux, ultime, boss, portail).
+// Chasse aux bugs : tous les écrans et fenêtres de l'accueil, puis une partie par héros (niveaux, ultime, boss, portail).
 // Relève : erreurs JS, erreurs de console, textes « NaN » / « undefined » / « [object », débordements horizontaux.
 import { chromium, devices } from 'playwright';
 import fs from 'fs';
@@ -44,7 +44,7 @@ for (const a of ['season', 'quests', 'defis', 'trophies', 'chests', 'login']) {
   for (let i = 0; i < 20 && await p.$('.chest-stage, .chest-screen'); i++) { await p.evaluate(() => { const st = document.querySelector('.chest-stage'); if (st) { const ok = st.querySelector('.cst-ok'); if (st.classList.contains('done') && ok) ok.click(); else (st.querySelector('.cst-skip') || st.querySelector('.cst-chest'))?.click(); } else (document.querySelector('[data-act=later]') || document.querySelector('[data-act=back]'))?.click(); }); await wait(900); }
   await closeAll();
 }
-// monde, fiche de monde, histoire, réglages, statistiques, champions
+// monde, fiche de monde, histoire, réglages, statistiques, héros
 await click('[data-act=tab][data-tab=adventure]'); await click('[data-act=worlds]'); await check('mondes', true);
 await p.evaluate(() => document.querySelector('.wp-row[data-z="2"]')?.click()); await wait(1300); await check('fiche-monde', true); await closeAll();
 await click('[data-act=tab][data-tab=adventure]'); await click('[data-act=story]'); await check('histoire', true); await click('[data-act=back]');
@@ -60,7 +60,7 @@ for (let i = 0; i < 5 && await p.$('.chest-stage, .modal-wrap'); i++) { await p.
 await click('[data-act=tab][data-tab=shop]'); await check('boutique', true);
 await click('[data-act=buy]'); await wait(800); await check('boutique-achat'); await closeAll();
 await click('[data-act=tab][data-tab=gear]'); await click('.itile[data-act=item]'); await wait(800); await check('objet', true); await closeAll();
-// une partie par champion
+// une partie par héros
 const D = await p.evaluate(async () => Object.keys((await import('/js/data.js')).CLASSES));
 for (const cls of D) {
   if (ONLY.length && !ONLY.includes(cls)) continue;

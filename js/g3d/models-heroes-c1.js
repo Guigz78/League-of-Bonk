@@ -1,6 +1,6 @@
-// Héros 3D des champions C1 : Nyx (vampire), Sora (ombre), Ragnar (berserker). Même marionnette, mêmes pièces et même
+// Héros 3D des héros C1 : Nyx (vampire), Sora (ombre), Ragnar (berserker). Même marionnette, mêmes pièces et même
 // style chibi que Lumi, Kira et Brok (models-heroes.js prête ses pièces : build(sh, C, evo, K)). 5 stades d'évolution
-// visibles chacun, aura de super guerrier au dernier (models-heroes.js). atk = animation d'attaque propre au champion,
+// visibles chacun, aura de super guerrier au dernier (models-heroes.js). atk = animation d'attaque propre au héros,
 // shot = type de tir qui la déclenche en partie (renderer.js).
 import { THREE, PI, TAU, lerp, smooth, shade } from './models-kit.js';
 

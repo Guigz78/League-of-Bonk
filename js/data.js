@@ -13,7 +13,7 @@ export const CLASSES = {
     desc: 'Rapide et précise : ses flèches partent en rafale et font souvent des critiques.',
     hp: 125, atk: 14, crit: 0.2, speed: 1.08,
     weapon: 'arrows', ult: 'crystal',
-    colors: { 1: '#4f8fe6', 2: '#2f5fae', 3: '#9cc6ff', a: '#e8f6ff', h: '#f3f3f3', s: '#ffd9b8', d: '#e9b48f', c: '#2a3c78' },
+    colors: { 1: '#4a9a4a', 2: '#2f6e38', 3: '#d8e8a0', a: '#ffd54a', h: '#c8582a', s: '#ffd9b8', d: '#e9b48f', c: '#5a3a22' },
   },
   knight: {
     id: 'knight', name: 'Brok', role: 'Chevalier',
@@ -22,14 +22,14 @@ export const CLASSES = {
     weapon: 'sword', ult: 'justice',
     colors: { 1: '#c9ced8', 2: '#878fa0', 3: '#f2f4f8', a: '#e6b422', h: '#7a4a24', s: '#ffd9b8', d: '#e9b48f', c: '#2f55b8' },
   },
-  // ---- champions C1 (à débloquer : défi et/ou Saison, clé 'cls:<id>') ; passive = talent montré sur l'écran des champions.
+  // ---- héros C1 (à débloquer : défi et/ou Saison, clé 'cls:<id>') ; passive = talent montré sur l'écran des héros.
   // Talents lus par run.js : lifesteal / dodge (comme armor : ajoutés à l'équipement), rage = jusqu'à +x dégâts selon les PV manquants
   vampire: {
     id: 'vampire', name: 'Nyx', role: 'Vampire', locked: true,
     desc: 'Sa faux sanglante fauche tout autour d\'elle et chaque coup la soigne.',
     hp: 120, atk: 14, crit: 0.1, speed: 1.02, lifesteal: 0.06,
     weapon: 'scythe', ult: 'bloodfeast',
-    passive: { name: 'Soif de sang', icon: 'lifesteal', desc: 'Vol de vie inné de 6 % : vos coups vous soignent.' },
+    passive: { name: 'Petite soif', icon: 'lifesteal', desc: 'Vol de vie inné de 6 % : vos coups vous soignent.' },
     colors: { 1: '#2a1a30', 2: '#170c1c', 3: '#5a2a44', a: '#e0203e', h: '#c8cee0', s: '#f8e8ec', d: '#dcc2ca', c: '#7a1a30' },
   },
   assassin: {
@@ -48,9 +48,9 @@ export const CLASSES = {
     passive: { name: 'Rage', icon: 'i_enrage', desc: 'Jusqu\'à +40 % de dégâts selon les PV manquants ; PV très élevés.' },
     colors: { 1: '#7a4a2a', 2: '#553018', 3: '#b08050', a: '#3a8ae0', h: '#e0662a', s: '#ffd2b0', d: '#e8a888', c: '#8a5a32' },
   },
-  // ---- champions C2 (à débloquer : défi, clé 'cls:<id>'). Talents (js/champions-c2.js) : chill = ralentissement des
+  // ---- héros C2 (à débloquer : défi, clé 'cls:<id>'). Talents (js/champions-c2.js) : chill = ralentissement des
   // ennemis touchés (run.hitEnemy), regenPct = part des PV max rendue par seconde, pickup = ramassage en plus (save.playerStats) ;
-  // wpnMul / wpnCd : dégâts et recharge de leur arme de départ (run.wstats), partagée avec les autres champions
+  // wpnMul / wpnCd : dégâts et recharge de leur arme de départ (run.wstats), partagée avec les autres héros
   cryo: {
     id: 'cryo', name: 'Frida', role: 'Cryomancienne', locked: true,
     desc: 'Son onde de givre fige les hordes autour d\'elle ; tout ce qu\'elle touche ralentit.',
@@ -87,11 +87,11 @@ export const CLASSES = {
     passive: { name: 'Flux du combo', icon: 'flow', desc: 'Vitesse d\'attaque +2 % par tranche de 25 de combo (+20 % au plus) ; 8 % d\'esquive.' },
     colors: { 1: '#f4a024', 2: '#c8302a', 3: '#ffd27a', a: '#ffc23a', h: '#ffd2b0', s: '#ffd2b0', d: '#e8a888', c: '#7a3a1a' },
   },
-  // ---- Morgane la capitaine pirate (à débloquer : défi, clé 'cls:pirate'). Talents du passif « Butin » : goldPct = or en
+  // ---- Bonnie la capitaine pirate (à débloquer : défi, clé 'cls:pirate'). Talents du passif « Butin » : goldPct = or en
   // plus (save.playerStats ; ne compte pas dans la chance des cartes), lootUp = chance qu'un coffre de butin monte d'un rang
   // (run.lootTier). Ultime et armes : js/champion-pirate.js, js/arsenal-pirate.js
   pirate: {
-    id: 'pirate', name: 'Morgane', role: 'Capitaine pirate', tab: 'Pirate', locked: true, // tab : nom court de l'onglet (écran des champions)
+    id: 'pirate', name: 'Bonnie', role: 'Capitaine pirate', tab: 'Pirate', locked: true, // tab : nom court de l'onglet (écran des héros)
     desc: 'Ses pistolets crépitent, son sabre tranche les abordages… et tout l\'or finit dans ses coffres.',
     hp: 120, atk: 14, crit: 0.1, speed: 1.03, goldPct: 0.2, lootUp: 0.15,
     weapon: 'pistols', ult: 'broadside',
@@ -111,10 +111,10 @@ export const EVOLUTIONS = {
   ],
   archer: [
     { name: 'Kira' },
-    { name: 'Kira Givrée', lvl: 5, colors: { 1: '#9ad8ff', 2: '#5aa8e0', 3: '#e8f8ff', a: '#ffffff', c: '#3a6ab8' } },
-    { name: 'Kira Blizzard', lvl: 11, colors: { 1: '#2a5ab8', 2: '#1a3a80', 3: '#7ab0ff', a: '#e8f8ff', h: '#ffffff', c: '#9ad8ff' } },
-    { name: 'Kira Boréale', lvl: 19, colors: { 1: '#3ad8b0', 2: '#1a8a78', 3: '#a8fff0', a: '#ff6ad8', h: '#e0fff8', c: '#7a5aff' } },
-    { name: 'Kira Zéro Absolu', lvl: 28, aura: '#7ae8ff', colors: { 1: '#f0faff', 2: '#a8d8ff', 3: '#ffffff', a: '#5ae8ff', h: '#bff8ff', c: '#5ab8ff' } },
+    { name: 'Kira Sylvestre', lvl: 5, colors: { 1: '#7ab84a', 2: '#4a7a2e', 3: '#f0f4c8', a: '#ffd54a', c: '#7a4a24' } },
+    { name: 'Kira Faucon', lvl: 11, colors: { 1: '#a8642a', 2: '#6e3c18', 3: '#ffe4b0', a: '#ffc23a', h: '#e0662a', c: '#3a2a1e' } },
+    { name: 'Kira Boréale', lvl: 19, colors: { 1: '#3ad8b0', 2: '#1a8a78', 3: '#a8fff0', a: '#ff6ad8', h: '#ffb0e0', c: '#7a5aff' } },
+    { name: 'Kira Ouragan', lvl: 28, aura: '#7affb0', colors: { 1: '#f4fff0', 2: '#8ad8a0', 3: '#ffffff', a: '#5affa0', h: '#ffb04a', c: '#2aa86a' } },
   ],
   knight: [
     { name: 'Brok' },
@@ -123,7 +123,7 @@ export const EVOLUTIONS = {
     { name: 'Brok Titan', lvl: 19, colors: { 1: '#3a3a4a', 2: '#1a1a28', 3: '#7a7a9a', a: '#ff8a2a', c: '#c83a3a' } },
     { name: 'Brok Légende Dorée', lvl: 28, aura: '#ffd54a', colors: { 1: '#ffe070', 2: '#e0a020', 3: '#fffbe0', a: '#ffffff', c: '#ff5a3a' } },
   ],
-  // ---- champions C1 ----
+  // ---- héros C1 ----
   vampire: [
     { name: 'Nyx' },
     { name: 'Nyx Écarlate', lvl: 5, colors: { 1: '#6a1428', 2: '#3a0a16', 3: '#a82a44', a: '#ff3a52', c: '#1a0e16' } },
@@ -136,7 +136,7 @@ export const EVOLUTIONS = {
     { name: 'Sora Crépuscule', lvl: 5, colors: { 1: '#4a2a7a', 2: '#2a184a', 3: '#8a6ad0', a: '#ff5ac0', c: '#1a1028' } },
     { name: 'Sora Lame Fantôme', lvl: 11, colors: { 1: '#5a5a8a', 2: '#34345a', 3: '#a8b0e0', a: '#7af0ff', h: '#2a2a44', c: '#202038' } },
     { name: 'Sora Éclipse', lvl: 19, colors: { 1: '#1c1630', 2: '#0e0a1a', 3: '#4a3a7a', a: '#ffd54a', h: '#140e22', c: '#ff3ab0' } },
-    { name: 'Sora Néant', lvl: 28, aura: '#b05aff', colors: { 1: '#2a1050', 2: '#140628', 3: '#9a5aff', a: '#ff4ad8', h: '#d8a8ff', c: '#0a0614' } },
+    { name: 'Sora Minuit', lvl: 28, aura: '#b05aff', colors: { 1: '#2a1050', 2: '#140628', 3: '#9a5aff', a: '#ff4ad8', h: '#d8a8ff', c: '#0a0614' } },
   ],
   berserker: [
     { name: 'Ragnar' },
@@ -145,7 +145,7 @@ export const EVOLUTIONS = {
     { name: 'Ragnar Tonnerre', lvl: 19, colors: { 1: '#3a3a48', 2: '#22222e', 3: '#7a8aa8', c: '#2a2a36', a: '#5ad8ff', h: '#f07a3a' } },
     { name: 'Ragnar Fureur du Nord', lvl: 28, aura: '#ff6a1a', colors: { 1: '#5a2a14', 2: '#3a160a', 3: '#e08a3a', c: '#3a1a0c', a: '#ffb02a', h: '#ff7a1a' } },
   ],
-  // ---- champions C2 ----
+  // ---- héros C2 ----
   cryo: [
     { name: 'Frida' },
     { name: 'Frida Flocon', lvl: 5, colors: { 1: '#d8f0ff', 2: '#88c6f0', c: '#2a84d8', a: '#7ae8ff' } },
@@ -176,13 +176,13 @@ export const EVOLUTIONS = {
     { name: 'Kenji Dragon', lvl: 19, colors: { 1: '#b8202a', 2: '#e6b422', 3: '#ffe07a', a: '#5affa8', c: '#1a5a3a' } },
     { name: 'Kenji Éveillé', lvl: 28, aura: '#ffb43a', colors: { 1: '#ffe9b0', 2: '#ff9a1a', 3: '#ffffff', a: '#fff0a0', c: '#e6b422' } },
   ],
-  // ---- Morgane (capitaine pirate) ----
+  // ---- Bonnie (capitaine pirate) ----
   pirate: [
-    { name: 'Morgane' },
-    { name: 'Morgane Corsaire', lvl: 5, colors: { 1: '#d8283a', 2: '#961628', a: '#ffd04a', c: '#2e2238' } },
-    { name: 'Morgane Amirale', lvl: 11, colors: { 1: '#1e3a7a', 2: '#122658', 3: '#ffffff', a: '#ffd04a', c: '#18244a' } },
-    { name: 'Morgane Fantôme', lvl: 19, colors: { 1: '#1c4a4c', 2: '#0e2e32', 3: '#c8fff0', a: '#5affc0', h: '#3a2a3a', c: '#12282c', s: '#d8f0e8', d: '#b0d0c8' } },
-    { name: 'Morgane Tempête', lvl: 28, aura: '#22e8c8', colors: { 1: '#f4f0e6', 2: '#c8b48a', 3: '#ffffff', a: '#ffd23a', h: '#c8501e', c: '#1a4a7a' } },
+    { name: 'Bonnie' },
+    { name: 'Bonnie Corsaire', lvl: 5, colors: { 1: '#d8283a', 2: '#961628', a: '#ffd04a', c: '#2e2238' } },
+    { name: 'Bonnie Amirale', lvl: 11, colors: { 1: '#1e3a7a', 2: '#122658', 3: '#ffffff', a: '#ffd04a', c: '#18244a' } },
+    { name: 'Bonnie Fantôme', lvl: 19, colors: { 1: '#1c4a4c', 2: '#0e2e32', 3: '#c8fff0', a: '#5affc0', h: '#3a2a3a', c: '#12282c', s: '#d8f0e8', d: '#b0d0c8' } },
+    { name: 'Bonnie Tempête', lvl: 28, aura: '#22e8c8', colors: { 1: '#f4f0e6', 2: '#c8b48a', 3: '#ffffff', a: '#ffd23a', h: '#c8501e', c: '#1a4a7a' } },
   ],
 };
 
@@ -200,14 +200,14 @@ export const BOONS = {
 
 // Ultimes : bouton à charger en tuant des monstres
 export const ULTS = {
-  nova:    { name: 'Éclat final', icon: 'nova', desc: 'Explosion de lumière : énormes dégâts autour de vous.' },
-  crystal: { name: 'Flèche de cristal', icon: 'crystal', desc: 'Flèche géante qui transperce et gèle tout sur son passage.' },
-  justice: { name: 'Justice', icon: 'justice', desc: 'Frappe tous les ennemis à l\'écran et vous rend invincible 3 s.' },
-  // ---- champions C1 (js/champions-c1.js) ----
+  nova:    { name: 'Supernova', icon: 'nova', desc: 'Explosion de lumière : énormes dégâts autour de vous.' },
+  crystal: { name: 'Flèche ouragan', icon: 'arrow', desc: 'Flèche géante : elle transperce tout et étourdit les monstres 2 s.' },
+  justice: { name: 'Grand Bonk', icon: 'justice', desc: 'Frappe tous les ennemis à l\'écran et vous rend invincible 3 s.' },
+  // ---- héros C1 (js/champions-c1.js) ----
   bloodfeast:  { name: 'Festin de sang', icon: 'feast', desc: 'Draine tous les ennemis à l\'écran et vous soigne.' },
-  shadowdance: { name: 'Danse des ombres', icon: 'shadow', desc: 'Intouchable 2,5 s : vous foncez de cible en cible en tranchant.' },
+  shadowdance: { name: 'Ballet nocturne', icon: 'shadow', desc: 'Intouchable 2,5 s : vous foncez de cible en cible en tranchant.' },
   fury:        { name: 'Fureur', icon: 'fury', desc: '6 s d\'attaques 60 % plus rapides et une onde de choc au sol.' },
-  // ---- champions C2 (js/champions-c2.js) ----
+  // ---- héros C2 (js/champions-c2.js) ----
   winter:      { name: 'Hiver éternel', icon: 'winter', desc: 'Gèle tout l\'écran 3 s et inflige des dégâts, puis la glace vole en éclats.' },
   forest:      { name: 'Colère de la forêt', icon: 'forest', desc: 'Soin de 30 % ; des racines immobilisent les ennemis et des épines vous entourent 5 s.' },
 };
@@ -218,14 +218,14 @@ export const WEAPONS = {
   arrows:    { name: 'Flèches', icon: 'arrow', desc: 'Tire des flèches sur l\'ennemi le plus proche.', lv: ['', '+1 flèche', '+30 % dégâts', 'Les flèches transpercent', '+1 flèche, plus rapide'] },
   sword:     { name: 'Lame d\'acier', icon: 'sword', desc: 'Grand coup d\'épée devant vous, repousse les ennemis.', lv: ['', '+30 % dégâts', 'Plus grande portée', 'Frappe aussi derrière', '+40 % dégâts, plus rapide'] },
   orbs:      { name: 'Orbes spirituels', icon: 'bind', desc: 'Des orbes tournent autour de vous.', lv: ['', '+1 orbe', '+30 % dégâts', '+1 orbe, plus large', '+1 orbe, +30 % dégâts'] },
-  aura:      { name: 'Cape solaire', icon: 'cloak', desc: 'Brûle en continu les ennemis proches.', lv: ['', '+25 % rayon', '+40 % dégâts', '+25 % rayon', '+50 % dégâts'] },
+  aura:      { name: 'Cape ardente', icon: 'cloak', desc: 'Brûle en continu les ennemis proches.', lv: ['', '+25 % rayon', '+40 % dégâts', '+25 % rayon', '+50 % dégâts'] },
   lightning: { name: 'Foudre', icon: 'i_stun', desc: 'La foudre frappe des ennemis au hasard.', lv: ['', '+1 éclair', '+30 % dégâts', '+1 éclair, plus rapide', '+2 éclairs'] },
   boomerang: { name: 'Lame ricochet', icon: 'spin', desc: 'Lame qui part et revient en transperçant tout.', lv: ['', '+30 % dégâts', '+1 lame', 'Plus grande et plus rapide', '+1 lame, +30 % dégâts'] },
   shrooms:   { name: 'Champignons', icon: 'i_poison', desc: 'Pose des champignons qui explosent au contact.', lv: ['', '+1 champignon', '+40 % dégâts', 'Explosion plus large', '+1 champignon, plus rapide'] },
   frost:     { name: 'Nova de givre', icon: 'frost', desc: 'Onde glacée qui blesse et ralentit autour de vous.', lv: ['', '+30 % dégâts', 'Plus grande onde', 'Plus fréquente', 'Gèle 1 s'] },
   daggers:   { name: 'Dagues', icon: 'volley', desc: 'Lance des dagues dans plusieurs directions.', lv: ['', '+2 dagues', '+30 % dégâts', '+2 dagues', 'Transpercent, plus rapides'] },
   snowball:  { name: 'Boule de neige', icon: 'heart', desc: 'Lance une boule de neige qui éclate sur une zone.', lv: ['', '+30 % dégâts', 'Zone plus grande', '+1 boule', '+1 boule, plus rapide'] },
-  // arme propre à Nyx (own : LOCKED.w sans défi, jamais proposée aux autres champions ni comptée dans les Défis)
+  // arme propre à Nyx (own : LOCKED.w sans défi, jamais proposée aux autres héros ni comptée dans les Défis)
   scythe:    { name: 'Faux sanglante', icon: 'scythe', own: 'vampire', desc: 'Grand arc de faux autour de vous ; ses coups volent la vie.', lv: ['', '+30 % dégâts', 'Plus grande portée', 'Fauche tout autour', '+40 % dégâts, plus rapide'] },
 };
 
@@ -244,12 +244,12 @@ export const TOMES = {
 };
 export const MAX_WEAPONS = 4, MAX_TOMES = 4, MAX_LEVEL = 5;
 
-// ---------- Gameplay : évolutions d'armes, rareté des améliorations, combo, champion ----------
+// ---------- Gameplay : évolutions d'armes, rareté des améliorations, combo, héros ----------
 // Évolution d'arme : une arme au niveau 5 + son tome associé (n'importe quel niveau) -> la prochaine montée de niveau
 // (ou le prochain coffre) propose l'évolution (carte { kind: 'evo', id }). L'arme garde sa place, en bien plus forte.
 export const WEAPON_EVOS = {
   beam:      { tome: 'area',   name: 'Prisme solaire',   icon: 'beam',     desc: '4 rayons géants en croix, plus larges et plus longs.' },
-  arrows:    { tome: 'crit',   name: 'Pluie de flèches', icon: 'arrow',    desc: 'Éventail de 7 flèches perçantes et une flèche de cristal géante.' },
+  arrows:    { tome: 'crit',   name: 'Pluie de flèches', icon: 'arrow',    desc: 'Éventail de 7 flèches perçantes et une flèche géante.' },
   sword:     { tome: 'armor',  name: 'Tourbillon du Titan', icon: 'sword', desc: 'Frappe tout autour de vous, très loin, et repousse fort.' },
   orbs:      { tome: 'magnet', name: 'Galaxie spirituelle', icon: 'bind',  desc: '9 orbes sur deux anneaux qui tournent en sens contraire.' },
   aura:      { tome: 'vital',  name: 'Cœur de soleil',   icon: 'cloak',    desc: 'Immense brasier qui brûle plus fort et vous soigne.' },
@@ -276,7 +276,7 @@ export const COMBO_WINDOW = 2;             // secondes pour enchaîner deux vict
 export const COMBO_STEPS = [25, 50, 100, 200, 300, 500, 750, 1000, 1500, 2000]; // paliers récompensés
 export const HALF = 1600; // demi-taille de la carte (unités du monde)
 
-// Niveaux de difficulté, par zone (façon Megabonk) : Difficile se débloque en battant Normal,
+// Niveaux de difficulté, par zone : Difficile se débloque en battant Normal,
 // Cauchemar en battant Difficile. Multiplicateurs appliqués aux monstres et aux récompenses.
 // heal = soins (cœurs, familier, régénération), elite = intervalle entre deux élites, mods = pouvoirs par élite,
 // rarity = bonus de rareté des objets, itemMult = puissance des objets trouvés.
@@ -296,7 +296,7 @@ export const ELITE_MODS = {
   vampirique: { name: 'Vampirique', f: 'Vampirique', desc: 'Se soigne à chaque coup porté.' },
   explosif:   { name: 'Explosif', f: 'Explosive', desc: 'Explose à sa mort : éloignez-vous !' },
   enrage:     { name: 'Enragé', f: 'Enragée', desc: 'Frappe plus fort, encore plus quand il est blessé.' },
-  invocateur: { name: 'Invocateur', f: 'Invocatrice', desc: 'Appelle des renforts.' },
+  invocateur: { name: 'Meneur', f: 'Meneuse', desc: 'Appelle des renforts.' },
 };
 
 // Zones : chaque partie = survivre aux vagues, puis battre le boss.
@@ -308,7 +308,7 @@ export const ZONES = [
     monsters: [
       { name: 'Gobelin bagarreur', body: 'humanoid', pal: ['#4f7fd8', '#2d4f9a', '#9ec0ff'], hp: 38, atk: 6, moves: ['atk'] },
       { name: 'Gobelin lanceur', ranged: true, body: 'humanoid', pal: ['#a05ad8', '#6a3696', '#d6a8ff'], hp: 32, atk: 7, moves: ['atk', 'atk', 'heavy'] },
-      { name: 'Boule de poils', body: 'blob', pal: ['#f2f2f2', '#b9c3cf', '#ffffff'], hp: 44, atk: 6, moves: ['atk', 'heal'] },
+      { name: 'Boule de poils', body: 'blob', pal: ['#c09a70', '#7a5638', '#f0dcb8'], hp: 44, atk: 6, moves: ['atk', 'heal'] },
       { name: 'Canonnier gobelin', ranged: true, body: 'golem', pal: ['#d88a4f', '#9a5a2d', '#ffc79e'], hp: 58, atk: 8, moves: ['atk', 'guard', 'heavy'] },
       { name: 'Ogre cogneur', body: 'golem', pal: ['#e05050', '#962d2d', '#ff9e9e'], hp: 80, atk: 9, moves: ['atk', 'heavy', 'enrage'], elite: true },
     ],
@@ -318,11 +318,11 @@ export const ZONES = [
     id: 1, name: 'Jungle Grondante', sub: 'Ça grouille dans les buissons…', bg: 'jungle',
     sky: ['#1f4a3a', '#4d8a62'], ground: ['#2f5a2a', '#244a20'],
     monsters: [
-      { name: 'Piaf vorace', body: 'bird', pal: ['#d84f4f', '#8a2d2d', '#ffb08a'], hp: 62, atk: 10, moves: ['multi', 'atk'] },
+      { name: 'Toucan vorace', body: 'bird', pal: ['#34405a', '#1c2438', '#fff0c0'], hp: 62, atk: 10, moves: ['multi', 'atk'] },
       { name: 'Crapaud gluant', body: 'blob', pal: ['#6fae3a', '#3d6a1f', '#c2e88a'], hp: 80, atk: 10, moves: ['poison', 'atk'] },
-      { name: 'Loup des ombres', body: 'beast', pal: ['#5a5f78', '#363a4f', '#a3a9c8'], hp: 74, atk: 12, moves: ['atk', 'multi', 'heavy'] },
+      { name: 'Loup grognon', body: 'beast', pal: ['#b8763a', '#6e4220', '#f0d0a0'], hp: 74, atk: 12, moves: ['atk', 'multi', 'heavy'] },
       { name: 'Golem moussu', body: 'golem', pal: ['#8a7a64', '#5a4d3c', '#c8b89c'], hp: 100, atk: 11, moves: ['guard', 'heavy', 'atk'] },
-      { name: 'Gardien de pierre bleue', body: 'golem', pal: ['#3a7ad8', '#24508f', '#8ac2ff'], hp: 112, atk: 12, moves: ['atk', 'heal', 'heavy'], elite: true },
+      { name: 'Totem grincheux', body: 'golem', pal: ['#3aa88a', '#1f6a58', '#ffd54a'], hp: 112, atk: 12, moves: ['atk', 'heal', 'heavy'], elite: true },
     ],
     boss: { name: 'Ronce-Brûlante', title: 'Seigneur de la Jungle', body: 'golem', pal: ['#c83a2a', '#7a1f16', '#ff9a5a'], hp: 230, atk: 15, moves: ['burn', 'atk', 'heavy', 'enrage'] },
   },
@@ -330,7 +330,7 @@ export const ZONES = [
     id: 2, name: 'Rivière Scintillante', sub: 'Attention à ne pas glisser.', bg: 'river',
     sky: ['#2a5a8a', '#7ac2e0'], ground: ['#3a8aa8', '#2a6a88'],
     monsters: [
-      { name: 'Crabe trotteur', body: 'crab', pal: ['#4fb8a8', '#2d7a70', '#a8f0e0'], hp: 105, atk: 13, moves: ['guard', 'atk'] },
+      { name: 'Crabe pressé', body: 'crab', pal: ['#4fb8a8', '#2d7a70', '#a8f0e0'], hp: 105, atk: 13, moves: ['guard', 'atk'] },
       { name: 'Gloop des eaux', body: 'blob', pal: ['#3a8ad8', '#2456a0', '#9ad0ff'], hp: 112, atk: 13, moves: ['poison', 'heal', 'atk'] },
       { name: 'Mouette pirate', body: 'bird', pal: ['#e0a83a', '#9a6a1f', '#ffe08a'], hp: 100, atk: 15, moves: ['multi', 'multi', 'heavy'] },
       { name: 'Crabe géant', body: 'crab', pal: ['#d86a3a', '#8a3f1f', '#ffb08a'], hp: 140, atk: 14, moves: ['guard', 'heavy', 'atk'] },
@@ -348,7 +348,7 @@ export const ZONES = [
       { name: 'Golem de glace', body: 'golem', pal: ['#6ab8e8', '#3a78a8', '#c8f0ff'], hp: 200, atk: 17, moves: ['guard', 'heavy', 'atk'] },
       { name: 'Chevalier de givre', body: 'humanoid', pal: ['#5a7ab8', '#344c80', '#a8c0f0'], hp: 190, atk: 20, moves: ['atk', 'heavy', 'enrage'], elite: true },
     ],
-    boss: { name: 'Cryophénix', title: 'Ailes de l\'hiver éternel', body: 'bird', pal: ['#5ab8ff', '#2a6ad8', '#e0f8ff'], hp: 460, atk: 22, moves: ['multi', 'heavy', 'heal', 'atk', 'guard'] },
+    boss: { name: 'Dragon Sorbet', title: 'Maître glacier des Pics', body: 'bird', pal: ['#ff8ab8', '#c84a80', '#fff0dc'], hp: 460, atk: 22, moves: ['multi', 'heavy', 'heal', 'atk', 'guard'] },
   },
   {
     id: 4, name: 'Marais Hanté', sub: 'La brume noire dévore tout.', bg: 'shadow',
@@ -360,19 +360,19 @@ export const ZONES = [
       { name: 'Revenant', body: 'ghost', pal: ['#8ab8a8', '#4a7a6a', '#d8fff0'], hp: 230, atk: 22, moves: ['drain', 'guard', 'heavy'] },
       { name: 'Chevalier déchu', body: 'humanoid', pal: ['#3a5a58', '#1f3836', '#7affd0'], hp: 260, atk: 25, moves: ['heavy', 'enrage', 'atk'], elite: true },
     ],
-    boss: { name: 'Geôlier spectral', title: 'Collectionneur d\'âmes', body: 'ghost', pal: ['#3ae898', '#1f8a58', '#c8ffe0'], hp: 600, atk: 27, moves: ['drain', 'heavy', 'poison', 'guard', 'enrage'] },
+    boss: { name: 'Geôlier spectral', title: 'Celui qui a perdu la bonne clé', body: 'ghost', pal: ['#ffb83a', '#a8641a', '#fff0c0'], hp: 600, atk: 27, moves: ['drain', 'heavy', 'poison', 'guard', 'enrage'] },
   },
   {
-    id: 5, name: 'Le Néant', sub: 'Au-delà, il n\'y a que la faim.', bg: 'void',
-    sky: ['#1a0a2a', '#4a1a6a'], ground: ['#2a1040', '#1a0828'],
+    id: 5, name: 'Le Grand Rien', sub: 'Il n\'y a rien. Sauf un ver affamé.', bg: 'void',
+    sky: ['#0a1230', '#24408a'], ground: ['#182a58', '#101c40'],
     monsters: [
-      { name: 'Larve du Néant', body: 'worm', pal: ['#a83ad8', '#62208a', '#f0a0ff'], hp: 250, atk: 26, moves: ['multi', 'atk'] },
-      { name: 'Rôdeur abyssal', body: 'beast', pal: ['#6a2ad8', '#3a148a', '#c0a0ff'], hp: 280, atk: 28, moves: ['heavy', 'atk', 'multi'] },
-      { name: 'Œil du Néant', ranged: true, body: 'blob', pal: ['#d83aa8', '#8a1f6a', '#ffa0e0'], hp: 265, atk: 29, moves: ['drain', 'poison', 'atk'] },
-      { name: 'Scarabée du Néant', body: 'crab', pal: ['#4a3ad8', '#2a1f8a', '#a8a0ff'], hp: 310, atk: 27, moves: ['guard', 'heavy', 'atk'] },
+      { name: 'Larve lunaire', body: 'worm', pal: ['#e8dca0', '#a08a4a', '#fffbe0'], hp: 250, atk: 26, moves: ['multi', 'atk'] },
+      { name: 'Rôdeur abyssal', body: 'beast', pal: ['#3a6ae0', '#1c3a8a', '#a8c8ff'], hp: 280, atk: 28, moves: ['heavy', 'atk', 'multi'] },
+      { name: 'Œil baladeur', ranged: true, body: 'blob', pal: ['#3ac8a8', '#1a7a68', '#b0fff0'], hp: 265, atk: 29, moves: ['drain', 'poison', 'atk'] },
+      { name: 'Scarabée étoilé', body: 'crab', pal: ['#c89020', '#7a5410', '#fff0a0'], hp: 310, atk: 27, moves: ['guard', 'heavy', 'atk'] },
       { name: 'Dévoreur affamé', body: 'worm', pal: ['#d83a6a', '#8a1f3a', '#ffa0c0'], hp: 340, atk: 31, moves: ['heavy', 'enrage', 'drain'], elite: true },
     ],
-    boss: { name: 'Ver-Roi du Néant', title: 'Celui qui dévore les mondes', body: 'worm', pal: ['#8a2ad8', '#4a1478', '#e8a0ff'], hp: 820, atk: 33, moves: ['heavy', 'poison', 'multi', 'enrage', 'guard', 'drain'] },
+    boss: { name: 'Ver-Roi glouton', title: 'Il dévore les mondes, pas les légumes', body: 'worm', pal: ['#ff8a4a', '#b04a1e', '#ffe08a'], hp: 820, atk: 33, moves: ['heavy', 'poison', 'multi', 'enrage', 'guard', 'drain'] },
   },
 ];
 
@@ -393,12 +393,12 @@ export const GIGA_FORMS = [GIGA, { ...GIGA, name: GIGA.name + ':2' }, { ...GIGA,
 
 // Familiers : obtenus en battant les boss. Agissent chaque tour.
 export const PETS = {
-  poro:   { name: 'Pompon', desc: 'Vous soigne de 1,5 % des PV toutes les 4 s.', pal: ['#f2f2f2', '#b9c3cf', '#ffffff'], body: 'blob', zone: 0 },
+  poro:   { name: 'Pompon', desc: 'Vous soigne de 1,5 % des PV toutes les 4 s.', pal: ['#ffcf94', '#e8a060', '#fff2dc'], body: 'blob', zone: 0 },
   brambi: { name: 'Ronchou', desc: 'Brûle les ennemis qui vous touchent.', pal: ['#c83a2a', '#7a1f16', '#ff9a5a'], body: 'golem', zone: 1 },
   herald: { name: 'Mini Léviathan', desc: 'Tire sur les ennemis proches.', pal: ['#8a3ad8', '#541f8a', '#d0a0ff'], body: 'beast', zone: 2 },
-  phenix: { name: 'Phénixounet', desc: 'Attire l\'expérience de plus loin (+40 %).', pal: ['#5ab8ff', '#2a6ad8', '#e0f8ff'], body: 'bird', zone: 3 },
-  wisp:   { name: 'Lanterne', desc: 'Bloque un coup toutes les 12 s.', pal: ['#3ae898', '#1f8a58', '#c8ffe0'], body: 'ghost', zone: 4 },
-  voidy:  { name: 'Ver Jr', desc: 'Votre ultime se charge 2× plus vite.', pal: ['#8a2ad8', '#4a1478', '#e8a0ff'], body: 'worm', zone: 5 },
+  phenix: { name: 'Frisquet', desc: 'Attire l\'expérience de plus loin (+40 %).', pal: ['#ff9ac4', '#c84a80', '#fff0dc'], body: 'bird', zone: 3 },
+  wisp:   { name: 'Lanterne', desc: 'Bloque un coup toutes les 12 s.', pal: ['#ffb83a', '#a8641a', '#fff0c0'], body: 'ghost', zone: 4 },
+  voidy:  { name: 'Ver Jr', desc: 'Votre ultime se charge 2× plus vite.', pal: ['#ff8a4a', '#b04a1e', '#ffe0b0'], body: 'worm', zone: 5 },
   // familiers à débloquer autrement (unlock : txt, progression prog(save) et objectif n ; vérifié en fin de partie et à l'accueil)
   cocotte:   { name: 'Cocotte', desc: 'Toutes les 7 s, éclabousse de soupe brûlante les ennemis autour d\'elle.', pal: ['#5a6272', '#30343e', '#ff9a3a'], body: 'blob',
     unlock: { txt: 'Réussissez un défi de la semaine', n: 1, prog: s => s.stats?.weeklyWins | 0 } },
@@ -430,16 +430,16 @@ export const RARITY = {
 // aff = bonus fétiche, toujours présent (il donne son caractère à l'objet). Les autres bonus sont tirés dans AFFIX_POOLS.
 export const ITEM_BASES = {
   weapon: [
-    { name: 'Épée longue', icon: 'sword', main: 'atk', aff: 'critDmg' },
+    { name: 'Épée du forgeron', icon: 'sword', main: 'atk', aff: 'critDmg' },
     { name: 'Grimoire runique', icon: 'tome', main: 'atk', aff: 'area' },
-    { name: 'Arc courbé', icon: 'bow', main: 'atk', aff: 'crit' },
+    { name: 'Arc de chasse', icon: 'bow', main: 'atk', aff: 'crit' },
     { name: 'Lame du voyageur', icon: 'sword', main: 'atk', aff: 'lifesteal' },
     { name: 'Bâton de foudre', icon: 'staff', main: 'atk', aff: 'haste' },
   ],
   armor: [
-    { name: 'Cotte de mailles', icon: 'armor', main: 'hp', aff: 'armor' },
+    { name: 'Armure d\'acier', icon: 'armor', main: 'hp', aff: 'armor' },
     { name: 'Cape de brume', icon: 'cloak', main: 'hp', aff: 'dodge' },
-    { name: 'Gilet d\'épines', icon: 'armor', main: 'hp', aff: 'thorns' },
+    { name: 'Gilet hérisson', icon: 'armor', main: 'hp', aff: 'thorns' },
     { name: 'Plastron du géant', icon: 'armor', main: 'hp', aff: 'regen' },
   ],
   trinket: [
@@ -455,8 +455,8 @@ export const BOSS_ITEMS = [
   { slot: 'trinket', name: 'Couronne du Roi Gobelin', icon: 'crown', main: 'atk', affs: ['gold', 'lifesteal', 'crit', 'xp'], effect: 'feast' },
   { slot: 'weapon', name: 'Lame de Ronce-Brûlante', icon: 'sword', main: 'atk', affs: ['critDmg', 'crit', 'lifesteal', 'area'], effect: 'boom' },
   { slot: 'armor', name: 'Carapace du Léviathan', icon: 'armor', main: 'hp', affs: ['regen', 'armor', 'dodge', 'speed'], effect: 'bubble' },
-  { slot: 'trinket', name: 'Plume de Cryophénix', icon: 'gem', main: 'crit', affs: ['haste', 'speed', 'ult', 'magnet'], effect: 'frost' },
-  { slot: 'weapon', name: 'Faux du Geôlier', icon: 'staff', main: 'atk', affs: ['lifesteal', 'haste', 'critDmg', 'area'], effect: 'blood' },
+  { slot: 'trinket', name: 'Cornet du Dragon Sorbet', icon: 'gem', main: 'crit', affs: ['haste', 'speed', 'ult', 'magnet'], effect: 'frost' },
+  { slot: 'weapon', name: 'Clé du Geôlier', icon: 'staff', main: 'atk', affs: ['lifesteal', 'haste', 'critDmg', 'area'], effect: 'blood' },
   { slot: 'armor', name: 'Écailles du Ver-Roi', icon: 'armor', main: 'hp', affs: ['armor', 'thorns', 'regen', 'dodge'], effect: 'fury' },
 ];
 
@@ -474,16 +474,16 @@ export const MYTHIC_ITEMS = [
   { id: 'sceptre', slot: 'weapon', name: 'Sceptre des Étoiles filantes', icon: 'staff', main: 'atk', affs: ['area', 'crit', 'critDmg', 'haste', 'atk'], power: 'meteor' },
   { id: 'phenix', slot: 'armor', name: 'Armure du Phénix éternel', icon: 'armor', main: 'hp', affs: ['regen', 'armor', 'hp', 'speed', 'dodge'], power: 'rebirth' },
   { id: 'titan', slot: 'armor', name: 'Égide du Titan', icon: 'armor', main: 'hp', affs: ['armor', 'thorns', 'hp', 'regen', 'dodge'], power: 'titan' },
-  { id: 'oeil', slot: 'trinket', name: 'Œil du Néant', icon: 'gem', main: 'crit', affs: ['haste', 'critDmg', 'ult', 'lifesteal', 'xp'], power: 'echo' },
+  { id: 'oeil', slot: 'trinket', name: 'Œil du Grand Rien', icon: 'gem', main: 'crit', affs: ['haste', 'critDmg', 'ult', 'lifesteal', 'xp'], power: 'echo' },
   { id: 'couronne', slot: 'trinket', name: 'Couronne de Gorgoth', icon: 'crown', main: 'atk', affs: ['gold', 'xp', 'lifesteal', 'crit', 'magnet'], power: 'king' },
 ];
-// réglages des pouvoirs (lus par run.js) et textes (fiches d'objet, fiche du champion)
+// réglages des pouvoirs (lus par run.js) et textes (fiches d'objet, fiche du héros)
 export const MYTHIC_POWERS = {
-  reaper:  { name: 'Faucheuse', icon: '☠️', desc: 'Les ennemis (sauf boss et champions) sous 20 % de PV meurent net. Chaque exécution : +0,2 % de dégâts jusqu\'à la fin du monde (+40 % au plus).', below: 0.2, step: 0.002, max: 0.4 },
+  reaper:  { name: 'Faucheuse', icon: '☠️', desc: 'Les ennemis (sauf boss et chefs) sous 20 % de PV meurent net. Chaque exécution : +0,2 % de dégâts jusqu\'à la fin du monde (+40 % au plus).', below: 0.2, step: 0.002, max: 0.4 },
   meteor:  { name: 'Pluie d\'étoiles', icon: '☄️', desc: 'Toutes les 2,5 s, une étoile filante s\'écrase sur le plus gros groupe d\'ennemis proche : 8 × votre ATQ autour de l\'impact.', every: 2.5, R: 135, k: 8 },
   rebirth: { name: 'Renaissance', icon: '🔥', desc: 'Une fois par monde, un coup fatal vous fait renaître avec 60 % de PV dans une explosion de flammes (12 × votre ATQ).', hp: 0.6, R: 300, k: 12 },
   titan:   { name: 'Titan', icon: '🛡️', desc: 'Aucun coup ne vous retire plus de 8 % de vos PV max, et l\'attaquant reçoit 4 × votre ATQ.', cap: 0.08, k: 4 },
-  echo:    { name: 'Écho du Néant', icon: '👁️', desc: '25 % de vos coups frappent une seconde fois.', chance: 0.25 },
+  echo:    { name: 'Double bonk', icon: '👁️', desc: '25 % de vos coups frappent une seconde fois.', chance: 0.25 },
   king:    { name: 'Roi des Bonks', icon: '👑', desc: '+1 % de dégâts par tranche de 10 de combo (+60 % au plus). Tous les 100 de combo : une onde royale (6 × votre ATQ).', per: 0.01, max: 0.6, R: 280, k: 6 },
 };
 
@@ -498,7 +498,7 @@ export const UPGRADES = {
   speed:  { name: 'Agilité', icon: 'arrow', desc: '+4 % de vitesse', per: { speed: 0.04 }, base: 70, grow: 1.45, max: 8 },
   magnet: { name: 'Attraction', icon: 'ring', desc: '+12 % de rayon de ramassage', per: { magnet: 0.12 }, base: 50, grow: 1.4, max: 8, inf: true },
   luck:   { name: 'Fortune', icon: 'gold', desc: '+10 % d\'or gagné', per: { gold: 0.1 }, base: 80, grow: 1.5, max: 10, inf: true },
-  vamp:   { name: 'Soif de sang', icon: 'lifesteal', desc: '+0,5 % de vol de vie', per: { lifesteal: 0.005 }, base: 120, grow: 1.5, max: 10 },
+  vamp:   { name: 'Morsure vampire', icon: 'lifesteal', desc: '+0,5 % de vol de vie', per: { lifesteal: 0.005 }, base: 120, grow: 1.5, max: 10 },
 };
 
 export const ACHIEVEMENTS = [
@@ -506,14 +506,14 @@ export const ACHIEVEMENTS = [
   { id: 'kills1000', name: 'Massacre', desc: 'Vaincre 1 000 monstres au total.', gold: 80 },
   { id: 'zone1', name: 'Hors de la vallée', desc: 'Terminer la Vallée des Gobelins.', gold: 50 },
   { id: 'boss1', name: 'Chasseur', desc: 'Vaincre un boss.', gold: 80 },
-  { id: 'allclass', name: 'Polyvalent', desc: 'Terminer une partie avec chaque champion.', gold: 100 },
+  { id: 'allclass', name: 'Polyvalent', desc: 'Terminer une partie avec chaque héros.', gold: 100 },
   { id: 'rich', name: 'Fortune de pirate', desc: 'Posséder 1 000 or.', gold: 100 },
   { id: 'epic', name: 'Collectionneur', desc: 'Obtenir un objet épique.', gold: 60 },
   { id: 'pets3', name: 'Ménagerie', desc: 'Posséder 3 familiers.', gold: 120 },
   { id: 'ult20', name: 'Déluge de pouvoir', desc: 'Lancer 20 ultimes.', gold: 80 },
   { id: 'lvl20', name: 'Niveau 20', desc: 'Atteindre le niveau 20 dans une partie.', gold: 80 },
   { id: 'nodeath', name: 'Intouchable', desc: 'Terminer une zone sans revivre.', gold: 100 },
-  { id: 'baron', name: 'Dévoreur dévoré', desc: 'Vaincre le Ver-Roi du Néant.', gold: 500 },
+  { id: 'baron', name: 'Dévoreur dévoré', desc: 'Vaincre le Ver-Roi glouton.', gold: 500 },
   { id: 'hard1', name: 'Sueurs froides', desc: 'Terminer une zone en Difficile.', gold: 150 },
   { id: 'nightmare1', name: 'Cauchemar éveillé', desc: 'Terminer une zone en Cauchemar.', gold: 300 },
   { id: 'portal1', name: 'Au-delà du portail', desc: 'Franchir un portail après avoir vaincu un boss.', gold: 80 },
@@ -537,7 +537,7 @@ export const ACHIEVEMENTS = [
 export const TOTEMS = {
   horde:  { name: 'Totem de la Horde', icon: 'skull', color: '#ff8a3a', curse: '+35 % de monstres dans ce monde', reward: 'De l\'or tout de suite, et +25 % d\'or dans ce monde' },
   fureur: { name: 'Totem de Fureur', icon: 'i_enrage', color: '#ff3a5a', curse: 'Monstres +25 % dégâts et +12 % vitesse dans ce monde', reward: 'Un coffre de butin en argent (ou mieux)' },
-  elite:  { name: 'Totem des Champions', icon: 'crown', color: '#c06aff', curse: 'Un élite surgit, puis les élites arrivent 2 fois plus souvent', reward: 'Une bénédiction au choix' },
+  elite:  { name: 'Totem des Chefs', icon: 'crown', color: '#c06aff', curse: 'Un élite surgit, puis les élites arrivent 2 fois plus souvent', reward: 'Une bénédiction au choix' },
   maudit: { name: 'Totem maudit', icon: 'i_poison', color: '#5ae8b8', curse: 'Monstres +20 % PV jusqu\'à la fin de la partie', reward: 'Une amélioration gratuite et des coffres de butin de meilleure qualité' },
 };
 
@@ -584,43 +584,60 @@ export const BOOSTS = {
 // Bilan d'une expédition : +10 % d'or par totem de défi activé.
 export const HEAT_GOLD = 0.1;
 
-// Anciens noms (avant le changement d'univers) -> nouveaux : pour mettre à jour les vieilles sauvegardes
+// Noms changés d'une version à l'autre (monstres du bestiaire, objets) : une vieille sauvegarde retrouve ses comptes et ses
+// objets sous leur nom actuel. Clé = empreinte de l'ancien nom (nameKey), valeur = nom actuel.
+export const nameKey = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36); };
 export const RENAMED = {
-  'Sbire mêlée': 'Gobelin bagarreur',
-  'Sbire lanceur': 'Gobelin lanceur',
-  'Porolet': 'Boule de poils',
-  'Sbire canon': 'Canonnier gobelin',
-  'Super Sbire': 'Ogre cogneur',
-  'Sbire Titan': 'Roi Gobelin',
-  'Raptix': 'Piaf vorace',
-  'Grompf': 'Crapaud gluant',
-  'Loup murmure': 'Loup des ombres',
-  'Krog ancien': 'Golem moussu',
-  'Sentinelle bleue': 'Gardien de pierre bleue',
-  'Brambleback Rouge': 'Ronce-Brûlante',
-  'Crabe scuttle': 'Crabe trotteur',
-  'Raptix des rives': 'Mouette pirate',
-  'Héraut de la Faille': 'Léviathan pourpre',
-  'Poro sauvage': 'Boule de neige vivante',
-  'Gardien du pont': 'Chevalier de givre',
-  'Anivale': 'Cryophénix',
-  'Thrash': 'Geôlier spectral',
-  'Larve du Vide': 'Larve du Néant',
-  'Œil du Vide': 'Œil du Néant',
-  'Héraut affamé': 'Dévoreur affamé',
-  'Baron Nashar': 'Ver-Roi du Néant',
-  "Tome d'amplification": 'Grimoire runique',
-  'Lame de Doran': 'Lame du voyageur',
-  'Bâton du néant': 'Bâton de foudre',
-  'Cape de négation': 'Cape de brume',
-  'Plastron de Warmog': 'Plastron du géant',
-  'Larme de la déesse': 'Larme de fée',
-  'Anneau de Doran': 'Anneau du voyageur',
-  'Bannière du Titan': 'Couronne du Roi Gobelin',
-  'Lame du Brambleback': 'Lame de Ronce-Brûlante',
-  'Carapace du Héraut': 'Carapace du Léviathan',
-  'Faux de Thrash': 'Faux du Geôlier',
-  'Écailles du Baron': 'Écailles du Ver-Roi',
+  '1g8xz7x': 'Gobelin bagarreur',
+  '1flt4zs': 'Gobelin lanceur',
+  '1ylu5ne': 'Boule de poils',
+  '1g4ovzb': 'Canonnier gobelin',
+  '17ii64r': 'Ogre cogneur',
+  '1fwtn2k': 'Roi Gobelin',
+  '1ijj0jn': 'Toucan vorace',
+  '16k3rs4': 'Crapaud gluant',
+  '12r17t2': 'Loup grognon',
+  '18jftx6': 'Golem moussu',
+  h6nbed: 'Totem grincheux',
+  '1dg2knn': 'Ronce-Brûlante',
+  '15shpge': 'Crabe pressé',
+  '1jje9pm': 'Mouette pirate',
+  '1ewqhqp': 'Léviathan pourpre',
+  '1sklwfp': 'Boule de neige vivante',
+  '1qt9ptv': 'Chevalier de givre',
+  '94happ': 'Dragon Sorbet',
+  '1hglmj5': 'Geôlier spectral',
+  '1ep8xdy': 'Larve lunaire',
+  '1l6d1wd': 'Œil baladeur',
+  '18u2e2a': 'Dévoreur affamé',
+  '12x4kuq': 'Ver-Roi glouton',
+  obwn19: 'Grimoire runique',
+  tzpluf: 'Lame du voyageur',
+  t48st9: 'Bâton de foudre',
+  b0w8ha: 'Cape de brume',
+  '160qm0c': 'Plastron du géant',
+  '9u9nhv': 'Larme de fée',
+  qb5vgi: 'Anneau du voyageur',
+  wvelaf: 'Couronne du Roi Gobelin',
+  ixviz1: 'Lame de Ronce-Brûlante',
+  lhx9a9: 'Carapace du Léviathan',
+  liox8a: 'Clé du Geôlier',
+  '1mj4ga8': 'Écailles du Ver-Roi',
+  '4fyh9z': 'Toucan vorace',
+  pew6yd: 'Loup grognon',
+  awiq8k: 'Totem grincheux',
+  o0ncm1: 'Crabe pressé',
+  '13iuix0': 'Larve lunaire',
+  '13xsb5r': 'Œil baladeur',
+  stx2sk: 'Scarabée étoilé',
+  '1jpeueo': 'Ver-Roi glouton',
+  '10129t8': 'Dragon Sorbet',
+  '1r0qnai': 'Épée du forgeron',
+  '1iuhvw5': 'Arc de chasse',
+  '1x44ji6': 'Armure d\'acier',
+  '3kdml': 'Gilet hérisson',
+  gaxs0c: 'Cornet du Dragon Sorbet',
+  '1n0cm7u': 'Clé du Geôlier',
 };
 
 // ---------- Caractéristiques des objets (demande du joueur : « des améliorations, du vol de vie… ») ----------
@@ -678,22 +695,22 @@ export const CHEST_LOOT = [
 
 
 // ===== L2 : Déblocages, Abysse, maîtrise =====
-// Clés de save.unlocks : 'w:<arme>', 't:<tome>', 'boost:<bonus>', 'cls:<champion>', 'aura:<id>', 'title:<id>', 'abyss'.
+// Clés de save.unlocks : 'w:<arme>', 't:<tome>', 'boost:<bonus>', 'cls:<héros>', 'aura:<id>', 'title:<id>', 'abyss'.
 // Seuls les éléments listés ici sont verrouillés au départ (une arme ajoutée plus tard est libre) ; l'arme de départ d'un
-// champion lui reste toujours ouverte. Champions : CLASSES[id].locked (+ clé 'cls:<id>'), les 3 de base toujours libres.
+// héros lui reste toujours ouverte. Héros : CLASSES[id].locked (+ clé 'cls:<id>'), les 3 de base toujours libres.
 // Nouveau joueur : 8 armes sur 11 (sans champignons, nova de givre, boule de neige), 8 tomes sur 10 (sans bottes ni
-// sagesse), 5 bonus sur 9 en Boutique, les 3 champions de base. Pourquoi pas moins : un tirage plus petit concentre les
+// sagesse), 5 bonus sur 9 en Boutique, les 3 héros de base. Pourquoi pas moins : un tirage plus petit concentre les
 // montées de niveau (armes au niveau 5, évolutions) et rend le Normal trop facile. Simulateur (bot qui prend la 1re carte,
 // 24 parties, monde 1 → 2, Normal) : tout débloqué (= avant) 79 % / 29 % (88 % / 56 % avec 18 parties d'avant L2) ;
 // 6 armes et 7 tomes libres 100 % / 100 % (2,2 évolutions par partie) ; 8 et 8 (retenu) 88 % / 63 % (1,5 évolution).
 export const LOCKED = {
-  w: [],                                                         // armes : chaque champion a son arsenal (ARSENAL), plus de verrou
+  w: [],                                                         // armes : chaque héros a son arsenal (ARSENAL), plus de verrou
   t: ['boots', 'wisdom'],
   boost: ['trefle', 'depart', 'phenix', 'sang'],                 // libres en Boutique : vigueur, rage, sagesse, fortune, égide
 };
 
-// Auras de la forme ultime (cosmétiques, choisies sur l'écran des champions) : remplacent la couleur de l'aura du dernier
-// stade. Les auras de champion ('m_<champion>', niveau 3 du champion) prennent la couleur de MASTERY.aura.
+// Auras de la forme ultime (cosmétiques, choisies sur l'écran des héros) : remplacent la couleur de l'aura du dernier
+// stade. Les auras de héros ('m_<héros>', niveau 3 du héros) prennent la couleur de MASTERY.aura.
 export const AURAS = {
   prism:  { name: 'Prisme', color: '#ff6ad8' },
   astral: { name: 'Astrale', color: '#8a7aff' },
@@ -707,13 +724,13 @@ export const AURAS = {
   steel:  { name: 'Acier', color: '#d8e4f0' },
   sun:    { name: 'Soleil', color: '#ffb030' },
   shadow: { name: 'Ombre', color: '#7a5ac8' },
-  void:   { name: 'Néant', color: '#c03aff' },
+  void:   { name: 'Nuit étoilée', color: '#c03aff' },
   white:  { name: 'Lumière pure', color: '#ffffff' },
   gold:   { name: 'Or royal', color: '#ffe066' },
   magma:  { name: 'Magma', color: '#ff5a1a' },   // giga boss vaincu
   laser:  { name: 'Rayon', color: '#ff3a8a' },   // giga boss vaincu sans toucher son double rayon
 };
-// Titres donnés par les défis (clés 'title:<id>') ; ceux du niveau 7 du champion ('m_<champion>') : « Âme de <nom> ».
+// Titres donnés par les défis (clés 'title:<id>') ; ceux du niveau 7 du héros ('m_<héros>') : « Âme de <nom> ».
 // La Saison (L1) les liste s'ils figurent dans sa table TITLES (ou lit ce tableau).
 export const UNLOCK_TITLES = {
   armurier: 'Maître armurier', disciple: 'Disciple', ouragan: 'Ouragan', titan: 'Titan', abyssal: 'Abyssal', seigneur: 'Seigneur de l\'Abysse',
@@ -721,12 +738,12 @@ export const UNLOCK_TITLES = {
 };
 
 // Défis : prog(save) = progression, n = objectif, rw = récompense (key / keys : déblocages, gold : or, chest : rang d'un
-// coffre de butin). need = champion requis (défi masqué si CLASSES ne le contient pas). Records des parties dans save.rec
-// (unlocks.js, d'après run.track) : wk victimes par arme, lvl meilleur niveau par champion, combo, evoRun (évolutions
+// coffre de butin). need = héros requis (défi masqué si CLASSES ne le contient pas). Records des parties dans save.rec
+// (unlocks.js, d'après run.track) : wk victimes par arme, lvl meilleur niveau par héros, combo, evoRun (évolutions
 // d'armes dans une partie), elites, heal (PV rendus par le vol de vie), bossFast (combat de boss le plus court, s),
 // totemBoss (boss battu après les 3 totems de son monde).
 export const CHALLENGE_CATS = [
-  { id: 'start', name: 'Premiers pas' }, { id: 'weapons', name: 'Armes' }, { id: 'champions', name: 'Champions' },
+  { id: 'start', name: 'Premiers pas' }, { id: 'weapons', name: 'Armes' }, { id: 'champions', name: 'Héros' },
   { id: 'feats', name: 'Exploits' }, { id: 'abyss', name: 'Abysse' }, { id: 'giga', name: 'Giga boss' },
 ];
 const st_ = k => s => +s.stats?.[k] || 0, rec_ = k => s => +s.rec?.[k] || 0;
@@ -745,11 +762,11 @@ export const UNLOCK_CHALLENGES = [
   { id: 'wk_lightning', cat: 'weapons', icon: 'i_stun', name: 'Maître des orages', txt: 'Battez 6 000 monstres avec la Foudre', n: 6000, prog: wk_('lightning'), rw: { gold: 150, chest: 2 } },
   { id: 'wk_orbs', cat: 'weapons', icon: 'bind', name: 'Gardien des orbes', txt: 'Battez 2 500 monstres avec les Orbes spirituels', n: 2500, prog: wk_('orbs'), rw: { key: 'aura:orbit', gold: 150 } },
   { id: 'wk_boomerang', cat: 'weapons', icon: 'spin', name: 'Retour à l\'envoyeur', txt: 'Battez 5 000 monstres avec la Lame ricochet', n: 5000, prog: wk_('boomerang'), rw: { key: 'aura:steel', gold: 150 } },
-  { id: 'wk_aura', cat: 'weapons', icon: 'cloak', name: 'Cœur ardent', txt: 'Battez 3 000 monstres avec la Cape solaire', n: 3000, prog: wk_('aura'), rw: { key: 'aura:sun', gold: 150 } },
+  { id: 'wk_aura', cat: 'weapons', icon: 'cloak', name: 'Cœur ardent', txt: 'Battez 3 000 monstres avec la Cape ardente', n: 3000, prog: wk_('aura'), rw: { key: 'aura:sun', gold: 150 } },
   { id: 'wk_daggers', cat: 'weapons', icon: 'volley', name: 'Mille entailles', txt: 'Battez 3 000 monstres avec les Dagues', n: 3000, prog: wk_('daggers'), rw: { key: 'aura:shadow', gold: 150 } },
   { id: 'evo3', cat: 'weapons', icon: 'star', name: 'Arsenal légendaire', txt: 'Faites évoluer 3 armes dans une même partie', n: 3, prog: rec_('evoRun'), rw: { key: 'aura:prism', chest: 2 } },
   { id: 'evos60', cat: 'weapons', icon: 'hammer', name: 'Maître armurier', txt: 'Faites évoluer 60 armes au total', n: 60, prog: st_('weaponEvos'), rw: { key: 'title:armurier', gold: 300 } },
-  // ---- champions ----
+  // ---- héros ----
   { id: 'lvl25_mage', cat: 'champions', icon: 'nova', name: 'Lumière éternelle', txt: 'Atteignez le niveau 25 avec Lumi', n: 25, prog: lvl_('mage'), rw: { key: 'aura:astral', gold: 200 } },
   { id: 'lvl25_archer', cat: 'champions', icon: 'crystal', name: 'Œil de faucon', txt: 'Atteignez le niveau 25 avec Kira', n: 25, prog: lvl_('archer'), rw: { key: 'aura:frost', gold: 200 } },
   { id: 'lvl25_knight', cat: 'champions', icon: 'justice', name: 'Rempart', txt: 'Atteignez le niveau 25 avec Brok', n: 25, prog: lvl_('knight'), rw: { key: 'aura:ember', gold: 200 } },
@@ -778,7 +795,7 @@ export const UNLOCK_CHALLENGES = [
   { id: 'abyss1', cat: 'abyss', icon: 'abyss', name: 'Premier plongeon', txt: 'Battez un monde en Abysse I', n: 1, prog: abyssMax_, rw: { key: 'aura:abyss', chest: 2 } },
   { id: 'abyss3w', cat: 'abyss', icon: 'abyss', name: 'Explorateur des profondeurs', txt: 'Battez 3 mondes différents en Abysse', n: 3, prog: s => (s.abyss || []).filter(n => n > 0).length, rw: { gold: 500, chest: 3 } },
   { id: 'abyss5', cat: 'abyss', icon: 'abyss', name: 'Abyssal', txt: 'Battez un monde en Abysse V', n: 5, prog: abyssMax_, rw: { key: 'title:abyssal', chest: 3 } },
-  { id: 'void3', cat: 'abyss', icon: 'crown', name: 'Dévoreur dévoré', txt: 'Battez le Ver-Roi du Néant en Cauchemar', n: 1, prog: s => ((s.diffCleared?.[5] || 0) >= 3 ? 1 : 0), rw: { key: 'aura:gold', gold: 800 } },
+  { id: 'void3', cat: 'abyss', icon: 'crown', name: 'Dévoreur dévoré', txt: 'Battez le Ver-Roi glouton en Cauchemar', n: 1, prog: s => ((s.diffCleared?.[5] || 0) >= 3 ? 1 : 0), rw: { key: 'aura:gold', gold: 800 } },
   { id: 'abyss10', cat: 'abyss', icon: 'abyss', name: 'Seigneur de l\'Abysse', txt: 'Battez un monde en Abysse X', n: 10, prog: abyssMax_, rw: { keys: ['aura:void', 'title:seigneur'], gold: 1500, chest: 3 } },
   // ---- giga boss (save.stats : gigaKills victoires, gigaTop meilleur niveau de difficulté battu + 1, gigaDance victoires sans
   // être touché par son double rayon, gigaBest expédition victorieuse la plus rapide en s) ----
@@ -819,8 +836,8 @@ export const ABYSS_CURSES = [
   { id: 'mods', name: 'Élites redoutables', icon: 'skull', desc: 'Les élites ont un pouvoir de plus' },
 ];
 
-// Niveau des champions (demande du joueur : « 10 niveaux par personnage et des améliorations à l'infini ») : XP gagnée à
-// chaque partie avec ce champion = monstres × kills + niveau atteint × level + mondes vaincus × (world + diff × difficulté)
+// Niveau des héros (demande du joueur : « 10 niveaux par personnage et des améliorations à l'infini ») : XP gagnée à
+// chaque partie avec ce héros = monstres × kills + niveau atteint × level + mondes vaincus × (world + diff × difficulté)
 // × (1 + abyss × palier). Niveaux 1 à 10 : niveau L → L + 1 coûte need[0] + need[1] × (L − 1) XP (8 100 XP pour le niveau
 // 10, ≈ 30 parties). Chaque niveau au-delà du 1er : +1,5 % de dégâts et de PV (+13,5 % au niveau 10). Ensuite, à l'infini :
 // une étoile toutes les star XP (≈ 6 parties), +0,5 % de dégâts et de PV chacune, sans plafond.
@@ -830,14 +847,14 @@ export const ABYSS_CURSES = [
 export const MASTERY = { max: 10, need: [200, 175], per: 0.015, star: 1800, starPer: 0.005,
   kills: 1 / 40, level: 4, world: 50, diff: 25, abyss: 0.15,
   at: { aura: 3, reroll: 5, title: 7, gold: 10 }, miles: [2, 3, 4, 5, 6, 7, 8, 9, 10],
-  // bonus spéciaux des niveaux ({c} = nom du champion)
+  // bonus spéciaux des niveaux ({c} = nom du héros)
   perks: {
     2: { name: 'Pas léger', icon: 'arrow', desc: '+5 % de vitesse de course', speed: 0.05 },
-    3: { name: 'Aura du champion', icon: 'aura', desc: 'Aura de {c} et +15 % de rayon de ramassage', magnet: 0.15 },
+    3: { name: 'Aura du héros', icon: 'aura', desc: 'Aura de {c} et +15 % de rayon de ramassage', magnet: 0.15 },
     4: { name: 'Bourse pleine', icon: 'gold', desc: '+10 % d\'or gagné', gold: 0.1 },
     5: { name: 'Seconde chance', icon: 'reroll', desc: 'Une relance de plus par partie', reroll: 1 },
     6: { name: 'Garde', icon: 'shield', desc: 'Un bouclier bloque le premier coup de chaque monde', shield: 1 },
-    7: { name: 'Âme du champion', icon: 'flag', desc: 'Titre « Âme de {c} » et ultime chargé à moitié au départ', ult: 50 },
+    7: { name: 'Âme du héros', icon: 'flag', desc: 'Titre « Âme de {c} » et ultime chargé à moitié au départ', ult: 50 },
     8: { name: 'Savoir', icon: 'tome', desc: '+10 % d\'expérience en partie', xp: 0.1 },
     9: { name: 'Chasseur de trésors', icon: 'chest', desc: 'Coffres de butin de meilleure qualité', loot: 0.1 },
     10: { name: 'Légende', icon: 'medal', desc: 'Cadre doré et arme de départ au niveau 2', weapon: 1 },
@@ -875,22 +892,22 @@ export const masteryBonus = (lv, stars = 0) => {
 // combo maximal ~750 ; victimes d'une arme gardée toute la partie : foudre ~1 200, lame ricochet ~1 400, orbes ~300,
 // cape solaire ~400, dagues ~250 ; un boss sur trois tombe en moins de 20 s.
 // - Jour 1 (5 parties) : presque tous les « Premiers pas » (Bottes, Champignons, Départ éclair, Trèfle, Fiole de sang,
-//   Tome de sagesse ; Nova de givre avec la Jungle), Combo 300 ; maîtrise 4–6 du champion principal (aura de maîtrise).
+//   Tome de sagesse ; Nova de givre avec la Jungle), Combo 300 ; maîtrise 4–6 du héros principal (aura de maîtrise).
 // - Jour 3 (15 parties) : tout l'arsenal ou presque (Boule de neige avec la Foudre), 2–3 auras d'armes, niveau 25 avec
-//   1–2 champions, Polyvalent (Plume de phénix), maîtrise 10 (« Disciple »), Nyx (12 000 PV de vol de vie) pour qui joue
+//   1–2 héros, Polyvalent (Plume de phénix), maîtrise 10 (« Disciple »), Nyx (12 000 PV de vol de vie) pour qui joue
 //   le vol de vie, premiers mondes en Difficile (la Rivière en Difficile ouvre Sora vers le jour 3–5).
 // - Jour 7 (35 parties) : Combo 1 000, niveau 40, 4 mondes d'affilée, Arsenal légendaire, Tête brûlée, un premier monde
 //   en Cauchemar : l'Abysse s'ouvre (paliers I–III) ; 150 000 monstres vers le jour 7–8 ; maîtrise 15–17.
 // - Jour 14 (70 parties) : Tueur d'élites (400), 60 évolutions, Abysse V–VII au monde 1 et 2–3 mondes en Abysse, maîtrise
-//   20 du principal (relance de plus), 2e champion vers 12–15, Combo 2 500 pour les meilleurs.
+//   20 du principal (relance de plus), 2e héros vers 12–15, Combo 2 500 pour les meilleurs.
 // - Jour 20 (100 parties) : Abysse X au monde 1 (~50 % pour un joueur avancé : « Seigneur de l'Abysse », le défi le plus
-//   long), Ver-Roi en Cauchemar, maîtrise 30 du principal (cadre doré), maîtrise 20 avec 3 champions (~85 parties).
-// Niveaux des champions (barème 1–10 + étoiles, voir MASTERY) : niveau 3–4 du principal au jour 1, 6–7 au jour 7, 10 vers
-// le jour 12–14 (≈ 30 parties avec lui), puis une étoile toutes les ≈ 6 parties ; 3 champions au niveau 10 vers le jour 20.
+//   long), Ver-Roi en Cauchemar, maîtrise 30 du principal (cadre doré), maîtrise 20 avec 3 héros (~85 parties).
+// Niveaux des héros (barème 1–10 + étoiles, voir MASTERY) : niveau 3–4 du principal au jour 1, 6–7 au jour 7, 10 vers
+// le jour 12–14 (≈ 30 parties avec lui), puis une étoile toutes les ≈ 6 parties ; 3 héros au niveau 10 vers le jour 20.
 //   Les paliers hauts des mondes 3 à 6 restent ouverts au-delà.
 // ===== L1 : saison « Pass d'expédition », quêtes de la semaine, calendrier de 20 jours, succès, titres =====
 // RYTHME (PACING) : calculé, pas deviné (à refaire si on touche aux valeurs ci-dessous).
-// 1) Parties mesurées au simulateur d'équilibrage (bot, 3 champions, totems activés, 1 résurrection), moyennes par partie
+// 1) Parties mesurées au simulateur d'équilibrage (bot, 3 héros, totems activés, 1 résurrection), moyennes par partie
 //    et XP de saison qu'elles rapportent avec SEASON_XP :
 //      monde 1 Normal (début)  :  8,8 min,  5 900 monstres, 1,4 boss,  6 coffres, 5 totems ->  91 XP (10,3 XP/min)
 //      monde 2 Normal          :  9,9 min,  7 800 monstres, 1,5 boss,  9 coffres, 5 totems -> 112 XP (11,3 XP/min)
@@ -931,7 +948,7 @@ export const SEASON_XP = {
 export const SEASON_COST = Array.from({ length: SEASON_TIERS }, (_, i) => 155 + 21 * (i + 1));
 // Récompenses des 40 paliers (gratuites). gold, chest (rang LOOT_TIERS, ou liste de rangs), parts [rareté, nombre],
 // boost (nombre de bonus au hasard) ou boostId, upg (niveaux gratuits d'amélioration permanente), title (TITLES),
-// cls (champion verrouillé à débloquer ; déjà jouable ou absent -> alt). big = grand palier (mis en avant).
+// cls (héros verrouillé à débloquer ; déjà jouable ou absent -> alt). big = grand palier (mis en avant).
 export const SEASON_TRACK = [
   { gold: 150 }, { chest: 0 }, { parts: [1, 3] }, { boost: 1 }, { chest: 1 },
   { gold: 250 }, { upg: 1 }, { parts: [1, 4] }, { boost: 2 }, { chest: 3, title: 'eclaireur', big: true },
@@ -967,7 +984,7 @@ export const CAL_REWARDS = [
   { gold: 250 }, { chest: 1 }, { parts: [1, 3] }, { upg: 1 }, { gold: 300 }, { chest: 1 }, { chest: 3, boost: 2, big: true },
   { gold: 350 }, { parts: [2, 2] }, { chest: 2 }, { boostId: 'phenix' }, { gold: 400 }, { chest: 3, gold: 500, title: 'fidele', big: true },
 ];
-// Titres affichés sous le nom du champion (accueil). Donnés par la saison, le calendrier et les succès ; L2 peut aussi
+// Titres affichés sous le nom du héros (accueil). Donnés par la saison, le calendrier et les succès ; L2 peut aussi
 // en donner par les clés 'title:<id>' de save.unlocks.
 export const TITLES = {
   recrue:      { name: 'Recrue', how: 'Titre de départ' },
@@ -994,7 +1011,7 @@ for (const c of Object.values(CLASSES)) TITLES['m_' + c.id] ??= { name: `Âme de
 // Catégories de l'écran Succès : nom et icône
 export const ACH_CATS = {
   combat: { name: 'Combat', icon: 'skull' },
-  champ:  { name: 'Champions', icon: 'user' },
+  champ:  { name: 'Héros', icon: 'user' },
   world:  { name: 'Mondes', icon: 'map' },
   diff:   { name: 'Difficulté', icon: 'i_enrage' },
   exped:  { name: 'Expédition', icon: 'portal' },
@@ -1012,8 +1029,8 @@ export const ACH_META = {
   epic: ['coll', 'epic', 1], pets3: ['coll', 'pets', 3], forge1: ['coll', 'crafted', 1], upgrade5: ['coll', 'itemLv', 5],
   mythic: ['coll', 'mythic', 1], chests50: ['coll', 'chests', 50], quests10: ['loyal', 'quests', 10], login7: ['loyal', 'logins', 7],
 };
-// Nouveaux succès (paliers I/II/III, par champion, par monde…) : stat suivie (achValue), objectif, or, titre éventuel.
-// Ceux par champion et par monde sont tirés de CLASSES et ZONES (un nouveau champion a les siens).
+// Nouveaux succès (paliers I/II/III, par héros, par monde…) : stat suivie (achValue), objectif, or, titre éventuel.
+// Ceux par héros et par monde sont tirés de CLASSES et ZONES (un nouveau héros a les siens).
 const ach = (id, cat, name, desc, stat, goal, gold, title) => ({ id, cat, name, desc, stat, goal, gold, ...(title ? { title } : {}) });
 export const ACH_MORE = [
   ach('kills2', 'combat', 'Massacre II', 'Vaincre 25 000 monstres au total.', 'kills', 25000, 150),
@@ -1045,7 +1062,7 @@ export const ACH_MORE = [
   ach('evo2', 'evo', 'Armurier', 'Faire évoluer 15 armes.', 'weaponEvos', 15, 150),
   ach('evo3', 'evo', 'Arsenal vivant', 'Faire évoluer 60 armes.', 'weaponEvos', 60, 400),
   ach('evorun', 'evo', 'Arsenal ultime', 'Avoir 3 armes évoluées dans une même partie.', 'evoRun', 3, 300),
-  ach('form', 'evo', 'Forme ultime', 'Atteindre la 5e évolution d\'un champion.', 'formAny', 4, 100),
+  ach('form', 'evo', 'Forme ultime', 'Atteindre la 5e évolution d\'un héros.', 'formAny', 4, 100),
   ach('heal1', 'blood', 'Goût du sang', 'Rendre 2 000 PV grâce au vol de vie.', 'lsHeal', 2000, 60),
   ach('heal2', 'blood', 'Soif inextinguible', 'Rendre 25 000 PV grâce au vol de vie.', 'lsHeal', 25000, 200),
   ach('heal3', 'blood', 'Seigneur vampire', 'Rendre 150 000 PV grâce au vol de vie.', 'lsHeal', 150000, 500, 'vampire'),
@@ -1067,9 +1084,9 @@ export const ACH_MORE = [
   ach('pass40', 'loyal', 'Saison accomplie', 'Atteindre le palier 40 d\'une saison.', 'tierBest', 40, 500),
 ];
 
-// ===== Arsenaux : des attaques propres à chaque champion =====
+// ===== Arsenaux : des attaques propres à chaque héros =====
 // Demande du joueur : « les personnages ont tous les mêmes attaques, je veux que ce soit propre à chacun ». Chaque
-// champion a ses 4 armes (la 1re = arme de départ) et seules les siennes lui sont proposées en partie (unlocks.js
+// héros a ses 4 armes (la 1re = arme de départ) et seules les siennes lui sont proposées en partie (unlocks.js
 // canPickWeapon). Les tomes restent communs. Les nouvelles armes sont décrites par js/arsenal-*.js (weapons-reg.js) ;
 // un id encore absent de WEAPONS est simplement ignoré.
 export const ARSENAL = {
@@ -1085,7 +1102,7 @@ export const ARSENAL = {
 for (const [id, a] of Object.entries(ARSENAL)) if (CLASSES[id]) CLASSES[id].arsenal = a;
 
 // ===== Arsenal W1 : Lumi, Kira, Brok, Frida (comportement : js/arsenal-w1.js, rendu : js/g3d/fx-w1.js) =====
-// own : arme propre à un champion (comme la faux de Nyx : hors du compte des Défis). lv = textes des niveaux 2 à 5.
+// own : arme propre à un héros (comme la faux de Nyx : hors du compte des Défis). lv = textes des niveaux 2 à 5.
 Object.assign(WEAPONS, {
   starfall:    { name: 'Pluie d\'étoiles', icon: 'starfall', own: 'mage', desc: 'Des étoiles tombent sur les ennemis à l\'écran : leur ombre au sol annonce l\'impact en zone.', lv: ['', '+1 étoile', '+30 % dégâts', 'Impacts plus larges, plus fréquents', '+2 étoiles, +30 % dégâts'] },
   blastarrow:  { name: 'Flèche explosive', icon: 'blastarrow', own: 'archer', desc: 'Flèche lente qui explose en zone sur le premier ennemi touché.', lv: ['', '+30 % dégâts', 'Explosion plus large', '+1 flèche', '+40 % dégâts, plus rapide'] },
@@ -1095,7 +1112,7 @@ Object.assign(WEAPONS, {
   icicles:     { name: 'Stalactites', icon: 'icicles', own: 'cryo', desc: 'Éventail de pointes de glace perçantes qui ralentissent.', lv: ['', '+2 pointes', '+30 % dégâts', 'Transpercent plus, portée accrue', '+2 pointes, plus rapide'] },
   hail:        { name: 'Grêle', icon: 'hail', own: 'cryo', desc: 'Un orage de grêle s\'abat autour de la cible : grêlons en zone qui ralentissent.', lv: ['', '+30 % dégâts', 'Zone plus large', 'Dure plus longtemps, plus de grêlons', '+40 % dégâts, plus fréquent'] },
 });
-// évolutions (niveau 5 + tome) : jamais deux fois le même tome pour un champion
+// évolutions (niveau 5 + tome) : jamais deux fois le même tome pour un héros
 Object.assign(WEAPON_EVOS, {
   starfall:    { tome: 'haste',  name: 'Pluie de comètes', icon: 'starfall', desc: '7 étoiles bleues plus larges et une comète géante sur la cible à chaque salve.' },
   blastarrow:  { tome: 'power',  name: 'Flèche à fragmentation', icon: 'blastarrow', desc: '3 flèches, grosses explosions qui projettent 6 éclats explosifs.' },
@@ -1106,7 +1123,7 @@ Object.assign(WEAPON_EVOS, {
   hail:        { tome: 'area',   name: 'Ouragan de grêle', icon: 'hail', desc: '2 orages géants qui suivent leur cible ; les grêlons gèlent.' },
 });
 // ===== Arsenal W2 (Nyx, Sora) =====
-// Armes propres à Nyx la Vampire et à Sora l'Ombre (own : jamais proposées aux autres champions ni comptées dans les Défis).
+// Armes propres à Nyx la Vampire et à Sora l'Ombre (own : jamais proposées aux autres héros ni comptées dans les Défis).
 // Statistiques et comportement : js/arsenal-w2.js ; rendu : js/g3d/fx-w2.js. Évolutions : niveau 5 + leur tome.
 Object.assign(WEAPONS, {
   bats:        { name: 'Nuée de chauves-souris', icon: 'bats', own: 'vampire', desc: 'Des chauves-souris foncent sur les ennemis proches, les mordent et volent la vie.', lv: ['', '+1 chauve-souris', '+30 % dégâts, plus loin', '+1 chauve-souris, piqués plus fréquents', '+1 chauve-souris, +25 % dégâts'] },
@@ -1126,7 +1143,7 @@ Object.assign(WEAPON_EVOS, {
 });
 // ===== Arsenal W3 (Ragnar, Gaïa) =====
 // Armes propres à Ragnar le Berserker (Haches de guerre = sa nouvelle arme de départ, à la place de la lame ricochet) et à
-// Gaïa la Druidesse (own : jamais proposées aux autres champions ni comptées dans les Défis). Statistiques et comportement :
+// Gaïa la Druidesse (own : jamais proposées aux autres héros ni comptées dans les Défis). Statistiques et comportement :
 // js/arsenal-w3.js ; rendu : js/g3d/fx-w3.js. Évolutions : niveau 5 + leur tome.
 Object.assign(WEAPONS, {
   waraxe:    { name: 'Haches de guerre', icon: 'waraxe', own: 'berserker', desc: 'Lance de lourdes haches qui fendent tout sur leur passage et éclatent en se plantant dans le sol.', lv: ['', '+30 % dégâts', '+1 hache', 'Impact plus large, plus rapide', '+1 hache, +30 % dégâts'] },
@@ -1164,7 +1181,7 @@ Object.assign(WEAPON_EVOS, {
 });
 ARSENAL.engineer = ['turret', 'drone', 'flamer', 'shockmine']; // atelier : tourelle, drone, lance-flammes, mines électriques
 CLASSES.engineer.arsenal = ARSENAL.engineer;
-// défi de déblocage (rangé après ceux des autres champions) ; aura de maîtrise
+// défi de déblocage (rangé après ceux des autres héros) ; aura de maîtrise
 UNLOCK_CHALLENGES.splice(UNLOCK_CHALLENGES.findIndex(c => c.id === 'mastery10'), 0,
   { id: 'engineer', cat: 'champions', need: 'engineer', icon: 'wrench', name: 'Pièces détachées', txt: 'Ouvrez 30 coffres de butin', n: 30, prog: st_('chests'), rw: { key: 'cls:engineer', gold: 200 } });
 MASTERY.aura.engineer = '#2ae8c8';
@@ -1187,11 +1204,11 @@ Object.assign(WEAPON_EVOS, {
 });
 ARSENAL.monk = ['fists', 'kipalm', 'chiwave', 'kidragon']; // temple : poings de fer, paume de ki, vague de chi, dragon de ki
 CLASSES.monk.arsenal = ARSENAL.monk;
-// défi de déblocage (rangé après ceux des autres champions) ; aura de maîtrise
+// défi de déblocage (rangé après ceux des autres héros) ; aura de maîtrise
 UNLOCK_CHALLENGES.splice(UNLOCK_CHALLENGES.findIndex(c => c.id === 'mastery10'), 0,
   { id: 'monk', cat: 'champions', need: 'monk', icon: 'flow', name: 'Le flux intérieur', txt: 'Réussissez un combo de 500', n: 500, prog: rec_('combo'), rw: { key: 'cls:monk', gold: 200 } });
 MASTERY.aura.monk = '#ffb43a';
-// ===== Morgane la capitaine pirate (pirate) : ultime, arsenal, défi =====
+// ===== Bonnie la capitaine pirate (pirate) : ultime, arsenal, défi =====
 // Ultime : js/champion-pirate.js ; armes (statistiques, comportement) : js/arsenal-pirate.js ; rendu : js/g3d/fx-pirate.js et
 // js/g3d/models-hero-pirate.js. Ses 4 armes lui sont propres (own) ; évolutions : niveau 5 + tome.
 ULTS.broadside = { name: 'Bordée', icon: 'broadside', desc: 'Son navire tire une bordée : trois salves de boulets de canon pilonnent tout l\'écran.' };
@@ -1209,7 +1226,7 @@ Object.assign(WEAPON_EVOS, {
 });
 ARSENAL.pirate = ['pistols', 'cutlass', 'cannon', 'parrot']; // abordage : pistolets, sabre, canon, perroquet
 CLASSES.pirate.arsenal = ARSENAL.pirate;
-// défi de déblocage (rangé après ceux des autres champions) ; aura de maîtrise
+// défi de déblocage (rangé après ceux des autres héros) ; aura de maîtrise
 UNLOCK_CHALLENGES.splice(UNLOCK_CHALLENGES.findIndex(c => c.id === 'mastery10'), 0,
   { id: 'pirate', cat: 'champions', need: 'pirate', icon: 'plunder', name: 'Coffre au trésor', txt: 'Possédez 5 000 or', n: 5000, prog: s => +s.gold || 0, rw: { key: 'cls:pirate', gold: 200 } });
 MASTERY.aura.pirate = '#ffb81a';

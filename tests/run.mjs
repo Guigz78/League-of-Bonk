@@ -16,7 +16,7 @@ const TESTS = [
   { name: 'données', f: 'data-audit.mjs', ok: [/données cohérentes/], rapide: true },
   { name: 'logique', f: 'logic.mjs', ok: [/(\d+)\/\1 OK/], rapide: true },
   { name: 'saison', f: 'season-units.mjs', ok: [/tous les tests passent/], rapide: true },
-  { name: 'ancienne sauvegarde', f: 'old-save.mjs', ok: [/overflow 0/], rapide: true },
+  { name: 'ancienne sauvegarde', f: 'old-save.mjs', ok: [/overflow 0/, /chargée : or true \| parties true \| objets true \| secours non/, /noms : crabe true \| armure true/], rapide: true },
   { name: 'joystick tactile', f: 'joystick.mjs', ok: [/doigt posé : avance .* doigt levé : arrêté .* scroll page : 0/], rapide: true },
   { name: 'barre du haut 13', f: 'topbar.mjs', env: { VP: '13' }, ok: [/^barre : .*déborde false/m], bad: [/déborde true/, /:(?!40h)\d+h /], rapide: true },
   { name: 'barre du haut SE', f: 'topbar.mjs', env: { VP: 'se' }, ok: [/^barre : .*déborde false/m], bad: [/déborde true/, /:(?!40h)\d+h /], rapide: true },
