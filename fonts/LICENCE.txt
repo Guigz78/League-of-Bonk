@@ -1,3 +1,5 @@
 Lilita One — © 2011 Juan Montoreano. Police sous licence SIL Open Font License 1.1 (https://openfontlicense.org), embarquée pour le jeu hors ligne.
 
-Rajdhani — © Indian Type Foundry. Police sous licence SIL Open Font License 1.1 (https://openfontlicense.org), embarquée pour le jeu hors ligne.
+Fredoka — © 2016 The Fredoka Project Authors (https://github.com/hafontia/Fredoka-One). Police sous licence SIL Open Font License 1.1 (https://openfontlicense.org), embarquée pour le jeu hors ligne.
+
+Nunito — © 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito). Police sous licence SIL Open Font License 1.1 (https://openfontlicense.org), embarquée pour le jeu hors ligne.

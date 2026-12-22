@@ -410,7 +410,7 @@ export function hammerURL() {
 
 // ---------- Icônes des menus : jeu de pictogrammes au trait (24 × 24), net à toutes les tailles ----------
 // [couleur du trait, teinte de remplissage, éléments SVG] ; fill="T" = teinte translucide, fill="S" = couleur pleine
-const IC = { w: '#e9edf3', gold: '#f5b400', red: '#ff4d5e', cyan: '#3fd0ff', blue: '#3b8cff', violet: '#a855f7', green: '#3ddc84', orange: '#ff7a2f', grey: '#9aa4b2' };
+const IC = { w: '#fff1df', gold: '#ffc23a', red: '#ff6b70', cyan: '#7be3df', blue: '#6fb1ff', violet: '#c493ff', green: '#6fe09a', orange: '#ff9550', grey: '#cbb5ae' };
 const SHIELD = 'M12 3l7.5 2.8v5.7c0 4.6-3.2 7.6-7.5 9.3-4.3-1.7-7.5-4.7-7.5-9.3V5.8z';
 // roue dentée géométrique (8 dents)
 const GEAR = (() => {
@@ -578,9 +578,9 @@ Object.assign(ICON, {
 
 function svgIcon(name) {
   const [c, t, body] = ICON[name];
-  const tint = t + '38';
+  const tint = t + '66';
   const inner = body.replace(/fill="T"/g, `fill="${tint}"`).replace(/fill="S"/g, `fill="${c}"`);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.7" stroke-linejoin="miter" stroke-linecap="square" stroke-miterlimit="6">${inner}</svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${inner}</svg>`;
   return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
 }
 

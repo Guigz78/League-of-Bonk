@@ -12,12 +12,13 @@ import { sfx, music, stopMusic, cacheMedia, MEDIA_V } from './audio.js';
 import { voiceFiles } from './voice.js';
 import { mount, $, $$, bind, modal, toast, fmt, pct, esc, countUp } from './ui.js';
 import { Run, LS, BOSS_LV, MSG_T } from './run.js';
-import { showRewardedAd } from './ads.js';
+import { showRewardedAd, hasAds } from './ads.js';
+import { supportSheet, supportCard } from './support.js';
 import { cloud } from './cloud.js';
-import { loginState, dailyBadge } from './daily.js';
+import { loginState, dailyBadge, questList, weeklyList } from './daily.js';
 // L1 : saison, quêtes de la semaine, calendrier de 20 jours, succès, titres
 import { seasonRun, checkAchievements } from './season.js';
-import { homeGoals, seasonScreen, runPassBlock, questSheet, loginSheet, achBlock, titleSheet, seasonNotice } from './season-ui.js';
+import { homeGoals, homeSide, seasonScreen, runPassBlock, questSheet, loginSheet, achBlock, titleSheet, seasonNotice } from './season-ui.js';
 // L2 : défis de déblocage, maîtrise des champions, Abysse
 import { l2Home, endRunL2, l2Results, defisScreen, defisCount, clsLocked, clsLockPanel, auraPicker, pickAura, isFree, lockLine } from './unlocks.js';
 import { masteryPanel, masteryChip, masteryLv } from './mastery.js';
@@ -31,7 +32,7 @@ import { chestScreen, lootAgg, partIcon } from './chests.js';
 import { forgeTab, selectForge, doCraft, doForgeMyth, doFuse, mythInfo } from './forge.js';
 import { settings, accountSheet, signGoogle, signInSheet, loginStrip, hideLoginStrip } from './account.js';
 
-export const APP_VERSION = 'v51'; // affichée dans les options (même numéro que le cache hors ligne de sw.js)
+export const APP_VERSION = 'v52'; // affichée dans les options (même numéro que le cache hors ligne de sw.js)
 let tab = 'adventure';
 let battle = null;
 let gearFilter = 'all';
@@ -153,6 +154,7 @@ export const afterSheet = () => { announceAchievements(); if (!battle) home(); }
 const handlers = {
   tab: el => home(el.dataset.tab),
   settings: () => settings(),
+  support: () => supportSheet(),
   account: () => accountSheet(),
   signGoogle: () => signGoogle(),
   signIn: () => signInSheet(),
@@ -363,12 +365,15 @@ function adventureTab() {
   return `<section class="home"><div class="home-bg" style="background-image:url(img/home-${pz}.jpg)" aria-hidden="true"></div>
     ${loginStrip()}
     ${vet ? homeGoals(defisCount()) : ''}
+    <div class="hero-zone">
+    ${vet ? homeSide() : ''}${homeTip(first)}
     <button class="home-hero" data-act="changeClass" aria-label="Changer de champion">
       <canvas class="hc-3d"></canvas>
       ${save.pet ? `<img class="px spr hc-pet" src="${creatureURL('pet-' + save.pet, PETS[save.pet].body, PETS[save.pet].pal)}" alt="">` : ''}
       <span class="hh-id"><small>${esc(c.role)}</small><b>${esc(c.name)}</b><em>${iconImg('medal', 12)} Niveau ${masteryLv(save.cls)}</em></span>
       ${vet ? `<span class="hh-swap">${iconImg('swap', 14)} Changer</span>` : ''}
     </button>
+    </div>
     <div class="home-cta">
       ${cta}
       ${vet ? `<div class="home-sub">
@@ -377,6 +382,20 @@ function adventureTab() {
       </div>` : ''}
     </div>
   </section>`;
+}
+
+// bulle de conseil de l'accueil : la chose la plus utile à faire maintenant (touche = on y va)
+function homeTip(first) {
+  const tip = (txt, act, t = '') => `<button class="home-tip" data-act="${act}" ${t ? `data-tab="${t}"` : ''}>${txt}</button>`;
+  if (first) return tip('Prêt ? Touchez <b>Jouer</b> !', 'play');
+  const eq = slot => save.inventory.find(i => i.id === save.equipped[slot]);
+  const up = save.inventory.find(i => { const c = eq(i.slot); return c !== i && (!c || itemPower(i) > itemPower(c)); });
+  if (up) return tip(`<b>${eq(up.slot) ? 'Meilleur objet' : 'Objet à équiper'}</b> dans votre sac`, 'tab', 'gear');
+  if (questList().some(q => q.ready) || weeklyList().some(q => q.ready)) return tip('<b>Quête réussie</b> : prenez votre récompense', 'quests');
+  const buy = Object.keys(UPGRADES).filter(k => save.upgrades[k] < DATA.upgMax(k) && save.gold >= upgradeCost(k)).sort((a, b) => upgradeCost(a) - upgradeCost(b))[0];
+  if (buy) return tip(`Améliorez <b>${UPGRADES[buy].name}</b> pour ${fmt(upgradeCost(buy))} or`, 'tab', 'shop');
+  if (canForgeSomething()) return tip('Vous pouvez <b>fabriquer un objet</b>', 'tab', 'forge');
+  return '';
 }
 
 // cases de difficulté battues sous le nom du monde
@@ -1106,7 +1125,7 @@ async function defeatMenu(canRevive) {
         <div><small>Survie</small><b>${t}</b></div><div><small>Niveau</small><b>${run.p.level}</b></div>
         <div><small>Monstres</small><b>${fmt(run.kills || 0)}</b></div><div><small>Or</small><b class="gold-t">${fmt(run.gold || 0)}</b></div>
       </div>` + (canRevive
-      ? `<div class="ko-offer"><span class="ko-ic">${iconImg('heart', 26)}</span><span><b>Deuxième chance</b><small>Regardez une courte publicité pour revenir avec <b>tous vos PV</b>. Les monstres autour de vous sont balayés. Une fois par partie.</small></span></div>${kept}`
+      ? `<div class="ko-offer"><span class="ko-ic">${iconImg('heart', 26)}</span><span><b>Deuxième chance</b><small>${hasAds() ? 'Regardez une courte publicité pour revenir' : 'Revenez'} avec <b>tous vos PV</b>. Les monstres autour de vous sont balayés. Une fois par partie.</small></span></div>${kept}`
       : kept),
     buttons: canRevive
       ? [{ label: 'Terminer', cls: 'ghost', value: 'quit' }, { label: `${iconImg('heart', 16)} Revivre`, cls: 'primary', value: 'ad' }]
@@ -1573,7 +1592,8 @@ function shopTab() {
         <span class="bo-ic">${iconImg(b.icon, 32)}${save.boosts[id] ? `<i class="bo-n">×${save.boosts[id]}</i>` : ''}</span>
         <div class="u-txt"><b>${esc(b.name)}</b><small>${esc(b.desc)}</small><small class="lk-l">${iconImg('lock', 12)} ${esc(lockLine('boost:' + id))}</small></div>
         <span class="lk-go">Défi<i>›</i></span>
-      </div>`).join('')}</div>`;
+      </div>`).join('')}</div>
+    ${supportCard()}`;
 }
 
 function doBuyBoost(id) {

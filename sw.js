@@ -1,5 +1,5 @@
 // Service worker : le jeu fonctionne entièrement hors connexion.
-const VERSION = 'lob-v51';
+const VERSION = 'lob-v52';
 // musiques, bruitages et voix : gros fichiers gardés d'une version à l'autre, chargés à part (js/audio.js : cacheMedia) pour ne
 // jamais empêcher l'installation du jeu ; un fichier modifié change d'adresse (?n, MEDIA_V)
 const MEDIA = 'lob-media-1';
@@ -10,8 +10,8 @@ const FILES = [
   'js/art.js', 'js/pixel.js', 'js/ui.js', 'js/audio.js', 'js/ads.js', 'js/daily.js', 'js/native.js', 'js/weapons-reg.js', 'js/arsenal-w2.js', 'js/arsenal-w3.js', 'js/unlocks.js', 'js/mastery.js', 'js/abyss.js', 'js/season.js', 'js/season-ui.js', 'js/story.js', 'js/story-mission.js', 'js/mythic.js', 'js/modes.js', 'js/champions-c1.js', 'js/champions-c2.js', 'js/g3d/fx-engineer.js', 'js/g3d/models-hero-engineer.js', 'js/arsenal-engineer.js', 'js/champion-engineer.js', 'js/g3d/fx-pirate.js', 'js/g3d/models-hero-pirate.js', 'js/arsenal-pirate.js', 'js/champion-pirate.js',
   'img/home-0.jpg', 'img/home-1.jpg', 'img/home-2.jpg', 'img/home-3.jpg', 'img/home-4.jpg', 'img/home-5.jpg',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
-  'fonts/lilita-one-latin.woff2', 'fonts/lilita-one-latin-ext.woff2', 'fonts/rajdhani-500.woff2', 'fonts/rajdhani-600.woff2', 'fonts/rajdhani-700.woff2',
-  'js/arsenal-w1.js', 'js/g3d/fx-w1.js', 'js/champion-monk.js', 'js/arsenal-monk.js', 'js/g3d/models-hero-monk.js', 'js/g3d/fx-monk.js',
+  'fonts/lilita-one-latin.woff2', 'fonts/lilita-one-latin-ext.woff2', 'fonts/fredoka.woff2', 'fonts/nunito.woff2',
+  'js/arsenal-w1.js', 'js/g3d/fx-w1.js', 'js/champion-monk.js', 'js/support.js', 'js/arsenal-monk.js', 'js/g3d/models-hero-monk.js', 'js/g3d/fx-monk.js',
 ];
 
 self.addEventListener('install', e => {

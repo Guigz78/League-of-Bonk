@@ -2,11 +2,11 @@
   "appId": "com.guigz78.leagueofbonk",
   "appName": "League of Bonk",
   "webDir": "www",
-  "backgroundColor": "#0a0d14",
+  "backgroundColor": "#331e2b",
   "ios": {
     "contentInset": "never",
     "scrollEnabled": false,
-    "backgroundColor": "#0a0d14",
+    "backgroundColor": "#331e2b",
     "allowsLinkPreview": false
   }
 }

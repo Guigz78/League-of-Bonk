@@ -10,6 +10,7 @@ import { cloud } from './cloud.js';
 import { achList, titleName } from './season.js';
 import { titleSheet } from './season-ui.js';
 import { totalStars } from './story.js';
+import { supportSheet, supportLabel, shareGame, tipLink } from './support.js';
 import { APP_VERSION, afterSheet, boot, home, inBattle } from './game.js';
 
 export async function settings() {
@@ -31,7 +32,14 @@ export async function settings() {
     title: 'Options',
     cls: 'settings-modal',
     body: `<div id="${wrapId}">
-      <h4 class="first">Jeu</h4>
+      <h4 class="first">Son</h4>
+      <div class="set-list">
+        ${row('sound', 'Effets sonores', '', sw('sSound', S.sound))}
+        ${row('music', 'Musique', '', sw('sMus', S.music !== false))}
+        ${row('sound', 'Voix des personnages', 'Dialogues de l\'histoire et commentaires de Pompon', sw('sVoice', S.voice !== false))}
+        ${row('vibrate', 'Vibrations', '', sw('sVib', S.vibrate))}
+      </div>
+      <h4>Jeu</h4>
       <div class="set-list">
         ${row('shake', 'Tremblements de l\'écran', '', seg('shake', [[0, 'Aucun'], [1, 'Faibles'], [2, 'Normaux']]), true)}
         ${row('numbers', 'Chiffres de dégâts', '', seg('numbers', [['all', 'Tous'], ['crit', 'Critiques'], ['none', 'Aucun']]), true)}
@@ -40,15 +48,9 @@ export async function settings() {
         ${row('hand', 'Mode gaucher', 'Bouton d\'ultime à gauche', sw('sLefty', S.lefty))}
         ${row('cube', 'Graphismes', 'Léger : plus fluide sur les vieux iPhone (image moins fine, moins d\'effets)', seg('quality', [['auto', 'Auto'], ['lite', 'Léger']]), true)}
       </div>
-      <h4>Son</h4>
-      <div class="set-list">
-        ${row('sound', 'Effets sonores', '', sw('sSound', S.sound))}
-        ${row('music', 'Musique', '', sw('sMus', S.music !== false))}
-        ${row('sound', 'Voix des personnages', 'Dialogues de l\'histoire et commentaires de Pompon', sw('sVoice', S.voice !== false))}
-        ${row('vibrate', 'Vibrations', '', sw('sVib', S.vibrate))}
-      </div>
       <h4>Compte</h4>
       <button class="set-row set-link" data-v="account">${u?.avatar ? `<img class="avatar" src="${esc(u.avatar)}" alt="" referrerpolicy="no-referrer">` : iconImg('user', 20)}<span class="set-l">${u ? esc(u.name || u.email) : 'Non connecté'}<small>${u ? esc(statusTxt || 'Sauvegarde en ligne') : 'Sauvegarde en ligne, profil, statistiques'}</small></span><i class="set-go">›</i></button>
+      <button class="set-row set-link" data-v="support">${iconImg('heart', 20)}<span class="set-l">${supportLabel()}<small>${tipLink() ? 'Faire un don ou partager le jeu' : 'Envoyer le lien à un ami'}</small></span><i>›</i></button>
       <h4 class="web-only">Installer sur iPhone</h4>
       <p class="muted set-note web-only">Dans Safari, touchez <b>Partager</b> puis <b>« Sur l'écran d'accueil »</b>. Le jeu s'ouvrira en plein écran et fonctionnera hors connexion.</p>
       <div class="danger-zone">
@@ -73,6 +75,7 @@ export async function settings() {
     }
     const b = e.target.closest('[data-v]');
     if (!b) return;
+    if (b.dataset.v === 'support' && !tipLink()) { shareGame(); return; }
     action = b.dataset.v;
     wrap.closest('.modal-wrap').querySelector('.modal-btns .btn').click();
   });
@@ -89,6 +92,7 @@ export async function settings() {
   if (mOn !== S.music) { S.music = mOn; if (!mOn) stopMusic(); }
   persist({ touch: false });
   if (action === 'account') return accountSheet();
+  if (action === 'support') await supportSheet();
   if (action === 'reset') {
     const ok = await modal({ title: 'Tout effacer ?', body: '<p>Votre or, vos objets, familiers et zones débloquées seront <b>définitivement</b> supprimés de cet appareil' + (u ? ' et de votre compte' : '') + '.</p>', buttons: [{ label: 'Annuler', cls: 'ghost', value: false }, { label: 'Tout effacer', cls: 'danger', value: true }] });
     if (ok) { resetSave(); boot(); }
@@ -105,7 +109,7 @@ export function loginStrip() {
   if (!cloud.available || cloud.user || !save.stats.runs || stripHidden()) return '';
   return `<div class="login-strip">
     <span class="ls-ic">☁️</span>
-    <span class="ls-t"><b>Sauvegarde en ligne</b><small>Gardez votre progression</small></span>
+    <span class="ls-t"><b>Sauvegarde en ligne</b><small>Gardez votre partie</small></span>
     <button class="ls-btn g" data-act="signGoogle" aria-label="Se connecter avec Google">${G_LOGO}<span>Google</span></button>
     <button class="ls-btn m" data-act="signIn" aria-label="Se connecter par e-mail">✉️</button>
     <button class="ls-x" data-act="hideStrip" aria-label="Plus tard">×</button>

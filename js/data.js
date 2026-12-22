@@ -576,7 +576,7 @@ export const BOOSTS = {
   fortune: { name: 'Bourse de fortune', icon: 'gold', desc: '+40 % d\'or et +30 % de rayon de ramassage', price: 100 },
   egide:   { name: 'Égide', icon: 'shield', desc: 'Bloque les 3 premiers coups reçus', price: 140 },
   depart:  { name: 'Départ éclair', icon: 'star', desc: 'Commence la partie au niveau 4', price: 180 },
-  phenix:  { name: 'Plume de phénix', icon: 'heart', desc: 'Revient une fois à la vie, sans publicité', price: 250 },
+  phenix:  { name: 'Plume de phénix', icon: 'heart', desc: 'Vous ramène à la vie une fois, tout seul', price: 250 },
   trefle:  { name: 'Trèfle à quatre feuilles', icon: 'crown', desc: 'Les coffres de butin trouvés sont de meilleure qualité', price: 160 },
   sang:    { name: 'Fiole de sang', icon: 'lifesteal', desc: '+8 % de vol de vie pendant la partie', price: 140 },
 };

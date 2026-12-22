@@ -1,6 +1,6 @@
 <!doctype html><html><head><meta charset="utf-8">
 <style>
-@font-face { font-family: 'Rajdhani'; font-weight: 700; src: url(../fonts/rajdhani-700.woff2) format('woff2'); }
+@font-face { font-family: 'Fredoka'; font-weight: 300 700; src: url(../fonts/fredoka.woff2) format('woff2'); }
 body { margin: 0; background: #000; }
 </style></head><body>
 <canvas id="c"></canvas>
@@ -14,7 +14,7 @@ import { lights } from '../js/g3d/portraits.js';
 const q = new URLSearchParams(location.search), S = +q.get('s') || 1024, splash = q.get('mode') === 'splash';
 const c = document.getElementById('c'); c.width = c.height = S;
 const g = c.getContext('2d');
-await document.fonts.load('700 100px Rajdhani');
+await document.fonts.load('700 100px Fredoka');
 
 // fond : nuit bleu marine, halo doré derrière le héros, rayons discrets
 const bg = g.createRadialGradient(S / 2, S * 0.46, S * 0.04, S / 2, S * 0.5, S * 0.78);
@@ -51,10 +51,10 @@ r.render(scene, cam);
 g.fillStyle = 'rgba(0,0,0,.4)'; g.beginPath(); g.ellipse(S / 2, S / 2 + H * 0.44, W * 0.26, W * 0.05, 0, 0, PI * 2); g.fill();
 g.drawImage(r.domElement, (S - W) / 2, S / 2 - H * 0.5 + (splash ? 0 : S * 0.06), W, H);
 
-// « BONK! » : Rajdhani gras, doré, contour sombre, légèrement penché
+// « BONK! » : Fredoka gras, doré, contour sombre, légèrement penché
 if (!splash) {
   g.save(); g.translate(S * 0.5, S * 0.17); g.rotate(-0.06);
-  g.font = `700 ${Math.round(S * 0.2)}px Rajdhani`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = `700 ${Math.round(S * 0.2)}px Fredoka`; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.lineJoin = 'round'; g.lineWidth = S * 0.03; g.strokeStyle = '#0a0d14'; g.strokeText('BONK!', 0, 0);
   const gold = g.createLinearGradient(0, -S * 0.08, 0, S * 0.08);
   gold.addColorStop(0, '#ffe58a'); gold.addColorStop(1, '#f5a800');

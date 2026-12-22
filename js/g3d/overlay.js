@@ -12,17 +12,17 @@ const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const rand = (a, b) => a + Math.random() * (b - a);
 const FONT = 'ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif';
 const INK = '#14081e';
-// couleurs du système de design (interface carrée et sobre) : fond, filets, accent ambre, cyan
-const BG = 'rgba(10,13,20,.86)', LINE = 'rgba(255,255,255,.16)', ACC = '#f5b400', CY = '#3fd0ff';
+// couleurs du système de design (interface chaleureuse) : fond, filets, accent miel, turquoise
+const BG = 'rgba(61,34,48,.88)', LINE = 'rgba(255,224,196,.22)', ACC = '#ffbd2e', CY = '#67d9d6';
 let LILITA = false;
-const tf = (px, w = 900) => (LILITA ? `700 ${Math.round(px * 1.12)}px 'Rajdhani', ${FONT}` : `${w} ${px}px ${FONT}`);
+const tf = (px, w = 900) => (LILITA ? `700 ${Math.round(px * 1.04)}px 'Fredoka', ${FONT}` : `${w} ${px}px ${FONT}`);
 try {
   const f = document.fonts;
   if (f) {
-    if (f.check("700 16px 'Rajdhani'")) LILITA = true;
-    f.load("700 16px 'Rajdhani'").then(l => {
+    if (f.check("700 16px 'Fredoka'")) LILITA = true;
+    f.load("700 16px 'Fredoka'").then(l => {
       if (l.length) LILITA = true;
-      else if (typeof FontFace === 'function') { const ff = new FontFace('Rajdhani', 'url(fonts/rajdhani-700.woff2)', { weight: '700' }); ff.load().then(x => { f.add(x); LILITA = true; }).catch(() => {}); }
+      else if (typeof FontFace === 'function') { const ff = new FontFace('Fredoka', 'url(fonts/fredoka.woff2)', { weight: '300 700' }); ff.load().then(x => { f.add(x); LILITA = true; }).catch(() => {}); }
     }).catch(() => {});
   }
 } catch (e) { /* police du système */ }
@@ -146,7 +146,7 @@ export class Overlay {
       const ok = run.gold >= run.chestCost;
       g.font = tf(13);
       const txt = `${run.chestCost} OR`, w = g.measureText(txt).width + 16;
-      panel(g, x - w / 2, y - 10, w, 20, 'rgba(10,13,20,.88)', ok ? 'rgba(245,180,0,.7)' : 'rgba(255,77,94,.6)', 5);
+      panel(g, x - w / 2, y - 10, w, 20, 'rgba(52,28,40,.88)', ok ? 'rgba(255,189,46,.7)' : 'rgba(255,77,94,.6)', 5);
       g.fillStyle = ok ? ACC : '#ff8a96'; g.fillText(txt, x, y + 1);
     }
     // chiffres de dégâts (les coups rapprochés sur un même monstre s'additionnent) : gros, blancs, cernés de noir
@@ -275,7 +275,7 @@ export class Overlay {
     g.save(); g.translate(x, y); g.scale(s, s);
     g.lineJoin = 'miter';
     g.beginPath(); g.moveTo(0, 14); g.lineTo(-10, 2); g.lineTo(10, 2); g.closePath();
-    g.lineWidth = 3; g.strokeStyle = 'rgba(6,8,13,.85)'; g.stroke(); g.fillStyle = c2; g.fill();
+    g.lineWidth = 3; g.strokeStyle = 'rgba(30,12,22,.85)'; g.stroke(); g.fillStyle = c2; g.fill();
     g.font = tf(14); g.textAlign = 'center'; g.textBaseline = 'middle';
     const w = g.measureText(label).width + 22;
     panel(g, -w / 2, -26, w, 22, BG, LINE, 6);
@@ -298,7 +298,7 @@ export class Overlay {
         const [x, y, ok] = this.gfx.ws(o.x, o.y, 120);
         if (ok && x > 16 && x < vw - 16 && y > top - 40 && y < vh - 30) {
           const w = 70, k = Math.max(0, o.hp / o.max), hit = o.hitT > 0;
-          g.fillStyle = 'rgba(6,8,13,.85)'; g.fillRect(x - w / 2 - 2, y - 7, w + 4, 12);
+          g.fillStyle = 'rgba(30,12,22,.85)'; g.fillRect(x - w / 2 - 2, y - 7, w + 4, 12);
           g.fillStyle = hit ? '#ff4a4a' : k < 0.35 ? '#ff7a3a' : '#ffd54a'; g.fillRect(x - w / 2, y - 5, w * k, 8);
           g.font = tf(11); g.textAlign = 'center'; g.textBaseline = 'bottom'; g.fillStyle = '#fff'; g.fillText(`${M.icon} ${Math.ceil(o.hp)} %`, x, y - 9);
         } else off.push(o);
@@ -322,7 +322,7 @@ export class Overlay {
       g.save(); g.translate(ex, ey);
       g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.45; g.drawImage(glowTex('#ffcf40'), -30, -30, 60, 60);
       g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
-      g.rotate(a); g.fillStyle = 'rgba(6,8,13,.9)'; g.beginPath(); g.moveTo(S * 0.5 + 13, 0); g.lineTo(S * 0.5 - 1, -9); g.lineTo(S * 0.5 - 1, 9); g.closePath(); g.fill();
+      g.rotate(a); g.fillStyle = 'rgba(30,12,22,.9)'; g.beginPath(); g.moveTo(S * 0.5 + 13, 0); g.lineTo(S * 0.5 - 1, -9); g.lineTo(S * 0.5 - 1, 9); g.closePath(); g.fill();
       g.fillStyle = '#ffcf40'; g.beginPath(); g.moveTo(S * 0.5 + 9, 0); g.lineTo(S * 0.5 + 1, -5.5); g.lineTo(S * 0.5 + 1, 5.5); g.closePath(); g.fill();
       g.rotate(-a); g.drawImage(ic, -S / 2, -S / 2, S, S);
       g.restore();
@@ -382,13 +382,13 @@ export class Overlay {
     for (const [o, c, size, ic] of shown) {
       const a = dirTo(o), [ax0, ay0] = toEdge(a), b = Math.sin(t * 6) * 2;
       g.save(); g.translate(ax0 - Math.cos(a) * b, ay0 - Math.sin(a) * b); g.rotate(a);
-      g.fillStyle = 'rgba(6,8,13,.85)'; g.beginPath(); g.moveTo(size + 3.5, 0); g.lineTo(-size * 0.7 - 2.5, -size * 0.8 - 2.5); g.lineTo(-size * 0.7 - 2.5, size * 0.8 + 2.5); g.closePath(); g.fill();
+      g.fillStyle = 'rgba(30,12,22,.85)'; g.beginPath(); g.moveTo(size + 3.5, 0); g.lineTo(-size * 0.7 - 2.5, -size * 0.8 - 2.5); g.lineTo(-size * 0.7 - 2.5, size * 0.8 + 2.5); g.closePath(); g.fill();
       g.fillStyle = c; g.beginPath(); g.moveTo(size, 0); g.lineTo(-size * 0.7, -size * 0.8); g.lineTo(-size * 0.7, size * 0.8); g.closePath(); g.fill();
       g.restore();
       // pictogramme posé juste derrière la flèche (vers le centre de l'écran)
       if (ic && (ic instanceof HTMLCanvasElement || (ic.complete && ic.naturalWidth))) {
         const S = 18, ix = ax0 - Math.cos(a) * (size + 16), iy = ay0 - Math.sin(a) * (size + 16);
-        g.fillStyle = 'rgba(6,8,13,.78)'; g.fillRect(ix - S / 2 - 3, iy - S / 2 - 3, S + 6, S + 6);
+        g.fillStyle = 'rgba(30,12,22,.78)'; g.fillRect(ix - S / 2 - 3, iy - S / 2 - 3, S + 6, S + 6);
         g.drawImage(ic, ix - S / 2, iy - S / 2, S, S);
       }
     }
@@ -420,7 +420,7 @@ export class Overlay {
       g.save(); g.translate(ex, ey);
       g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 + Math.sin(t * 7) * 0.2; g.drawImage(glowTex(c1), -42, -42, 84, 84);
       g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
-      g.rotate(a); g.fillStyle = 'rgba(6,8,13,.9)'; g.beginPath(); g.moveTo(S * 0.5 + 15, 0); g.lineTo(S * 0.5 - 1, -10); g.lineTo(S * 0.5 - 1, 10); g.closePath(); g.fill();
+      g.rotate(a); g.fillStyle = 'rgba(30,12,22,.9)'; g.beginPath(); g.moveTo(S * 0.5 + 15, 0); g.lineTo(S * 0.5 - 1, -10); g.lineTo(S * 0.5 - 1, 10); g.closePath(); g.fill();
       g.fillStyle = c2; g.beginPath(); g.moveTo(S * 0.5 + 11, 0); g.lineTo(S * 0.5 + 1, -6.5); g.lineTo(S * 0.5 + 1, 6.5); g.closePath(); g.fill();
       g.rotate(-a); g.drawImage(emoji(BOSS_EMO), -S / 2, -S / 2, S, S);
       g.restore();
@@ -430,7 +430,7 @@ export class Overlay {
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
     // flèche pleine à arêtes vives, liseré sombre, bande claire au centre (lisible sur tous les sols)
     const ar = new Path2D(); ar.moveTo(26, 0); ar.lineTo(2, -22); ar.lineTo(2, -10); ar.lineTo(-18, -10); ar.lineTo(-18, 10); ar.lineTo(2, 10); ar.lineTo(2, 22); ar.closePath();
-    g.lineJoin = 'miter'; g.strokeStyle = 'rgba(6,8,13,.9)'; g.lineWidth = 5; g.stroke(ar);
+    g.lineJoin = 'miter'; g.strokeStyle = 'rgba(30,12,22,.9)'; g.lineWidth = 5; g.stroke(ar);
     g.fillStyle = c1; g.fill(ar);
     g.fillStyle = c2; g.beginPath(); g.moveTo(20, 0); g.lineTo(6, -13); g.lineTo(6, -4); g.lineTo(-14, -4); g.lineTo(-14, 4); g.lineTo(6, 4); g.lineTo(6, 13); g.closePath(); g.fill();
     g.restore();
@@ -453,7 +453,7 @@ export class Overlay {
     const mp = (x, y) => [cx + (x - p.x) / range * R, cy + (y - p.y) / range * R];
     // mini-carte carrée : fond sombre, filet d'un pixel, coins en équerre
     g.save();
-    g.fillStyle = 'rgba(10,13,20,.72)'; g.fillRect(cx - R, cy - R, R * 2, R * 2);
+    g.fillStyle = 'rgba(52,28,40,.72)'; g.fillRect(cx - R, cy - R, R * 2, R * 2);
     g.strokeStyle = LINE; g.lineWidth = 1; g.strokeRect(cx - R + 0.5, cy - R + 0.5, R * 2 - 1, R * 2 - 1);
     g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1.5; g.beginPath();
     for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const x0 = cx + sx * R, y0 = cy + sy * R; g.moveTo(x0, y0 - sy * 7); g.lineTo(x0, y0); g.lineTo(x0 - sx * 7, y0); }
@@ -544,7 +544,7 @@ function rr(g, x, y, w, h, r) {
 }
 // barre fine et carrée (vie du héros, des élites) : fond sombre, remplissage plein, reflet d'un pixel
 function rbar(g, x, y, w, h, k, c) {
-  g.fillStyle = 'rgba(6,8,13,.82)'; g.fillRect(x - 1.5, y - 1.5, w + 3, h + 3);
+  g.fillStyle = 'rgba(30,12,22,.82)'; g.fillRect(x - 1.5, y - 1.5, w + 3, h + 3);
   if (k > 0) { g.fillStyle = c; g.fillRect(x, y, w * k, h); g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(x, y, w * k, 1); }
 }
 // panneau à angles coupés (haut gauche, bas droit) avec filet d'un pixel, comme l'interface

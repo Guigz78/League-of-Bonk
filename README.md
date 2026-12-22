@@ -10,7 +10,7 @@ Version web installable sur iPhone (PWA) : fonctionne **hors connexion**, sauveg
 - Votre champion évolue pendant la partie (niveaux 8 et 18), façon Pokémon. Explorez la carte : autels (bonus) et coffres (améliorations).
 - À chaque niveau : choisissez 1 amélioration parmi 3 (11 armes, 9 tomes, 5 niveaux chacun). Les élites lâchent des coffres.
 - 6 zones, 30 monstres, 5 boss, 6 familiers, équipement, boutique d'améliorations permanentes, succès, bestiaire.
-- À la mort : une pub permet de revivre une fois par partie.
+- À la mort : une deuxième chance par partie (offerte dans le navigateur ; une pub volontaire dans l'app si une régie est branchée).
 - Modes spéciaux (bouton Monde) : **défi de la semaine** (mêmes règles pour tout le monde, change le lundi : monde, difficulté, mission comme « Défendre la marmite », 2 malédictions ; récompense une fois par semaine) et **mode infini** (pas de boss, record par monde).
 - Options → Graphismes « Léger » pour les vieux iPhone.
 - Jeu équitable et lisible : les monstres n'attaquent que s'ils sont à l'écran, nombre de tireurs simultanés plafonné, le décor devant le héros s'efface, les bandeaux restent sous le chrono, la foule recule quand on prend un coup.
@@ -31,7 +31,8 @@ python3 -m http.server 8000
 - `js/save.js` : sauvegarde locale et statistiques
 - `js/cloud.js` + `js/config.js` : compte Google et synchronisation (Supabase)
 - `js/pixel.js`, `js/art.js` : pixel art (héros dessinés, monstres générés)
-- `js/ads.js` : pub récompensée (simulée dans le navigateur, AdMob une fois emballé en app)
+- `js/ads.js` : pub récompensée de l'app (AdMob, à brancher) ; rien dans le navigateur
+- `js/support.js` : partager le jeu et faire un don (lien `SUPPORT_URL` dans `js/config.js`, caché dans l'app iPhone)
 - `sw.js` : fonctionnement hors ligne (`node tools/check-sw.mjs` vérifie que la liste des fichiers en cache est complète)
 
 ## Compte (synchronisation)
