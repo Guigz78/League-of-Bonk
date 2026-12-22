@@ -50,7 +50,7 @@ simulées, choix entre deux sauvegardes), forge, coffres et options, défi de la
 jusqu'au giga boss.
 - Musiques et bruitages : `python3 tools/music/compose.py [morceau]` et `python3 tools/music/sfx.py` (instruments MuseScore
   General, licence MIT ; paquets : `fluidsynth musescore-general-soundfont ffmpeg`). Si un son change, augmenter `MEDIA_V`
-  dans `js/audio.js` et le numéro du cache `MEDIA` dans `sw.js`.
+  dans `js/audio.js` (sinon les appareils gardent l'ancien).
 - Décors de l'accueil : `node tools/make-backdrops.mjs` (à relancer si le décor des mondes change).
 - Image complète (ombres, halo) dans un navigateur sans carte graphique : ajouter `?hq` à l'adresse.
 - `node tests/run.mjs` : tout (~20 à 40 min) ; `node tests/run.mjs --rapide` : les tests courts (~2 min) ;
