@@ -32,6 +32,14 @@ console.log('boss : bandes de cinéma', R.bars, '| caméra rapprochée', R.zoom)
 await p.waitForTimeout(200); await p.screenshot({ path: `${OUT}/02-boss.png` });
 const L = await p.evaluate(() => { const g = window.__lobRun.gfx, gl = g.renderer.getContext(); g.setLite(true); g.render(0.016); const a = !g.full && !g.post && !g.renderer.shadowMap.enabled; g.setLite(false); g.render(0.016); return { a, b: g.full && !!g.post, e: gl.getError() }; });
 console.log('mode léger : direct', L.a, '| retour complet', L.b);
+// qualité automatique, avec des durées d'image simulées : un téléphone bridé à 30 images/s (économie d'énergie) garde la belle
+// image ; un appareil vraiment lent passe en mode léger et n'en ressort pas aussitôt
+const Q = await p.evaluate(() => {
+  const g = window.__lobRun.gfx, go = (ms, s) => { let n = 0; for (let t = 0; t < s; t += ms / 1000) { const a = g.lite; g.perf(ms / 1000); if (g.lite !== a) n++; } return n; };
+  g.renderer.render = () => {}; go(33.3, 40); const cap = !g.lite && g.quality > 0.8; go(33.3, 60); const stay = !g.lite;
+  go(16.6, 5); go(55, 60); const slow = g.lite, flips = go(16.6, 60); return { cap, stay, slow, flips, saved: localStorage.getItem('lob-q') };
+});
+console.log('30 images/s bridées : image complète gardée', Q.cap && Q.stay, '| appareil lent : léger', Q.slow, '| allers-retours', Q.flips, '| niveau gardé', Q.saved);
 console.log('erreurs WebGL :', [R.e1, R.e2, L.e].filter(Boolean).length);
 console.log(errs.length ? errs.join('\n') : 'no errors');
 await b.close();

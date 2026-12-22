@@ -35,7 +35,14 @@ const QSTEPS = [1, 0.85, 0.72, 0.6]; // paliers de résolution de la 3D
 let qLevel = 0, qLite = false;       // gardés d'un monde à l'autre (run.nextWorld recrée le rendu), et d'une séance à l'autre :
 const Q_KEY = 'lob-q';               // un appareil qui a peiné repart au bon niveau au lieu de saccader à chaque lancement
 try { const q = +localStorage.getItem(Q_KEY) || 0; qLevel = Math.min(q, QSTEPS.length - 1); qLite = q >= QSTEPS.length; } catch (e) { /* stockage bloqué */ }
-const keepQ = () => { if (litePref() || soft) return; try { localStorage.setItem(Q_KEY, qLite ? QSTEPS.length : qLevel); } catch (e) { /* tant pis */ } };
+// paliers qui ont ramé : heure du dernier échec et attente avant de réessayer (doublée à chaque échec) ; n° QSTEPS.length = image complète
+const badAt = [], waitQ = [], clock = () => performance.now() / 1000;
+const failed = q => { waitQ[q] = Math.min(1200, (waitQ[q] || (q === QSTEPS.length ? 120 : 22)) * 2); badAt[q] = clock(); };
+const canTry = q => badAt[q] === undefined || clock() - badAt[q] > waitQ[q];
+if (qLite) failed(QSTEPS.length);
+// affichage bridé à 30 images/s par le téléphone (mode économie d'énergie) : baisser la qualité n'y change rien
+let cap30 = false;
+const keepQ = () => { if (litePref() || soft || cap30) return; try { localStorage.setItem(Q_KEY, qLite ? QSTEPS.length : qLevel); } catch (e) { /* tant pis */ } };
 // réglage « Graphismes : léger » (Options) : on part du palier LITE_Q en mode allégé et on n'en remonte jamais
 const LITE_Q = 2, litePref = () => save.settings?.quality === 'lite';
 // rendu logiciel (navigateur sans carte graphique, tests automatiques) : mode allégé d'office ; « ?hq » force l'image complète
@@ -53,7 +60,7 @@ export class Gfx {
     this.cv = canvas;
     this.t = 0; this.dt = 0;
     if (litePref()) { qLevel = Math.max(qLevel, LITE_Q); qLite = true; }
-    this.quality = QSTEPS[qLevel]; this.frameMs = 16; this.slowT = 0; this.fastT = 0; this.badT = []; this.lite = false;
+    this.quality = QSTEPS[qLevel]; this.frameMs = 16; this.slowT = 0; this.fastT = 0; this.lite = false;
     // toile WebGL sous la toile 2D (qui garde les entrées et l'interface dessinée)
     const c3 = this.c3 = document.createElement('canvas');
     c3.className = 'cv3d';
@@ -149,22 +156,25 @@ export class Gfx {
   perf(dt) {
     if (!dt || dt > 0.25) return; // à-coup isolé (onglet en arrière-plan…) : ignoré
     this.frameMs += (dt * 1000 - this.frameMs) * 0.05;
-    const n = QSTEPS.length;
-    if (this.frameMs > 24) {
+    const n = QSTEPS.length, step = q => { qLevel = q; this.quality = QSTEPS[q]; this.resize(); };
+    if (this.frameMs > (cap30 ? 40 : 24)) {
       this.slowT += dt; this.fastT = 0;
       if (this.slowT > 2.5) {
-        this.slowT = 0; this.frameMs = 18;
-        this.badT[qLevel] = this.t;
-        if (qLevel < n - 1) { qLevel++; this.quality = QSTEPS[qLevel]; this.resize(); } else if (!this.lite) this.setLite(true);
+        const ms = this.frameMs; this.slowT = 0; this.frameMs = cap30 ? 33 : 18;
+        if (this.lite) {
+          // tout est déjà au plus bas et on reste calé pile sur 30 images/s : c'est le téléphone qui bride, on rend la belle image
+          if (!cap30 && !litePref() && !soft && ms > 31 && ms < 36) { cap30 = true; this.frameMs = 33; qLevel = 1; this.quality = QSTEPS[1]; this.setLite(false); }
+          return;
+        }
+        if (qLevel < n - 1) { failed(qLevel); step(qLevel + 1); } else { failed(n); this.setLite(true); }
         keepQ();
       }
     } else if (this.frameMs < 17.5) {
-      this.slowT = 0; this.fastT += dt;
+      this.slowT = 0; this.fastT += dt; cap30 = false;
       if (this.fastT > 8) {
         this.fastT = 0;
-        if (litePref()) return; // graphismes légers : on reste bas
-        if (this.lite) this.setLite(false);
-        else if (qLevel > 0 && this.t - (this.badT[qLevel - 1] ?? -1e9) > 45) { qLevel--; this.quality = QSTEPS[qLevel]; this.resize(); }
+        if (litePref() || soft) return; // graphismes légers : on reste bas
+        if (this.lite) { if (!canTry(n)) return; this.setLite(false); } else if (qLevel > 0 && canTry(qLevel - 1)) step(qLevel - 1); else return;
         keepQ();
       }
     } else { this.slowT = 0; this.fastT = 0; }

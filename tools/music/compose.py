@@ -155,7 +155,12 @@ def render(name, song, loop=True):
             buses['P' if g == 'P' else 'M'] = buses.get('P' if g == 'P' else 'M', 0) + y
         for b, x in buses.items():
             x = comp(x)
-            if loop: a = int((L - MARGIN) * SR); x = x[a:a + int((L + 2 * MARGIN) * SR)]
+            if loop:
+                a = int((L - MARGIN) * SR); x = x[a:a + int((L + 2 * MARGIN) * SR)].copy()
+                # raccord sans clic : à partir de la fin de boucle, fondu (0,1 s) vers une copie exacte du début ; le jeu peut
+                # boucler n'importe où entre 0,1 et 0,5 s (certains décodeurs mp3 ajoutent un petit silence au début)
+                n = int(round(L * SR)); f = int(.1 * SR); k = np.linspace(0, np.pi / 2, f)[:, None]; m = len(x) - n
+                x[n:n + f] = x[n:n + f] * np.cos(k) + x[:f] * np.sin(k); x[n + f:] = x[f:m]
             f = os.path.join(OUT, name + ('-p' if b == 'P' else '') + '.mp3')
             info[b] = finish(x, f, -17.5 if b == 'M' else -19, mono=b == 'P', br='104k' if b == 'M' else '64k')
     print(name, 'boucle %.3f s' % L, {k: '%.1f dB, crête %.2f' % v for k, v in info.items()}, flush=True)

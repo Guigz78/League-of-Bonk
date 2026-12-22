@@ -33,7 +33,7 @@ const TESTS = [
     ok: [/en jeu : running zone0/, /page cachée : suspended \| après un bruit : suspended/, /retour : running zone0/, /après un calage : sons en cours ([0-9]|1[0-9])$/m, /no errors/] },
   { name: 'hors connexion', f: 'offline.mjs', rapide: true,
     ok: [/cache : lob-v\d+ : \d+ fichiers/, /réseau coupé : oui/, /accueil hors ligne : true \| jouer : true/, /partie hors ligne : true \| 3D : true/, /sons : complet true \| (\d+) fichiers \| attendus \1$/m, /musique hors ligne : zone\d \| bruitages true/, /no errors/] },
-  { name: 'image complète', f: 'hq.mjs', ok: [/image : complète true \| ombres true \| halo true/, /erreurs WebGL : 0/, /boss : bandes de cinéma true \| caméra rapprochée true/, /mode léger : direct true \| retour complet true/, /no errors/], bad: [/THREE\.WebGLProgram/], rapide: true },
+  { name: 'image complète', f: 'hq.mjs', ok: [/image : complète true \| ombres true \| halo true/, /erreurs WebGL : 0/, /boss : bandes de cinéma true \| caméra rapprochée true/, /mode léger : direct true \| retour complet true/, /image complète gardée true \| appareil lent : léger true \| allers-retours 0 \| niveau gardé 4/, /no errors/], bad: [/THREE\.WebGLProgram/], rapide: true },
   { name: 'défilement 13', f: 'screens-scroll.mjs', env: { VP: '13', SCROLL: '1' }, ok: [/défilement story-screen/], bad: [/BLOQUÉ/, / ERREUR /] },
   { name: 'défilement SE', f: 'screens-scroll.mjs', env: { VP: 'se', SCROLL: '1' }, ok: [/défilement story-screen/], bad: [/BLOQUÉ/, / ERREUR /] },
   { name: 'objets mythiques', f: 'mythic.mjs', env: { VP: '13' },

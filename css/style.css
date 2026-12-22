@@ -796,6 +796,9 @@ button.itile:active { transform: translateY(1px); }
 /* barre du boss : fine et large, sous la mini-carte */
 .hud.cr .bossbar { position: absolute; left: calc(var(--safe-l) + 12px); right: calc(var(--safe-r) + 12px); top: max(222px, calc(var(--safe-t) + 182px)); margin: 0; }
 .hud.cr .bossbar[hidden] { display: none; }
+/* la barre de vie arrive quand le bandeau du nom s'en va (même endroit de l'écran) */
+.hud.cr .bossbar:not(.giga) { animation: bossBarIn .4s 2.4s ease-out backwards; }
+@keyframes bossBarIn { from { opacity: 0; transform: translateY(-8px); } }
 .hud.cr .bossbar .bn { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; font: 700 14px/1 var(--fd); letter-spacing: .1em; text-transform: uppercase; color: var(--tx); text-shadow: var(--ts); }
 .hud.cr .bossbar .tag.boss { margin: 0; padding: 2px 5px; font-size: 10px; }
 .hud.cr .bossbar .hpbar { position: relative; height: 8px; border-radius: 0; background: rgba(8,11,18,.8); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); overflow: visible; }
@@ -2186,7 +2189,7 @@ button.itile:active { transform: translateY(1px); }
 /* JOUER et ses deux raccourcis */
 .home-cta { display: flex; flex-direction: column; gap: 8px; }
 .home-cta .play-cta { margin-top: 0; min-height: 76px; }
-.home-sub { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.home-sub { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
 .hs-btn { display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 8px 10px 8px 12px; text-align: left; background: var(--s1); border: 1px solid var(--ln2); border-radius: var(--rad); transition: transform .12s, background .15s; }
 .hs-btn:active { transform: translateY(1px); background: var(--s2); }
 .hs-btn img { width: 20px; height: 20px; flex: none; }
@@ -2214,6 +2217,7 @@ button.itile:active { transform: translateY(1px); }
 .wp-boss img.spr { width: 44px; height: 44px; filter: drop-shadow(0 2px 4px rgba(0,0,0,.6)); }
 .wp-boss img.ic { width: 18px; height: 18px; opacity: .6; }
 .world-modal .modal-body { max-height: 62vh; }
+@media (max-width: 340px) { .hs-btn { gap: 6px; padding: 6px 7px 6px 9px; } .hs-btn > img { width: 17px; height: 17px; } .hs-btn b { font-size: 13px; letter-spacing: .02em; } .hs-btn small { letter-spacing: .08em; } }
 /* succès (ouverts depuis l'accueil) */
 .tr-bar { margin-bottom: 12px; }
 .tr-bar .cs-title { flex: 1; }
