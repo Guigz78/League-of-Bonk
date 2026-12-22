@@ -6,7 +6,7 @@ import { save, persist, playerStats, upgradeCost, makeItem, makeBossItem, addIte
   canCraft, itemUpgradeCost, canUpgrade, upgradeItem, statsAt, salvageValue, salvageItem,
   buyBoost, cleanBoostSel, consumeBoosts, rarityIdx, canForgeMythic, checkPets } from './save.js';
 import { iconImg } from './art.js';
-import { heroURL, creatureURL, mountPreview, zoneBannerURL, homeBackdrop, supported } from './visuals.js';
+import { heroURL, creatureURL, mountPreview, zoneBannerURL, supported } from './visuals.js';
 import { rng } from './pixel.js';
 import { sfx, music, stopMusic, cacheMedia, MEDIA_V } from './audio.js';
 import { voiceFiles } from './voice.js';
@@ -137,16 +137,8 @@ export function home(t) {
   if (moved) $('#hubMain').classList.add('scr-in');
   bind($('.hub'), handlers);
   mountPreview($('.hc-3d'), save.cls, 0, tab === 'adventure' ? ZONES[playZone()].bg : null);
-  if (tab === 'adventure') showBackdrop();
   keepMedia();
   if (tab === 'adventure') seasonNotice(openPass);
-}
-// décor de l'accueil : le monde choisi, rendu en 3D une fois par monde puis gardé (apparaît en fondu)
-const bgSeen = {};
-function showBackdrop() {
-  const Z = ZONES[playZone()], put = (url, now) => { const el = $('.home-bg'); if (!el || !url || playZone() !== Z.id) return; el.style.backgroundImage = `url(${url})`; el.classList.add(now ? 'now' : 'on'); };
-  if (bgSeen[Z.id]) return put(bgSeen[Z.id], true);
-  setTimeout(() => { if ($('.home-bg')) homeBackdrop(Z).then(url => { bgSeen[Z.id] = url; put(url); }); }, 350);
 }
 // sons et voix gardés d'avance pour jouer sans réseau : une fois par version des sons, après un moment à l'accueil
 let mediaT = 0;
@@ -368,7 +360,7 @@ function adventureTab() {
         <span class="pc-txt"><b>Jouer</b><small>Chapitre 1 · ${esc(chapter(0).title)}</small></span><img class="px spr pc-boss" src="${bossOf(Z)}" alt=""></button>`
     : `<button class="play-cta" data-act="play"><span class="pc-ic">${iconImg('play', 22)}</span>
         <span class="pc-txt"><b>Jouer</b><small>${esc(Z.name)}</small>${boostsOn.length ? `<em class="pc-boosts">${boostsOn.map(id => iconImg(BOOSTS[id].icon, 14)).join('')} ${boostsOn.length} bonus utilisé${boostsOn.length > 1 ? 's' : ''}</em>` : ''}</span><img class="px spr pc-boss" src="${bossOf(Z)}" alt=""></button>`;
-  return `<section class="home"><div class="home-bg" aria-hidden="true"></div>
+  return `<section class="home"><div class="home-bg" style="background-image:url(img/home-${pz}.jpg)" aria-hidden="true"></div>
     ${loginStrip()}
     ${vet ? homeGoals(defisCount()) : ''}
     <button class="home-hero" data-act="changeClass" aria-label="Changer de champion">

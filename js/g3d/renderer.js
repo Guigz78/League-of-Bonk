@@ -13,7 +13,7 @@ import { PETS, GIGA_FORMS } from '../data.js';
 import * as SI from './stand-in.js';
 import { RIM } from './models-kit.js';
 import { Post } from './post.js';
-export { zoneBannerURL, homeBackdrop } from './world.js';
+export { zoneBannerURL } from './world.js';
 
 // personnages : js/g3d/models.js (agent des personnages) s'il est là, sinon les modèles provisoires
 let M = SI;

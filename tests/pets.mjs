@@ -62,7 +62,9 @@ for (const id of NEW) {
       frozen = Math.max(frozen, r.enemies.filter(e => !e.dead && e.freeze > 0).length);
     }
     // or ramassé : une pièce de 10 posée sur le héros
-    r.pickups.push({ type: 'gold', x: P.x, y: P.y, v: 10 }); const g1 = r.gold; for (let i = 0; i < 6; i++) r.update(1 / 30);
+    // (les pièces lâchées par les monstres tués au même moment sont retirées : elles fausseraient le compte)
+    const coin = { type: 'gold', x: P.x, y: P.y, v: 10 }; r.pickups.push(coin); const g1 = r.gold;
+    for (let i = 0; i < 6; i++) { r.pickups = r.pickups.filter(k => k.type !== 'gold' || k === coin); r.update(1 / 30); }
     // dégâts sur un élite (Gorgothin : +20 %)
     const e2 = r.addEnemy(r.zone.monsters[4], 4, { elite: true, x: P.x + 400, y: P.y + 400 }); e2.hp = e2.maxHp = 1e7;
     let sum = 0; const orig = Math.random; Math.random = () => 0.5; for (let i = 0; i < 20; i++) { const h = e2.hp; r.hitEnemy(e2, 100, { noCrit: true, quiet: true }); sum += h - e2.hp; } Math.random = orig; e2.dead = true;

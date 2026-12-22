@@ -11,8 +11,8 @@ await p.goto(U);
 await p.evaluate(async () => { localStorage.clear(); const S = await import('/js/save.js'), s = S.save; s.cls = 'mage'; s.tutorialDone = true; s.stats.runs = 3; s.unlockedZone = 2; s.zoneCleared = [true, true, false, false, false, false]; s.storyCh = { c1: 7 }; S.persist(); });
 await p.reload(); await p.waitForTimeout(1200);
 for (let i = 0; i < 4 && (await p.$('.modal-wrap')); i++) { await p.evaluate(() => document.querySelector('.modal-wrap .btn.ghost, .modal-wrap .btn')?.click()); await p.waitForTimeout(400); }
-await p.waitForSelector('.home-bg.on, .home-bg.now', { timeout: 25000 }).catch(() => errs.push('décor de l\'accueil absent'));
-await p.waitForTimeout(1300); await p.screenshot({ path: `${OUT}/01-accueil.png` });
+if (!(await p.evaluate(async () => { const m = /url\("?([^")]+)/.exec(getComputedStyle(document.querySelector('.home-bg')).backgroundImage), i = new Image(); i.src = m[1]; await i.decode(); return i.width > 500; }).catch(() => false))) errs.push('décor de l\'accueil absent');
+await p.waitForTimeout(500); await p.screenshot({ path: `${OUT}/01-accueil.png` });
 await p.evaluate(() => document.querySelector('[data-act=play]')?.click()); await p.waitForTimeout(700);
 await p.evaluate(() => document.querySelector('.modal .btn.primary')?.click());
 await p.waitForFunction(() => window.__lobRun?.gfx && !window.__lobRun.entering, null, { timeout: 25000 });

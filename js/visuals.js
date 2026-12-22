@@ -11,6 +11,4 @@ export function heroURL(...a) { return (supported() && V3.heroURL(...a)) || NONE
 export function creatureURL(...a) { return (supported() && V3.creatureURL(...a)) || NONE; }
 export function itemURL(...a) { return (supported() && V3.itemURL(...a)) || ''; } // '' : l'interface garde l'icône
 export function mountPreview(...a) { if (supported()) V3.mountPreview(...a); }
-// décor de l'accueil : promesse d'une adresse d'image (null si le rendu est impossible)
-export function homeBackdrop(...a) { return supported() ? V3.homeBackdrop(...a) : Promise.resolve(null); }
 export function zoneBannerURL(...a) { return (supported() && V3.zoneBannerURL(...a)) || NONE; }
