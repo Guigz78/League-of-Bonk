@@ -95,6 +95,7 @@ export class Pool {
     const m = this.mesh = new THREE.InstancedMesh(geo, mat, cap);
     m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     m.frustumCulled = false; m.count = 0; m.visible = false; m.renderOrder = order;
+    if (mat.isMeshLambertMaterial && !mat.transparent) m.castShadow = m.receiveShadow = true; // ombres portées (renderer.js)
     if (color) { m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3).fill(1), 3); m.instanceColor.setUsage(THREE.DynamicDrawUsage); }
     this.M = m.instanceMatrix.array; this.C = color ? m.instanceColor.array : null; this.A = alpha ? this.aA.array : null;
     this.cap = cap; this.n = 0; this.ownGeo = alpha;
@@ -301,7 +302,7 @@ export const TX = {
     h.addColorStop(0, 'rgba(255,255,255,0)'); h.addColorStop(0.3, 'rgba(255,255,255,.55)'); h.addColorStop(0.5, '#fff'); h.addColorStop(0.7, 'rgba(255,255,255,.55)'); h.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = h; g.fillRect(0, 0, 64, 128);
     g.globalCompositeOperation = 'destination-in';
-    const v = g.createLinearGradient(0, 0, 0, 128); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(0.55, 'rgba(0,0,0,.75)'); v.addColorStop(1, '#000');
+    const v = g.createLinearGradient(0, 0, 0, 128); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(0.55, 'rgba(0,0,0,.75)'); v.addColorStop(0.9, '#000'); v.addColorStop(1, 'rgba(0,0,0,0)');
     g.fillStyle = v; g.fillRect(0, 0, 64, 128);
   }),
   // trait lumineux (rayons, éclairs, traînées) : dégradé sur la largeur

@@ -20,3 +20,4 @@ export function speak(id, k) {
 }
 export function preload(list) { if (on()) preloadVoices(list.filter(([id, k]) => VOICES.has(file(id, k))).map(([id, k]) => path(file(id, k)))); }
 export const hush = () => stopVoice();
+export const voiceFiles = () => [...VOICES].map(path);

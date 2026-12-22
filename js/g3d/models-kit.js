@@ -270,7 +270,7 @@ const FCOLOR = `#include <color_fragment>
   diffuseColor.a *= vFx.w;
 }`;
 const FEMIS = `#include <emissivemap_fragment>
-totalEmissiveRadiance += diffuseColor.rgb * vGlow + vec3(0.95, 0.95, 0.9) * vFx.x * 0.6 + vec3(0.25, 0.02, 0.0) * vFx.z * 0.35;`;
+totalEmissiveRadiance += diffuseColor.rgb * vGlow + vec3(0.95, 0.95, 0.9) * vFx.x * 0.28 + vec3(0.25, 0.02, 0.0) * vFx.z * 0.35;`;
 const FRIM = `{
   float lobR = 1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0);
   outgoingLight *= 1.0 - uRimD * smoothstep(0.72, 0.97, lobR); // faces rasantes assombries : silhouette lisible sur sol clair
@@ -297,6 +297,15 @@ export function charMaterial({ anim = false, alphaHash = false, rim = 0.55, part
   return m;
 }
 
+// matériau d'ombre des monstres : la même animation de sommets que charMaterial, pour que l'ombre marche avec le corps
+export function charDepth(U) {
+  const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+  m.defines = { LOB_ANIM: '' };
+  m.onBeforeCompile = sh => { Object.assign(sh.uniforms, U); sh.vertexShader = sh.vertexShader.replace('#include <common>', VCOMMON0).replace('#include <begin_vertex>', VBEGIN); };
+  m.customProgramCacheKey = () => 'lobdepth1';
+  return m;
+}
+
 // ---------- Marionnette (héros, boss, familiers) ----------
 // os : { nom: [parent, x, y, z] } (pivots dans l'espace du modèle, au repos). Chaque os reçoit un maillage
 // fusionné de ses pièces (une seule géométrie par os, matériau partagé).
@@ -318,7 +327,7 @@ export class Rig {
       if (old) { this.b[n].remove(old); old.geometry.dispose(); delete this.mesh[n]; }
       if (!sh || !sh.count) continue;
       const me = new THREE.Mesh(sh.geometry(this.piv[n]), this.mat);
-      me.frustumCulled = false;
+      me.frustumCulled = false; me.castShadow = me.receiveShadow = true;
       this.b[n].add(me); this.mesh[n] = me;
     }
   }

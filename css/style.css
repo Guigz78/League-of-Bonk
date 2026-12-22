@@ -2152,7 +2152,16 @@ button.itile:active { transform: translateY(1px); }
 
 /* ===== Accueil sur un seul écran (r17) : objectifs en haut, champion au centre, JOUER sous le pouce ===== */
 .hub-main.is-home { padding: 0; display: flex; flex-direction: column; overflow: hidden; }
-.home { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 12px 16px 14px; }
+.home { position: relative; isolation: isolate; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 12px 16px 14px; overflow: hidden; }
+/* décor 3D du monde choisi, derrière le champion ; assombri en haut et en bas : textes et boutons restent lisibles */
+.home-bg { position: absolute; z-index: -2; inset: -3%; background: center 40% / cover no-repeat; opacity: 0; transform-origin: 50% 60%; }
+.home-bg.on { opacity: 1; transition: opacity 1.1s ease; }
+.home-bg.now { opacity: 1; }
+.home-bg.on, .home-bg.now { animation: homeDrift 26s ease-in-out infinite alternate; }
+@keyframes homeDrift { from { transform: scale(1) translate3d(-1%, 0, 0); } to { transform: scale(1.06) translate3d(1%, -.8%, 0); } }
+.home::before { content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(8,11,18,.72) 0%, rgba(8,11,18,.18) 26%, rgba(8,11,18,0) 45%, rgba(8,11,18,.5) 66%, rgba(8,11,18,.9) 82%, var(--bg) 100%); }
+.home .hh-id { text-shadow: 0 2px 10px rgba(0,0,0,.75), 0 0 3px rgba(0,0,0,.6); }
+@media (prefers-reduced-motion: reduce) { .home-bg.on, .home-bg.now { animation: none; } }
 /* objectifs : boutons carrés égaux, pastille rouge quand il y a quelque chose à prendre */
 .goals { display: flex; gap: 6px; }
 .goal { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 2px 7px; background: var(--s1); border: 1px solid var(--ln); border-radius: var(--rad); transition: transform .12s, background .15s; }
@@ -2164,7 +2173,7 @@ button.itile:active { transform: translateY(1px); }
 .goal .badge.count { position: absolute; top: -6px; right: -4px; left: auto; }
 /* champion : prend toute la place libre ; touche = changer */
 .home-hero { position: relative; flex: 1; min-height: 150px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 6px; }
-.home-hero::before { content: ''; position: absolute; left: 14%; right: 14%; bottom: 74px; height: 60px; background: radial-gradient(closest-side, rgba(63,208,255,.22), transparent); }
+.home-hero.flat::before { content: ''; position: absolute; left: 14%; right: 14%; bottom: 74px; height: 60px; background: radial-gradient(closest-side, rgba(63,208,255,.22), transparent); }
 .home-hero canvas.hc-3d { position: absolute; left: 0; right: 0; top: 0; bottom: 80px; width: 100%; height: calc(100% - 80px); display: block; }
 .home-hero .hc-pet { position: absolute; z-index: 2; right: 14%; bottom: 58px; width: 46px; height: 46px; }
 .hh-id { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 3px; }

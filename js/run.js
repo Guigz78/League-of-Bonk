@@ -25,7 +25,7 @@ import { specialDiff } from './modes.js'; // défi de la semaine : malédictions
 import { iconImg } from './art.js';
 import { rng } from './pixel.js';
 import { createGfx } from './visuals.js';
-import { sfx, buzz, music, stopMusic, duckMusic } from './audio.js';
+import { sfx, buzz, music, stopMusic, duckMusic, musicHeat } from './audio.js';
 import { mount, $, esc, fmt } from './ui.js';
 import { EXPE_LEVELS, GIGA } from './data.js';
 import { GIGA_METHODS } from './giga.js';
@@ -888,6 +888,7 @@ export class Run {
     const p = this.p;
     this.time += dt; this.runTime += dt;
     this.hitSfxT -= dt; this.msgT -= dt;
+    if ((this.moodT = (this.moodT || 0) - dt) <= 0) { this.moodT = 0.5; this.battleMood(); }
     if (this.comboT > 0 && (this.comboT -= dt) <= 0) this.endCombo(false);
     this.evoFlash = Math.max(0, this.evoFlash - dt);
     this.hurtFlash = Math.max(0, this.hurtFlash - dt);
@@ -1210,6 +1211,7 @@ export class Run {
     this.fx.push({ type: 'ring', x: A.x, y: A.y, r: A.R, life: 0.7, max: 0.7, color: '#ff4a3a' });
     this.shake = 14;
     sfx('summon'); sfx('boss'); music('boss'); buzz(80);
+    this.cine = B; this.cineT = 1.9; p.inv = Math.max(p.inv, 2); // caméra sur le boss et court ralenti (giga.js : cineSlow)
   }
 
   // ---------- Ennemis ----------
@@ -2331,7 +2333,7 @@ export class Run {
     if (fight > 0 && (!T.bossFast || fight < T.bossFast)) T.bossFast = Math.round(fight * 10) / 10;
     if (this.totems?.length && this.totems.every(t => t.used)) T.totemBoss = 1;
     this.arena = null;
-    this.celebT = 1.5; this.hitStop = 0;
+    this.celebT = 1.5; this.hitStop = 0; this.killcam = { x: e.x, y: e.y };
     this.fx.push({ type: 'ring', x: e.x, y: e.y, r: 520, life: 0.8, max: 0.8, color: '#ffe48a' });
     // l'onde de choc balaie les monstres autour de l'arène (le temps de rejoindre le portail)
     for (const o of this.enemies) if (!o.dead && o !== e && !o.elite && dist2(o, A) < (A.R + 260) ** 2) this.hitEnemy(o, 1e7, { quiet: true, noCrit: true });
@@ -2354,8 +2356,8 @@ export class Run {
     this.banner(`<small>${esc(e.def.name)} est vaincu !</small>${this.story ? 'Chapitre terminé : entrez dans le portail !' : lv >= EXPE_LEVELS ? 'Portail ouvert vers le niveau du giga boss !' : `Portail ouvert vers le niveau ${lv} !`}`, 2600, 'boss portal');
     this.shake = 16;
     p.inv = Math.max(p.inv, 1.5);
-    stopMusic(); sfx('win'); sfx('portal'); buzz(100);
-    setTimeout(() => { if (!this.over && this.portal && !this.entering) music('zone' + this.zone.id); }, 2200);
+    stopMusic(); sfx('victory'); sfx('portal'); buzz(100);
+    setTimeout(() => { if (!this.over && this.portal && !this.entering) music('zone' + this.zone.id); }, 5600);
   }
 
   // un blob se divise en 2 petits à sa mort
@@ -2722,6 +2724,13 @@ export class Run {
     this.banner(esc(ULTS[this.cls.ult].name), 900, 'ult');
   }
 
+  // intensité de la bataille → tambours de la musique : monstres proches, coups encaissés, boss
+  battleMood() {
+    const p = this.p; let n = 0;
+    for (const e of this.enemies) if (!e.dead && dist2(e, p) < 420 * 420) n += e.elite ? 6 : 1;
+    musicHeat(this.boss && !this.boss.dead ? clamp(1 - this.boss.hp / this.boss.maxHp, 0.2, 1) : clamp((n - 3) / 26 + (p.hp < p.maxHp * 0.35 ? 0.35 : 0) + (this.combo > 40 ? 0.15 : 0), 0, 1));
+  }
+
   // ---------- Fin ----------
   die() {
     if (this.over || this.dying) return;
@@ -2729,9 +2738,9 @@ export class Run {
     this.emit('die', { x: this.p.x, y: this.p.y });
     this.paused = true; this.joy = null; this.look = null;
     duckMusic(true);
-    sfx('lose'); buzz(80);
+    if (!this.phoenix) sfx('defeat'); buzz(80);
     // plume de phénix : on revient tout seul, une fois (la pub pour revivre reste possible ensuite)
-    if (this.phoenix) { this.phoenix = false; setTimeout(() => { if (!this.over) this.revive(true); }, 800); return; }
+    if (this.phoenix) { this.phoenix = false; sfx('hurt'); setTimeout(() => { if (!this.over) this.revive(true); }, 800); return; }
     setTimeout(() => this.onDefeat(!this.revived), 650);
   }
 

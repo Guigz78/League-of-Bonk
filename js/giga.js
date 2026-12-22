@@ -335,7 +335,7 @@ export const GIGA_METHODS = {
     if (this.totems?.length && this.totems.every(t => t.used)) T.totemBoss = 1;
     this.gigaWon = true;
     this.arena = null; this.cine = null; this.cineT = 0;
-    this.celebT = 3.6; this.celebK = 0.2; this.hitStop = 0; // long ralenti (frame)
+    this.killcam = { x: e.x, y: e.y, giga: true }; this.celebT = 3.6; this.celebK = 0.2; this.hitStop = 0; // long ralenti (frame)
     // ses troupes tombent avec lui
     for (const o of this.enemies) if (!o.dead && o !== e) this.hitEnemy(o, 1e7, { quiet: true, noCrit: true });
     this.eshots = []; this.bombs = []; this.waves = [];
@@ -357,7 +357,7 @@ export const GIGA_METHODS = {
     this.shake = 24;
     p.inv = Math.max(p.inv, 4);
     p.hp = p.maxHp;
-    stopMusic(); sfx('gigaWin'); buzz(220);
-    setTimeout(() => { if (!this.over && this.gigaWon) music('menu'); }, 4200);
+    stopMusic(); sfx('victory'); buzz(220);
+    setTimeout(() => { if (!this.over && this.gigaWon) music('menu'); }, 6500);
   },
 };

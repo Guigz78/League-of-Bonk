@@ -54,8 +54,11 @@ export class Fx {
     this.snow = mk(b => { b.add(G.ico(0.6, 1), '#ffffff', T(), 0.05); b.add(G.ico(0.35, 0), '#e0f0ff', T(0.25, 0.3, 0.1), 0.05); }, 40);
     this.crys = mk(b => { b.add(G.oct(1), '#bfeaff', T(0, 0, 0, 2.2, 0.8, 0.8), 0.15); b.add(G.oct(0.6), '#ffffff', T(0.5, 0, 0, 2, 0.6, 0.6)); }, 8, basic({ vertexColors: true, transparent: true, opacity: 0.92, depthWrite: true }));
     this.orb = mk(b => { b.add(G.ico(0.42, 1), '#f0e0ff', T(), 0.05); }, 24, basic({ vertexColors: true, transparent: false, depthWrite: true }));
-    this.eball = mk(b => { b.add(G.ico(0.5, 1), '#ff2a5a', T(), 0.04); }, 340, basic({ vertexColors: true, transparent: false, depthWrite: true }));
-    this.ecore = mk(b => { b.add(G.ico(0.3, 0), '#ffe0ea', T(-0.08, 0.12, 0.12)); }, 340, basic({ vertexColors: true, transparent: false, depthWrite: true }));
+    // tir ennemi : goutte de feu orientée dans le sens du vol, cernée de sombre (lisible sur tous les sols), cœur blanc brûlant
+    const drop = (b, k, c0, c1) => { b.add(G.ico(0.42 * k, 1), c0, T(), 0.05); b.add(G.cone(0.37 * k, 1.15 * k, 7), c1, T(-0.62 * k, 0, 0, 1, 1, 1, 0, 0, Math.PI / 2), 0.08); };
+    this.eball = mk(b => drop(b, 1, '#ff4a62', '#ff2a4e'), 340, basic({ vertexColors: true, transparent: false, depthWrite: true }));
+    this.ehull = mk(b => drop(b, 1.32, '#4a0618', '#4a0618'), 340, basic({ vertexColors: true, transparent: false, depthWrite: true, side: THREE.BackSide }));
+    this.ecore = mk(b => { b.add(G.ico(0.25, 1), '#fff4e0', T(0, 0.24, 0.17)); }, 340, basic({ vertexColors: true, transparent: false, depthWrite: true, color: new THREE.Color(1.7, 1.5, 1.3) }));
     this.shroom = mk(b => { b.add(G.cyl(0.18, 0.24, 0.45, 6), '#f4ead8', T(0, 0.22, 0)); b.add(G.sph(0.5, 7, 3), '#ffffff', T(0, 0.45, 0, 1, 0.75, 1), 0.04); for (let k = 0; k < 5; k++) { const a = k * 1.3; b.add(G.ico(0.08, 0), '#ffffff', T(Math.cos(a) * 0.32, 0.72, Math.sin(a) * 0.32)); } }, 60, lowpoly(), { color: true });
     this.rock = mk(b => { b.add(G.dode(0.8), '#5a3a2a', T(), 0.15, 0.18); b.add(G.dode(0.35), '#8a6a4a', T(-0.3, 0.45, 0.3), 0.1, 0.1); }, 30);
     this.mball = mk(b => { b.add(G.ico(0.45, 1), '#2a2a38', T(), 0.08); b.add(G.cyl(0.08, 0.08, 0.25, 5), '#8a6a3a', T(0, 0.48, 0)); }, 30);
@@ -72,7 +75,7 @@ export class Fx {
     // bulle de protection
     this.bubble = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 2), basic({ color: col('#a8d8ff'), blending: ADD, opacity: 0.25 }));
     this.bubble.visible = false; sc.add(this.bubble);
-    this.pools = [this.sh, this.dec, this.rg, this.ra, this.ln, this.gl, this.st, this.pf, this.bm, this.sk, this.ry, this.cu, this.cuB, this.arrow, this.dagger, this.boom, this.snow, this.crys, this.orb, this.eball, this.ecore, this.shroom, this.rock, this.mball, this.mnd, this.wave, this.shard];
+    this.pools = [this.sh, this.dec, this.rg, this.ra, this.ln, this.gl, this.st, this.pf, this.bm, this.sk, this.ry, this.cu, this.cuB, this.arrow, this.dagger, this.boom, this.snow, this.crys, this.orb, this.eball, this.ehull, this.ecore, this.shroom, this.rock, this.mball, this.mnd, this.wave, this.shard];
     // particules propres au rendu
     this.sparks = []; this.stars = []; this.puffs = []; this.debris = []; this.rings = []; this.pillars = []; this.bursts = []; this.bolts = []; this.rays = []; this.decals = []; this.teles = []; this.embers = [];
     this.halos = []; this.shards = []; this.orbPrev = []; this.evoW = {}; this.hitN = 0;
@@ -90,7 +93,9 @@ export class Fx {
   }
 
   // ---------- Petits outils ----------
-  shadow(x, y, w, a = 0.35, h = 0.06) { const i = this.sh.put(x * S, h, y * S, 0, w * S, 1, w * S * 0.82); this.sh.alpha(i, a); }
+  shadow(x, y, w, a = 0.35, h = 0.06) {
+    if (this.gfx.full) a *= 0.55; // les ombres portées font le reste
+    const i = this.sh.put(x * S, h, y * S, 0, w * S, 1, w * S * 0.82); this.sh.alpha(i, a); }
   // anneau au sol (px) : rayon R, couleur, opacité, épaisseur w (0..1), remplissage, arc, départ, tirets, vitesse, cœur blanc
   ringAt(x, y, R, c, a = 1, w = 0.12, fill = 0, arc = 1, a0 = 0, dash = 0, speed = 0, core = 0.6, add = false, h = 0.07) {
     (add ? this.ra : this.rg).ring(x * S, h, y * S, R * S, col(c), a, fill, w, arc, a0, dash, speed, core);
@@ -617,16 +622,16 @@ export class Fx {
         if (Math.random() < 0.6) this.stars.push({ x: s.x + rand(-20, 20), y: s.y + rand(-14, 14), z: 28 + rand(-10, 10), vx: -s.vx * 0.1, vy: -s.vy * 0.1, vz: 0, life: 0.4, max: 0.4, c: '#bfeaff', s: 1 });
       } else if (s.type === 'pet') { this.glow(s.x, s.y, 24, 16, '#c08aff', 1); this.glow(s.x, s.y, 24, 7, W, 1); }
     }
-    // tirs ennemis : boules rose vif à cœur blanc, halo et ombre (lisibles sur tous les sols)
+    // tirs ennemis : gouttes de feu à cœur blanc, traînée, halo et ombre
     for (const s of run.eshots) {
       const k = (s.r || 8) / 8 * (1 + Math.sin(t * 20 + s.x) * 0.08), y = Math.max(0.5, (s.z || 20) * S * 0.6);
-      // un peu plus gros et plus lumineux qu'avant (0,85 / 2,2) : on les voit venir même au milieu de la mêlée
-      this.eball.put(s.x * S, y, s.y * S, 0, k * 1.08);
-      this.ecore.put(s.x * S, y, s.y * S, 0, k * 1.08);
-      this.glow3(s.x * S, y, s.y * S, 2.9 * k, '#ff2a5a', 0.9);
-      this.shadow(s.x, s.y, 19 * k, 0.38);
-      const v = Math.hypot(s.vx, s.vy) || 1;
-      this.line(s.x * S, y, s.y * S, (s.x - s.vx / v * 22) * S, y, (s.y - s.vy / v * 22) * S, 0.35 * k, '#ff4a7a', 0.5);
+      const v = Math.hypot(s.vx, s.vy) || 1, ux = s.vx / v, uy = s.vy / v, an = -Math.atan2(uy, ux);
+      this.ehull.put(s.x * S, y, s.y * S, an, k * 1.15);
+      this.eball.put(s.x * S, y, s.y * S, an, k * 1.15);
+      this.ecore.put(s.x * S, y, s.y * S, 0, k * 1.15);
+      this.glow3(s.x * S, y, s.y * S, 2.3 * k, '#ff2a4a', 0.42);
+      this.shadow(s.x, s.y, 20 * k, 0.5);
+      this.line((s.x - ux * 12) * S, y, (s.y - uy * 12) * S, (s.x - ux * 46) * S, y, (s.y - uy * 46) * S, 0.5 * k, '#ff5a4a', 0.4);
     }
     // champignons piégés
     for (const m of run.mines) {

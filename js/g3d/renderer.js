@@ -1,6 +1,7 @@
 // Rendu 3D low-poly d'une partie, façon Megabonk : caméra haute de trois quarts à orientation FIXE (jamais de
-// rotation, pas de zoom qui pompe), suivi doux, rendu WebGL en basse résolution (effet pixel) sous un calque 2D
-// net (chiffres, flèches, mini-carte, joystick). Le jeu (run.js) ne connaît que :
+// rotation, pas de zoom qui pompe), suivi doux, sous un calque 2D net (chiffres, flèches, mini-carte, joystick).
+// Image complète : ombres portées du soleil, HDR, anticrénelage, halo lumineux et étalonnage (post.js). Mode allégé (vieux
+// appareils, option Graphismes « Léger », rendu logiciel) : sans tout cela, en basse résolution (effet pixel). Le jeu (run.js) ne connaît que :
 // new Gfx(run, canvas), gfx.resize(), gfx.render(dt), gfx.dispose().
 import { THREE, S, TAU, PITCH, clamp, col, backOut } from './kit.js';
 import { World3D, LOOK, SEE } from './world.js';
@@ -11,7 +12,8 @@ import { save } from '../save.js';
 import { PETS, GIGA_FORMS } from '../data.js';
 import * as SI from './stand-in.js';
 import { RIM } from './models-kit.js';
-export { zoneBannerURL } from './world.js';
+import { Post } from './post.js';
+export { zoneBannerURL, homeBackdrop } from './world.js';
 
 // personnages : js/g3d/models.js (agent des personnages) s'il est là, sinon les modèles provisoires
 let M = SI;
@@ -30,9 +32,20 @@ export function supported() {
 
 const FOV = 32, VIEW_W = 22; // ≈ 460 px de large au niveau du héros (écran portrait)
 const QSTEPS = [1, 0.85, 0.72, 0.6]; // paliers de résolution de la 3D
-let qLevel = 0, qLite = false;       // gardés d'un monde à l'autre (run.nextWorld recrée le rendu)
+let qLevel = 0, qLite = false;       // gardés d'un monde à l'autre (run.nextWorld recrée le rendu), et d'une séance à l'autre :
+const Q_KEY = 'lob-q';               // un appareil qui a peiné repart au bon niveau au lieu de saccader à chaque lancement
+try { const q = +localStorage.getItem(Q_KEY) || 0; qLevel = Math.min(q, QSTEPS.length - 1); qLite = q >= QSTEPS.length; } catch (e) { /* stockage bloqué */ }
+const keepQ = () => { if (litePref() || soft) return; try { localStorage.setItem(Q_KEY, qLite ? QSTEPS.length : qLevel); } catch (e) { /* tant pis */ } };
 // réglage « Graphismes : léger » (Options) : on part du palier LITE_Q en mode allégé et on n'en remonte jamais
 const LITE_Q = 2, litePref = () => save.settings?.quality === 'lite';
+// rendu logiciel (navigateur sans carte graphique, tests automatiques) : mode allégé d'office ; « ?hq » force l'image complète
+let soft = null;
+function software(gl) {
+  if (soft !== null) return soft;
+  const e = gl.getExtension('WEBGL_debug_renderer_info'), n = e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : '';
+  return (soft = /swiftshader|llvmpipe|software|basic render/i.test(n) && !/[?&]hq\b/.test(location.search));
+}
+const SUN_DIR = new THREE.Vector3(-0.66, 1, 0.46).normalize(), SH_X = 23, SH_Y = 31; // soleil ; demi-largeur et demi-hauteur de la zone d'ombres (unités 3D)
 
 export class Gfx {
   constructor(run, canvas) {
@@ -44,10 +57,11 @@ export class Gfx {
     // toile WebGL sous la toile 2D (qui garde les entrées et l'interface dessinée)
     const c3 = this.c3 = document.createElement('canvas');
     c3.className = 'cv3d';
-    Object.assign(c3.style, { position: 'absolute', left: '0', top: '0', width: '100%', height: '100%', display: 'block', zIndex: '0', imageRendering: 'pixelated', pointerEvents: 'none' });
+    Object.assign(c3.style, { position: 'absolute', left: '0', top: '0', width: '100%', height: '100%', display: 'block', zIndex: '0', pointerEvents: 'none' });
     canvas.parentNode.insertBefore(c3, canvas);
     const R = this.renderer = new THREE.WebGLRenderer({ canvas: c3, antialias: false, alpha: false, stencil: true, powerPreference: 'high-performance' });
     R.autoClear = false;
+    if (software(R.getContext())) { qLevel = Math.max(qLevel, 1); qLite = true; this.quality = QSTEPS[qLevel]; }
     R.info.autoReset = false; // les statistiques couvrent toute l'image (3 passes)
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(FOV, 1, 2, 400);
@@ -60,8 +74,13 @@ export class Gfx {
     this.scene.fog = new THREE.Fog(this.fogC.clone(), 80, 200);
     this.hemi = new THREE.HemisphereLight(this.skyC.clone(), col(L.grd), L.hemi);
     this.sun = new THREE.DirectionalLight(col(L.sun), L.sunI);
-    this.sun.position.set(-0.55, 1, 0.45);
-    this.scene.add(this.hemi, this.sun);
+    this.sun.position.copy(SUN_DIR);
+    this.scene.add(this.hemi, this.sun, this.sun.target);
+    const sc0 = this.sun.shadow.camera; sc0.up.set(0, 0, -1); sc0.near = 4; sc0.far = 130;
+    this.sun.shadow.bias = -0.0006; this.sun.shadow.normalBias = 0.05; this.sun.shadow.radius = 1.7; this.sun.shadow.intensity = L.dark ? 0.75 : 0.9;
+    this.sunR = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 0, -1), SUN_DIR).normalize(); this.sunU = new THREE.Vector3().crossVectors(SUN_DIR, this.sunR);
+    R.shadowMap.type = THREE.PCFShadowMap;
+    this.post = null; this.intro = 1; this.scr = { hurt: 0, bars: 0, flash: 0.8 };
     if (L.dark) { this.lamp = new THREE.PointLight(col(L.dark && run.zone.bg === 'void' ? '#ffd0ff' : '#c8fff0'), 26, 16, 1.2); this.scene.add(this.lamp); }
     // monde : le décor évite les points d'intérêt (coffres, autels, totems, autel du boss, centre)
     const avoid = [...run.chests, ...run.shrines, ...(run.totems || []), ...run.pickups.filter(i => i.type === 'loot'), { x: 0, y: 0, r: 170 }, ...(run.altar ? [{ x: run.altar.x, y: run.altar.y, r: 200 }] : [])];
@@ -92,7 +111,7 @@ export class Gfx {
     this.v3 = new THREE.Vector3(); this.v3b = new THREE.Vector3();
     this.overlay = new Overlay(this, canvas);
     this.resize();
-    if (qLite) this.setLite(true);
+    if (qLite) this.setLite(true); else { this.setFull(true); this.resize(); }
     this.world.refresh(p.x, p.y);
   }
 
@@ -109,10 +128,14 @@ export class Gfx {
     const vw = cv.clientWidth || window.innerWidth, vh = cv.clientHeight || window.innerHeight;
     this.vw = vw; this.vh = vh;
     const dpr = window.devicePixelRatio || 1;
-    // effet pixel : la 3D est rendue à ~55 % des pixels de l'écran puis agrandie sans lissage
-    this.pr = clamp(dpr * 0.55, 0.7, 1.6) * this.quality;
+    // image complète : ~67 % des pixels de l'écran, lissée ; mode allégé : ~55 %, agrandie sans lissage (effet pixel)
+    this.pr = (this.lite ? clamp(dpr * 0.55, 0.7, 1.6) : clamp(dpr * 0.67, 1, 2)) * this.quality;
+    this.c3.style.imageRendering = this.lite ? 'pixelated' : 'auto';
     this.renderer.setPixelRatio(this.pr);
     this.renderer.setSize(vw, vh, false);
+    if (this.post) { this.post.resize(this.c3.width, this.c3.height, qLevel <= 1 ? 4 : 0); if (this.post.bad) { this.noPost = true; this.setLite(true); return; } }
+    const sm = qLevel <= 1 ? 2048 : 1024, sh = this.sun.shadow;
+    if (sh.mapSize.x !== sm) { sh.mapSize.set(sm, sm); sh.map?.dispose(); sh.map = null; }
     const cam = this.camera, asp = vw / Math.max(1, vh);
     cam.aspect = asp; cam.updateProjectionMatrix();
     this.D = VIEW_W / (2 * Math.tan(FOV / 2 * Math.PI / 180) * Math.min(asp, 1));
@@ -133,6 +156,7 @@ export class Gfx {
         this.slowT = 0; this.frameMs = 18;
         this.badT[qLevel] = this.t;
         if (qLevel < n - 1) { qLevel++; this.quality = QSTEPS[qLevel]; this.resize(); } else if (!this.lite) this.setLite(true);
+        keepQ();
       }
     } else if (this.frameMs < 17.5) {
       this.slowT = 0; this.fastT += dt;
@@ -141,10 +165,27 @@ export class Gfx {
         if (litePref()) return; // graphismes légers : on reste bas
         if (this.lite) this.setLite(false);
         else if (qLevel > 0 && this.t - (this.badT[qLevel - 1] ?? -1e9) > 45) { qLevel--; this.quality = QSTEPS[qLevel]; this.resize(); }
+        keepQ();
       }
     } else { this.slowT = 0; this.fastT = 0; }
   }
-  setLite(on) { this.lite = qLite = on; this.world.setLite(on); }
+  setLite(on) { if (this.noPost) on = true; this.lite = qLite = on; this.world.setLite(on); this.setFull(!on); this.resize(); }
+  // image complète (ombres, halo, étalonnage) ou rendu direct
+  setFull(on) {
+    this.full = on;
+    this.renderer.shadowMap.enabled = on; this.sun.castShadow = on;
+    if (on && !this.post) this.post = new Post(this.renderer, this.run.zone.bg);
+    if (!on && this.post) { this.post.dispose(); this.post = null; }
+  }
+  // le soleil suit la caméra, calé sur la grille de la carte d'ombres (les ombres ne scintillent pas en marchant)
+  updateSun() {
+    const c = this.cam, k = Math.max(1, c.z), sh = this.sun.shadow, cam = sh.camera, t = this.sun.target.position.set(c.x * S, 0, c.y * S - 5 * k);
+    const w = SH_X * k, h = SH_Y * k;
+    if (cam.right !== w) { cam.left = -w; cam.right = w; cam.top = h; cam.bottom = -h; cam.updateProjectionMatrix(); }
+    const tx = 2 * w / sh.mapSize.x, ty = 2 * h / sh.mapSize.y, a = t.dot(this.sunR), b = t.dot(this.sunU);
+    t.addScaledVector(this.sunR, Math.round(a / tx) * tx - a).addScaledVector(this.sunU, Math.round(b / ty) * ty - b);
+    this.sun.position.copy(t).addScaledVector(SUN_DIR, 62);
+  }
 
   // caméra haute fixe : suit le héros en douceur avec un peu d'avance, ne tourne jamais
   updateCamera(dt) {
@@ -154,12 +195,16 @@ export class Gfx {
     const f = 1 - Math.exp(-d * 6.5);
     if (Math.abs(p.x - c.x) > 600 || Math.abs(p.y - c.y) > 600) { c.x = p.x; c.y = p.y; c.lx = c.ly = 0; } // téléporté
     // cinématique du giga boss (run.cine) : la caméra glisse vers lui le temps de son arrivée
-    const cn = run.cine && !run.cine.dead && run.cineT > 0 ? run.cine : null, ck = cn ? Math.min(1, run.cineT / 0.8) * 0.62 : 0;
+    // arrivée d'un boss, ou coup fatal (run.killcam, pendant le ralenti de victoire)
+    const kc = run.celebT > 0 && run.killcam ? run.killcam : null, ct = kc ? run.celebT : run.cineT;
+    const cn = kc || (run.cine && !run.cine.dead && run.cineT > 0 ? run.cine : null), ck = cn ? Math.min(1, ct / 0.8) * 0.62 : 0;
     const fx0 = p.x + c.lx + (cn ? (cn.x - p.x) * ck : 0), fy0 = p.y + c.ly + (cn ? (cn.y - p.y) * ck : 0), fk = cn ? 1 - Math.exp(-d * 3.2) : f;
     c.x += (fx0 - c.x) * fk; c.y += (fy0 - c.y) * fk;
     // très léger recul pendant le combat de boss (l'arène est grande), lent : jamais de pompage ; plus large pour le giga boss
-    const zt = run.boss && !run.boss.dead ? (run.boss.giga ? 1.42 : 1.12) : 1;
-    c.z += (zt - c.z) * (1 - Math.exp(-d * (zt > 1.2 ? 1.6 : 0.8)));
+    const zt = kc ? 0.8 : cn && !cn.giga ? 0.86 : run.boss && !run.boss.dead ? (run.boss.giga ? 1.42 : 1.12) : 1;
+    c.z += (zt - c.z) * (1 - Math.exp(-d * (cn ? 3 : zt > 1.2 ? 1.6 : 0.8)));
+    // début de partie : la caméra descend du ciel vers le héros (on peut déjà courir)
+    if (this.intro > 0) { this.intro = Math.max(0, this.intro - Math.min(d, 0.034) / 1.5); const q = this.intro; c.z = zt + q * q * (3 - 2 * q) * 0.75; }
     const sm = [0, 0.5, 1][save.settings?.shake ?? 2] ?? 1;
     if (this.kick > 0) this.kick = Math.max(0, this.kick - d * 14);
     const shk = Math.min(6, ((run.shake || 0) + (this.kick || 0)) * 0.45) * sm * S;
@@ -198,9 +243,11 @@ export class Gfx {
     this.fx.end();
     const R = this.renderer;
     R.info.reset();
+    if (this.full) { this.updateSun(); this.post.begin(); }
     R.clear();
     R.render(this.scene, this.camera);
     this.xray();
+    if (this.full) this.post.end(this.screen(dt));
     this.overlay.render(dt);
   }
 
@@ -225,6 +272,17 @@ export class Gfx {
     const v = this.v3.set(p.x * S, 24 * S, p.y * S).project(this.camera);
     const z = -this.v3b.set(p.x * S, 0, p.y * S).applyMatrix4(this.camera.matrixWorldInverse).z;
     SEE.v.set((v.x + 1) * 0.5 * cv.width, (v.y + 1) * 0.5 * cv.height, cv.height * 0.21, z + 1.2);
+  }
+
+  // effets d'écran : bord rouge (coup reçu, puis pouls quand les PV sont bas), éclair blanc, bandes de cinéma
+  screen(dt) {
+    const run = this.run, p = run.p, o = this.scr;
+    const low = p.hp < p.maxHp * 0.3 && !run.dying ? 0.24 + 0.14 * Math.sin(this.t * 5.5) : 0;
+    const want = Math.max(low, run.dying ? 0.6 : 0, Math.min(0.62, (run.hurtFlash || 0) * 3));
+    o.hurt += (want - o.hurt) * Math.min(1, dt * (want > o.hurt ? 22 : 6));
+    o.bars += ((run.cineT > 0.25 || (run.celebT > 0.4 && run.killcam) ? 0.085 : 0) - o.bars) * Math.min(1, (dt || 0.016) * 7); if (o.bars < 0.002) o.bars = 0;
+    o.flash = Math.max(0, o.flash - dt * 2.6);
+    return o;
   }
 
   // le héros est aussi sur le calque 1 (passes de la silhouette) : seulement ses pièces opaques (l'aura, son halo
@@ -265,9 +323,10 @@ export class Gfx {
     this.scene.fog.color.copy(fogT).lerp(red, k * 0.75 + s * 0.12);
     this.scene.background.copy(this.scene.fog.color);
     this.hemi.color.copy(col(L.sky)).lerp(col('#ff7a5a'), k * 0.55 + s * 0.15);
-    this.hemi.intensity = L.hemi * (1 - k * 0.22 - s * 0.06);
+    const F = this.full ? 1 : 0; // avec les ombres : moins de lumière du ciel, plus de soleil (relief)
+    this.hemi.intensity = L.hemi * (1 - k * 0.22 - s * 0.06) * (F ? 0.78 : 1);
     this.sun.color.copy(col(L.sun)).lerp(col('#ff6a4a'), k * 0.6 + s * 0.15);
-    this.sun.intensity = L.sunI * (1 - k * 0.1);
+    this.sun.intensity = L.sunI * (1 - k * 0.1) * (F ? (L.dark ? 1.5 : 1.42) : 1);
     // folie : le brouillard se resserre, le bord des monstres rougeoie
     const f = this.scene.fog, far = this.D * (L.dark ? 2.0 : 2.6) / (L.fogK || 1);
     f.far = far * (1 - k * 0.22); f.near = this.D * 0.92 * (1 - k * 0.2);
@@ -376,7 +435,7 @@ export class Gfx {
       this.hero.dispose?.(); this.pet?.dispose?.();
       this.fx.dispose(); this.obj.dispose();
       this.world.dispose();
-      this.markMat.dispose(); this.xrayMat.dispose();
+      this.markMat.dispose(); this.xrayMat.dispose(); this.post?.dispose(); this.sun.shadow.map?.dispose();
       this.renderer.dispose();
       this.renderer.forceContextLoss?.();
     } catch (e) { /* rien */ }

@@ -2,7 +2,7 @@
 // animé dans le shader (jambes, bras, ailes, queues, rebond, écrasement) à partir de la phase de marche de chaque instance.
 // Gobelins de la vallée, toutes les familles (blob, humanoïde, golem, bête, oiseau, crabe, fantôme, ver) et leurs variantes,
 // élites (plus gros + couronne et touches dorées). Les boss (variante 'b') sont dans models-bosses.js.
-import { THREE, PI, TAU, clamp, yawOf, shade, Shape, charMaterial } from './models-kit.js';
+import { THREE, PI, TAU, clamp, yawOf, shade, Shape, charMaterial, charDepth } from './models-kit.js';
 import { PETS } from '../data.js';
 
 export const MON_R = 16; // rayon (px) pour lequel les modèles sont construits : scale = e.r / 16
@@ -586,6 +586,7 @@ class Batch {
     const m = this.mesh = new THREE.InstancedMesh(g, mat, max);
     m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     m.frustumCulled = false; m.count = 0; m.visible = false;
+    m.castShadow = !fade; m.receiveShadow = true; m.customDepthMaterial = this.dep = charDepth(mat.userData.U);
     m.name = 'mon:' + pool.def.name + ':' + pool.v + (fade ? ':fondu' : '');
     this.n = 0;
   }
@@ -604,7 +605,7 @@ class Batch {
     const im = m.instanceMatrix; im.clearUpdateRanges(); im.addUpdateRange(0, n * 16); im.needsUpdate = true;
     for (const at of [this.iA, this.iB]) { at.clearUpdateRanges(); at.addUpdateRange(0, n * 4); at.needsUpdate = true; }
   }
-  dispose() { this.geo.dispose(); this.mat.dispose(); }
+  dispose() { this.geo.dispose(); this.mat.dispose(); this.dep.dispose(); }
 }
 
 export class MonsterPool {

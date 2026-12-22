@@ -13,10 +13,16 @@ await p.evaluate(async () => { localStorage.clear(); const S = await import('/js
 // le service worker s'installe et met les fichiers en cache
 const cached = await p.evaluate(async () => {
   const reg = await navigator.serviceWorker.ready;
-  for (let i = 0; i < 60; i++) { const k = await caches.keys(); if (k.length) { const c = await caches.open(k[0]); const n = (await c.keys()).length; if (n > 80) return `${k[0]} : ${n} fichiers`; } await new Promise(r => setTimeout(r, 500)); }
+  for (let i = 0; i < 60; i++) { const k = (await caches.keys()).find(x => /^lob-v/.test(x)); if (k) { const c = await caches.open(k); const n = (await c.keys()).length; if (n > 80) return `${k} : ${n} fichiers`; } await new Promise(r => setTimeout(r, 500)); }
   return 'cache incomplet';
 });
 console.log('cache :', cached);
+// musiques, bruitages et voix : téléchargés d'avance dans leur propre cache (gardé d'une version à l'autre)
+console.log('sons :', await p.evaluate(async () => {
+  for (let i = 0; i < 40 && !navigator.serviceWorker.controller; i++) await new Promise(r => setTimeout(r, 250));
+  const A = await import('/js/audio.js'), V = await import('/js/voice.js'), ok = await A.cacheMedia(V.voiceFiles());
+  await new Promise(r => setTimeout(r, 500)); const c = await caches.open('lob-media-1'); return `complet ${ok} | ${(await c.keys()).length} fichiers | attendus ${20 + V.voiceFiles().length}`;
+}));
 await ctx.setOffline(true);
 console.log('réseau coupé :', await p.evaluate(() => fetch('https://example.com').then(() => 'non', () => 'oui')));
 await p.reload(); await wait(3000);
@@ -29,5 +35,7 @@ const ok = await p.waitForFunction(() => window.__lobRun && !window.__lobRun.ove
 await wait(2500);
 console.log('partie hors ligne :', ok, '| 3D :', await p.evaluate(() => !!window.__lobRun?.gfx?.renderer));
 await p.screenshot({ path: `${OUT}/02-partie-hors-ligne.png` });
+await p.mouse.click(200, 400); await wait(3500);
+console.log('musique hors ligne :', await p.evaluate(async () => { const i = (await import('/js/audio.js')).audioInfo(); return `${i.sampled} | bruitages ${i.sfxReady}`; }));
 console.log(errs.length ? errs.join('\n') : 'no errors');
 await b.close();

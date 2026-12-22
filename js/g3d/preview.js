@@ -44,12 +44,30 @@ function loop(now) {
     r.clear(); r.render(P.scene, P.cam);
     r.setScissorTest(false);
     P.g.clearRect(0, 0, P.w, P.h);
+    if (P.under) P.under(P.g);
     P.g.drawImage(r.domElement, 0, H - P.h, P.w, P.h, 0, 0, P.w, P.h);
+    if (P.over) P.over(P.g);
   }
   raf = requestAnimationFrame(loop);
 }
 
-export function mountPreview(canvas, clsId, evo = 0) {
+// particules légères devant le héros de l'accueil, selon le monde choisi
+const MOTES = { lane: ['255,244,190', -0.05, 0.02], jungle: ['220,255,150', -0.03, 0.03], river: ['215,245,255', -0.05, 0.01], ice: ['255,255,255', 0.09, 0.03], shadow: ['130,255,205', -0.04, 0.03], void: ['235,140,255', -0.09, 0.01] };
+function motes(bg, w, h) {
+  const [c, vy, vx] = MOTES[bg] || MOTES.lane, L = Array.from({ length: 22 }, () => ({ x: Math.random(), y: Math.random(), k: 0.5 + Math.random(), p: Math.random() * TAU }));
+  return (g, t) => {
+    for (const m of L) {
+      const x = (((m.x + t * vx * m.k + Math.sin(t * 0.6 + m.p) * 0.02) % 1) + 1) % 1, y = (((m.y + t * vy * m.k) % 1) + 1) % 1, a = (0.35 + 0.35 * Math.sin(t * 2 * m.k + m.p)) * Math.min(1, y * 5, (1 - y) * 5), R = h * 0.011 * m.k;
+      if (a <= 0) continue;
+      const q = g.createRadialGradient(x * w, y * h, 0, x * w, y * h, R); q.addColorStop(0, `rgba(${c},${a})`); q.addColorStop(0.3, `rgba(${c},${a * 0.6})`); q.addColorStop(1, `rgba(${c},0)`);
+      g.fillStyle = q; g.fillRect(x * w - R, y * h - R, R * 2, R * 2);
+    }
+  };
+}
+const _bx = new THREE.Box3();
+
+// bg : monde de l'accueil (le héros est debout dans le décor : ombre au sol au lieu du socle, particules)
+export function mountPreview(canvas, clsId, evo = 0, bg = null) {
   if (!canvas) return;
   for (const P of live) if (P.canvas === canvas) { live.delete(P); P.dispose(); }
   const g = canvas.getContext('2d');
@@ -62,9 +80,10 @@ export function mountPreview(canvas, clsId, evo = 0) {
   let hero;
   try { hero = heroModel(clsId, evo); } catch (e) { console.warn('aperçu 3D', e); return; }
   const scene = new THREE.Scene(); lights(scene, 1.05);
-  const ped = pedestal(evo); scene.add(ped); scene.add(hero.root);
+  const ped = pedestal(evo); if (!bg) scene.add(ped); scene.add(hero.root);
   // caméra : trois quarts face, un peu d'en haut ; cadre le héros (plus grand en forme ultime : aura, cheveux)
-  const tall = hero.height + (evo >= 3 ? 1.0 : 0.55), aspect = w / h;
+  // chapeaux et cornes compris : la tête n'est jamais coupée
+  const top = _bx.setFromObject(hero.root).max.y, tall = Math.max(hero.height + (evo >= 3 ? 1.0 : 0.55), Math.min(top + 0.25, hero.height + 1.6)), aspect = w / h;
   const cam = new THREE.PerspectiveCamera(26, aspect, 0.5, 100);
   const fitH = Math.max(tall + 0.6, 2.9 / aspect), dist = fitH / 2 / Math.tan(13 * PI / 180) * 1.02;
   const cy = tall / 2 - 0.25;
@@ -84,9 +103,14 @@ export function mountPreview(canvas, clsId, evo = 0) {
     },
     dispose() {
       hero.dispose();
-      scene.traverse(o => { if (o.isMesh && o.parent === ped) { o.geometry.dispose(); o.material.dispose(); } });
+      ped.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); } });
     },
   };
+  if (bg) {
+    const M = motes(bg, w, h), feet = new THREE.Vector3();
+    P.under = g2 => { const v = feet.set(0, 0, 0).project(cam), x = (v.x + 1) * w / 2, y = (1 - v.y) * h / 2, R = h * 0.17; g2.save(); g2.translate(x + R * 0.18, y); g2.scale(1, 0.34); const q = g2.createRadialGradient(0, 0, 0, 0, 0, R); q.addColorStop(0, 'rgba(4,8,20,.62)'); q.addColorStop(0.5, 'rgba(4,8,20,.36)'); q.addColorStop(1, 'rgba(4,8,20,0)'); g2.fillStyle = q; g2.fillRect(-R, -R, R * 2, R * 2); g2.restore(); };
+    P.over = g2 => M(g2, P.t);
+  }
   live.add(P);
   P.step(0.016);
   if (!raf) { last = 0; raf = requestAnimationFrame(loop); }

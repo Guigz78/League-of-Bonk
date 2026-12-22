@@ -1,8 +1,10 @@
-// Sound design cartoon : tout est synthétisé (aucun fichier, fonctionne hors ligne).
-// Kazoo, sifflet à coulisse, coin-coin, boing, trombone triste… + musique entraînante par zone.
+// Son du jeu. Musiques orchestrales et bruitages enregistrés (dossier music/, fabriqués par tools/music/), chargés à la
+// demande et gardés hors ligne par le service worker. Tant qu'un fichier manque, la version synthétisée ci-dessous prend le
+// relais (kazoo, sifflet à coulisse, coin-coin, boing, trombone triste, petit séquenceur) : le jeu n'est jamais muet.
 import { save } from './save.js';
+import { SFX_MAP } from './sfx-map.js';
 
-let ctx = null, master = null, sfxBus = null, musicBus = null;
+let ctx = null, master = null, sfxBus = null, musicBus = null, musicLP = null;
 const now = () => ctx.currentTime;
 
 function ac() {
@@ -15,10 +17,12 @@ function ac() {
     master = ctx.createGain(); master.gain.value = 0.9;
     sfxBus = ctx.createGain(); sfxBus.gain.value = 1;
     musicBus = ctx.createGain(); musicBus.gain.value = 0.55;
-    sfxBus.connect(comp); musicBus.connect(comp); comp.connect(master); master.connect(ctx.destination);
+    musicLP = ctx.createBiquadFilter(); musicLP.type = 'lowpass'; musicLP.frequency.value = 18000; musicLP.Q.value = 0.4; // étouffe la musique dans les menus
+    sfxBus.connect(comp); musicBus.connect(musicLP); musicLP.connect(comp); comp.connect(master); master.connect(ctx.destination);
     // iOS : le son ne démarre qu'après un geste de l'utilisateur
     const unlock = () => { if (!document.hidden) ctx.resume(); };
     window.addEventListener('pointerdown', unlock, { passive: true });
+    loadSprite(ctx);
   }
   // « interrupted » : iOS après un appel ou l'écran verrouillé ; jamais pendant que la page est cachée
   if (ctx.state !== 'running' && ctx.state !== 'closed' && !document.hidden) ctx.resume().catch(() => {});
@@ -41,7 +45,7 @@ document.addEventListener('visibilitychange', () => (document.hidden ? hideAudio
 window.addEventListener('pagehide', hideAudio);
 window.addEventListener('pageshow', showAudio);
 // état du son (tests)
-export const audioInfo = () => ({ state: ctx?.state || 'none', music: seq?.name || null, voices });
+export const audioInfo = () => ({ state: ctx?.state || 'none', music: seq?.name || want, sampled: cur?.name || null, sfxReady: !!spr, voices });
 
 // ---------- Briques de base ----------
 let voices = 0;
@@ -195,6 +199,9 @@ const SFX = {
     for (let i = 0; i < 4; i++) wood(700 + i * 120, at - 0.6 + i * 0.12, 0.08);
   },
   boing: () => boing(260, 0.4, 0, 0.1),
+  // fanfares d'orchestre (sinon la version cartoon)
+  victory: () => { if (!playSting('victory')) SFX.win(); },
+  defeat: () => { if (!playSting('defeat')) SFX.lose(); },
   // expédition : autel du boss, totems, portail, chrono écoulé, butin, forge
   summon: () => { osc({ type: 'sawtooth', f: 60, to: 180, d: 1.2, v: 0.12, filter: ['lowpass', 700], q: 6 }); noise({ d: 1, v: 0.12, filter: ['bandpass', 300], q: 1, sweepTo: 1800 }); honk(196, 0.5, 0.9, 0.1); },
   totem: () => { wood(300); honk(262, 0.18, 0.05, 0.08); honk(247, 0.35, 0.22, 0.08); boing(140, 0.4, 0.3, 0.07); },
@@ -234,15 +241,48 @@ export function sfx(name) {
   const t = now(), gap = MIN_GAP[name] || 0;
   if (gap && last[name] && t - last[name] < gap) return;
   last[name] = t;
-  try { SFX[name]?.(); } catch (e) { /* audio indisponible */ }
+  try { if (!playSample(name)) SFX[name]?.(); } catch (e) { /* audio indisponible */ }
 }
+
+// ---------- Bruitages enregistrés : un seul fichier, une plage par variante (js/sfx-map.js) ----------
+export const MEDIA_V = 1; // à augmenter quand un fichier de music/ change (les appareils gardent l'ancien sinon)
+const media = f => `music/${f}.mp3?${MEDIA_V}`;
+const decode = (c, a) => new Promise((ok, no) => { const p = c.decodeAudioData(a, ok, no); p?.catch?.(no); });
+const fetchBuf = (c, f) => fetch(media(f)).then(x => (x.ok ? x.arrayBuffer() : Promise.reject(new Error(f)))).then(a => decode(c, a));
+let spr = null, sprOff = 0, sprN = 0;
+function loadSprite(c) {
+  fetchBuf(c, 'sfx').then(b => {
+    // calage : un clic marque 0,05 s ; certains décodeurs ajoutent un petit silence au début du mp3
+    const d = b.getChannelData(0), n = Math.min(d.length, (0.2 * b.sampleRate) | 0); let m = 0, at = 0;
+    for (let i = 0; i < n; i++) if (Math.abs(d[i]) > m) { m = Math.abs(d[i]); at = i; }
+    let i0 = at; for (let i = Math.max(0, at - 60); i <= at; i++) if (Math.abs(d[i]) > m * 0.5) { i0 = i; break; }
+    sprOff = clampOff(i0 / b.sampleRate - 0.05); spr = b;
+  }).catch(() => { /* hors ligne sans le fichier : sons synthétisés */ });
+}
+const clampOff = x => (x > -0.02 && x < 0.12 ? x : 0);
+const JIT = { gem: 0, levelup: 0, coin: 0.01, chest: 0, chestOpen: 0, evolve: 0, heal: 0, revive: 0, loot: 0, lootPick: 0, pick: 0.02, shrine: 0, alarm: 0, overtime: 0, totem: 0, portal: 0, forge: 0, honk: 0 };
+const lastV = {};
+function playSample(name) {
+  const V = SFX_MAP[name];
+  if (!spr || !V) return false;
+  if (sprN > 22) return true;
+  let i = (Math.random() * V.length) | 0; if (V.length > 1 && i === lastV[name]) i = (i + 1) % V.length; lastV[name] = i; // jamais deux fois de suite la même prise
+  const [a, d] = V[i], s = ctx.createBufferSource(), j = JIT[name] ?? 0.07;
+  let rate = 1 + (Math.random() * 2 - 1) * j;
+  if (name === 'gem') { const t = performance.now(); combo = t - comboT < 400 ? Math.min(combo + 1, 14) : 0; comboT = t; rate = Math.pow(2, GEM_UP[combo] / 12) * 0.75; } // les gemmes montent la gamme
+  s.buffer = spr; s.playbackRate.value = rate; s.connect(sfxBus); sprN++; s.onended = () => { sprN--; };
+  s.start(now(), Math.max(0, a + sprOff), d + 0.02);
+  return true;
+}
+const GEM_UP = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 24, 24, 24, 24];
 
 export function buzz(ms = 15) {
   if (save.settings.vibrate && navigator.vibrate) navigator.vibrate(ms);
 }
 
 // ---------- Musique ----------
-// Petit séquenceur : basse « oom-pah », batterie, mélodie sautillante. Un thème par zone.
+// Morceaux enregistrés : boucles exactes de 24 mesures, en deux couches jouées ensemble (l'orchestre, et « -p » : les gros
+// tambours, dont le volume suit la bataille). Séquenceur de secours : basse « oom-pah », batterie, mélodie sautillante.
 const SCALES = { major: [0, 2, 4, 7, 9], minor: [0, 3, 5, 7, 10] };
 const THEMES = {
   menu:  { bpm: 104, root: 60, scale: 'major', prog: [0, 5, 3, 4], lead: 'marimba', seed: 3 },
@@ -321,23 +361,83 @@ function tick() {
   }
 }
 
+const BPM = { menu: 88, zone0: 124, zone1: 116, zone2: 118, zone3: 112, zone4: 108, zone5: 122, boss: 144, giga: 156 }; // durée = 24 mesures
+let want = null, cur = null, mtok = 0, ducked = false, heat = 0; // thème demandé, morceau en cours { name, g, gp, src }, intensité 0..1
+const base = () => (want === 'menu' ? 0.42 : 0.55);
+const tbuf = new Map(); // morceaux décodés (trois au plus : ils pèsent lourd en mémoire)
+function loadTrack(c, name) {
+  if (tbuf.has(name)) return tbuf.get(name);
+  const p = Promise.all((name === 'menu' ? [name] : [name, name + '-p']).map(f => fetchBuf(c, f)));
+  tbuf.set(name, p); p.catch(() => tbuf.delete(name));
+  for (const k of [...tbuf.keys()]) { if (tbuf.size <= 3) break; if (k !== name && k !== cur?.name) tbuf.delete(k); }
+  return p;
+}
+function startTrack(name, B) {
+  fadeOut(cur, 0.7);
+  const L = 5760 / BPM[name], at = now() + 0.05, g = ctx.createGain(), gp = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(1, at + (name === 'menu' ? 1.6 : 0.5)); g.connect(musicBus);
+  gp.gain.value = layer(); gp.connect(g);
+  const src = B.map((b, i) => { const s = ctx.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = 0.15; s.loopEnd = 0.15 + L; s.connect(i ? gp : g); s.start(at, 0.25); return s; });
+  cur = { name, g, gp, src };
+}
+const layer = () => (want === 'boss' || want === 'giga' ? 0.75 + heat * 0.35 : 0.1 + heat * 0.95);
+function fadeOut(tr, d) {
+  if (!tr) return;
+  const t = now(); tr.g.gain.cancelScheduledValues(t); tr.g.gain.setTargetAtTime(0, t, d / 4);
+  for (const s of tr.src) try { s.stop(t + d + 0.1); } catch (e) { /* déjà arrêté */ }
+  if (cur === tr) cur = null;
+}
+// intensité de la bataille (0 calme, 1 mêlée) : les tambours montent et descendent en douceur
+export function musicHeat(k) {
+  if (!ctx || Math.abs(k - heat) < 0.04) return;
+  const up = k > heat; heat = k;
+  if (cur) cur.gp.gain.setTargetAtTime(layer(), now(), up ? 0.5 : 1.6);
+}
+// jingles (victoire, défaite) : joués une fois ; faux si le fichier n'est pas prêt
+const sting = new Map();
+const loadSting = (c, n) => { if (!sting.has(n)) { sting.set(n, null); fetchBuf(c, n).then(b => sting.set(n, b)).catch(() => sting.delete(n)); } };
+function playSting(n) {
+  const b = sting.get(n); if (!b) return false;
+  const s = ctx.createBufferSource(), g = ctx.createGain(); g.gain.value = 0.75; s.buffer = b; s.connect(g); g.connect(sfxBus); s.start(); stingS = g; return true;
+}
+let stingS = null;
+const hushSting = () => { if (stingS) { stingS.gain.setTargetAtTime(0, now(), 0.15); stingS = null; } }; // le joueur revient à la vie : fin du jingle
+
 export function music(theme) {
   if (!ac()) return;
-  if (seq?.name === theme) return;
-  stopMusic();
-  if (!theme || save.settings.music === false) return;
+  if (want === theme && (cur || seq)) return;
+  if (theme && save.settings.music !== false && !BPM[theme]) theme = 'zone0';
+  stopSeq(); want = theme && save.settings.music !== false ? theme : null; const tok = ++mtok, c = ctx;
+  if (!want) { fadeOut(cur, 0.4); return; }
+  ducked = false; heat = 0; level(0.2);
+  if (theme !== 'menu') { loadSting(c, 'victory'); loadSting(c, 'defeat'); setTimeout(() => { if (want && want.startsWith('zone')) loadTrack(c, 'boss').catch(() => {}); }, 9000); }
+  const late = setTimeout(() => { if (tok === mtok) { fadeOut(cur, 0.4); startSeq(theme); } }, 4000); // réseau lent : séquenceur en attendant
+  loadTrack(c, theme).then(B => { clearTimeout(late); if (tok !== mtok) return; stopSeq(); level(0.05); startTrack(theme, B); },
+    () => { clearTimeout(late); if (tok === mtok && !seq) { fadeOut(cur, 0.4); startSeq(theme); } });
+}
+// volume et étouffement de la musique : normal, menu ouvert par-dessus la partie (son lointain), personnage qui parle
+function level(d = 0.1) {
+  if (!ctx || !musicBus) return;
+  const t = now(), v = vsrc ? 0.42 : 1;
+  musicBus.gain.cancelScheduledValues(t); musicBus.gain.setTargetAtTime(base() * v * (ducked ? 0.62 : 1), t, d);
+  musicLP.frequency.cancelScheduledValues(t); musicLP.frequency.setTargetAtTime(ducked ? 620 : 18000, t, ducked ? 0.08 : 0.2);
+}
+function startSeq(theme) {
   const th = THEMES[theme] || THEMES.zone0;
   seq = { name: theme, th, step: 0, next: now() + 0.1, phrases: makePattern(th) };
-  musicBus.gain.cancelScheduledValues(now());
-  musicBus.gain.setValueAtTime(0.0001, now());
-  musicBus.gain.exponentialRampToValueAtTime(theme === 'menu' ? 0.35 : 0.55, now() + 0.8);
   seq.iv = setInterval(tick, 50);
 }
+function stopSeq() { if (seq) { clearInterval(seq.iv); seq = null; } }
 
 export function stopMusic() {
-  if (!seq) return;
-  clearInterval(seq.iv);
-  seq = null;
+  want = null; mtok++; stopSeq();
+  if (ctx) fadeOut(cur, 0.4);
+}
+// musiques, bruitages et voix téléchargés d'avance, un par un, quand le joueur est tranquille à l'accueil : tout marche hors ligne
+export async function cacheMedia(voices = []) {
+  const files = [...Object.keys(BPM).flatMap(k => (k === 'menu' ? [k] : [k, k + '-p'])), 'victory', 'defeat', 'sfx'].map(media).concat(voices);
+  for (const f of files) { if (document.hidden) return false; try { const x = await fetch(f); if (!x.ok) return false; await x.arrayBuffer(); } catch (e) { return false; } }
+  return true;
 }
 
 // ---------- Voix des personnages (fichiers de voices/, choisis par js/voice.js) ----------
@@ -356,12 +456,7 @@ export function stopVoice() {
   vtok++;
   if (!vsrc) return;
   try { vsrc.stop(); } catch (e) { /* déjà fini */ }
-  vsrc = null; voiceDuck(false);
-}
-function voiceDuck(on) {
-  if (!ctx || !musicBus) return;
-  musicBus.gain.cancelScheduledValues(now());
-  musicBus.gain.setTargetAtTime(on ? 0.2 : 0.55, now(), 0.12);
+  vsrc = null; level(0.12);
 }
 // charge à l'avance (début d'une scène de dialogue)
 export function preloadVoices(urls) { const c = ac(); if (c) for (const u of urls) loadVoice(c, u); }
@@ -373,17 +468,13 @@ export async function playVoice(url) {
   if (!buf || tok !== vtok) return !!buf;
   const s = c.createBufferSource(), g = c.createGain();
   g.gain.value = 1.15; s.buffer = buf; s.connect(g); g.connect(master);
-  s.onended = () => { if (vsrc === s) { vsrc = null; voiceDuck(false); } };
-  voiceDuck(true); s.start(); vsrc = s;
+  s.onended = () => { if (vsrc === s) { vsrc = null; level(0.12); } };
+  s.start(); vsrc = s; level(0.12);
   return true;
 }
 
-// baisse la musique (pause, menus de niveau)
-export function duckMusic(on) {
-  if (!ctx || !musicBus) return;
-  musicBus.gain.cancelScheduledValues(now());
-  musicBus.gain.setTargetAtTime(on ? 0.12 : 0.55, now(), 0.1);
-}
+// étouffe la musique (pause, menus de niveau, défaite) : elle continue, lointaine, au lieu de se couper
+export function duckMusic(on) { ducked = on; if (!on && ctx) hushSting(); level(0.1); }
 
 // ---------- Champions C1 : faux de Nyx, festin de sang, danse des ombres de Sora, fureur de Ragnar ----------
 Object.assign(SFX, {
