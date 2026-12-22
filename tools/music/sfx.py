@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Bruitages de League of Bonk : couches de synthèse (impacts, souffles, explosions) et d'instruments enregistrés
+# Bruitages de Pas ma Soupe ! : couches de synthèse (impacts, souffles, explosions) et d'instruments enregistrés
 # (banque MuseScore General, licence MIT), dans une petite salle. Tout est rangé bout à bout dans music/sfx.mp3 ;
 # js/sfx-map.js donne le début et la durée de chaque variante. Usage : python3 tools/music/sfx.py
 import os, sys, subprocess, tempfile, json

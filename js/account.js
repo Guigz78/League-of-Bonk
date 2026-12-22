@@ -56,7 +56,7 @@ export async function settings() {
       <div class="danger-zone">
         <button class="btn ghost small danger" data-v="reset">Effacer la progression</button>
       </div>
-      <p class="ver">League of Bonk · ${APP_VERSION}<br><small>Voix : elevenlabs.io · Instruments : MuseScore General</small></p>
+      <p class="ver">Pas ma Soupe ! · ${APP_VERSION}<br><small>Voix : elevenlabs.io · Instruments : MuseScore General</small></p>
     </div>`,
     buttons: [{ label: 'Fermer', cls: 'primary', value: 'close' }],
     dismissable: true,

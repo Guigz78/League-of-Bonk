@@ -1,4 +1,4 @@
-/* League of Bonk : interface chaleureuse et ronde.
+/* Pas ma Soupe ! : interface chaleureuse et ronde.
    Lilita One (grands titres), Fredoka (boutons, chiffres, petits titres), Nunito (textes). Fonds prune, texte crème,
    miel pour l'action principale, turquoise en secondaire. Coins ronds, boutons en relief : ce qui se touche se voit. */
 @font-face { font-family: 'Fredoka'; font-style: normal; font-weight: 300 700; font-display: swap; src: url(../fonts/fredoka.woff2) format('woff2'); }
@@ -2568,8 +2568,6 @@ button:not(:disabled):active, [data-act]:active, summary:active, label.sw:active
 @media (max-width: 370px) {
   .topbar { gap: 4px; }
   .topbar .cur { gap: 4px; padding: 0 6px 0 5px; }
-  .tb-brand { }
-  .tb-brand span { }
 }
 
 /* ===== Connexion (r26) : bande en haut de l'accueil, fiche de connexion ===== */
@@ -2716,8 +2714,9 @@ button:not(:disabled):active, [data-act]:active, summary:active, label.sw:active
 
 /* barre du haut */
 .topbar { border-bottom: 0; background: linear-gradient(180deg, rgba(64,36,48,.94), rgba(64,36,48,.55)); }
-.tb-brand { font: 400 19px/.95 var(--ft); color: var(--tx); }
-.tb-brand span { font-size: 14px; }
+.tb-brand { font: 400 14px/.95 var(--ft); color: var(--tx); }
+.tb-brand span { font-size: 19px; white-space: nowrap; }
+@media (max-width: 370px) { .tb-brand { font-size: 13px; } .tb-brand span { font-size: 17px; } }
 
 /* accueil : raccourcis avec une pastille de couleur par sujet */
 .goal { --gc: #ffbd2e; gap: 4px; padding: 8px 2px 9px; border-radius: 16px; }
@@ -2730,6 +2729,7 @@ button:not(:disabled):active, [data-act]:active, summary:active, label.sw:active
 .hh-id small, .hh-id em { font-size: 15px; }
 .hh-swap { padding: 9px 13px; font-size: 14px; color: var(--tx); border-radius: 99px; background: rgba(77,49,64,.86); box-shadow: 0 3px 0 var(--lip2); }
 .hs-btn b { font-size: 17px; }
+@media (max-width: 400px) { .hs-btn { gap: 7px; padding-left: 10px; padding-right: 8px; } .hs-btn b { font-size: 16px; letter-spacing: 0; } }
 .hs-btn small { font-size: 12.5px; color: var(--tx2); }
 .hs-btn > i { font-size: 22px; color: var(--tx2); }
 .hs-btn.story.hot { background: linear-gradient(90deg, #6f4726, var(--s2)); }
@@ -2818,9 +2818,10 @@ button:not(:disabled):active, [data-act]:active, summary:active, label.sw:active
 /* petits écrans : rien ne passe sous les onglets, rien ne sort de l'écran */
 @media (max-width: 370px) {
   .hc-stats { grid-template-columns: repeat(2, auto); justify-content: start; }
-  .hs-btn b { font-size: 14px; }
+  .hs-btn b { font-size: 13.5px; }
   .home-tip { max-width: 118px; }
 }
+@media (max-width: 340px) { .hs-btn { gap: 4px; padding-left: 8px; padding-right: 6px; } .hs-btn b { font-size: 13px; } }
 @media (max-height: 700px) {
   .home { gap: 8px; }
   .hh-id b { font-size: 28px; }

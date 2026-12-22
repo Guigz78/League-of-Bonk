@@ -1,66 +1,66 @@
 <!doctype html><html><head><meta charset="utf-8">
-<style>
-@font-face { font-family: 'Fredoka'; font-weight: 300 700; src: url(../fonts/fredoka.woff2) format('woff2'); }
-body { margin: 0; background: #000; }
-</style></head><body>
+<style>body { margin: 0; background: #000; }</style></head><body>
 <canvas id="c"></canvas>
 <script type="module">
-// Icône de l'app (et de la PWA) : Brok en forme ultime (rendu 3D), fond nuit, « BONK! » doré.
-// ?s=taille du carré, ?mode=icon|splash (splash : fond plein, illustration au centre, pour l'écran de lancement iOS)
-import { THREE, PI } from '../js/g3d/models-kit.js';
-import { heroModel } from '../js/g3d/models.js';
+// Icône de l'app (et de la PWA) : Pompon qui défend la marmite de soupe, louche au poing, sur fond turquoise.
+// ?s=taille du carré, ?mode=icon|splash (splash : fond de l'app, illustration au centre, pour l'écran de lancement iOS)
+import { THREE, PI, TAU, Shape, charMaterial } from '../js/g3d/models-kit.js';
+import { petModel } from '../js/g3d/models.js';
 import { lights } from '../js/g3d/portraits.js';
 
 const q = new URLSearchParams(location.search), S = +q.get('s') || 1024, splash = q.get('mode') === 'splash';
 const c = document.getElementById('c'); c.width = c.height = S;
 const g = c.getContext('2d');
-await document.fonts.load('700 100px Fredoka');
 
-// fond : nuit bleu marine, halo doré derrière le héros, rayons discrets
-const bg = g.createRadialGradient(S / 2, S * 0.46, S * 0.04, S / 2, S * 0.5, S * 0.78);
-bg.addColorStop(0, '#2a3a6a'); bg.addColorStop(0.55, '#121a33'); bg.addColorStop(1, '#0a0d14');
-g.fillStyle = bg; g.fillRect(0, 0, S, S);
+// fond : turquoise à rayons (icône) ou prune de l'app (lancement)
+const bg = g.createRadialGradient(S / 2, S * 0.42, S * 0.04, S / 2, S * 0.5, S * 0.78);
+if (!splash) { bg.addColorStop(0, '#5fe0cf'); bg.addColorStop(0.55, '#1fa79c'); bg.addColorStop(1, '#0d6f70'); }
+g.fillStyle = splash ? '#331e2b' : bg; g.fillRect(0, 0, S, S);
 if (!splash) {
-  g.save(); g.translate(S / 2, S * 0.5); g.globalAlpha = 0.07; g.fillStyle = '#ffd36a';
-  for (let i = 0; i < 12; i++) { g.rotate(PI / 6); g.beginPath(); g.moveTo(0, 0); g.lineTo(-S * 0.07, -S); g.lineTo(S * 0.07, -S); g.fill(); }
+  g.save(); g.translate(S / 2, S * 0.5); g.globalAlpha = 0.13; g.fillStyle = '#ffffff';
+  for (let i = 0; i < 12; i++) { g.rotate(PI / 6); g.beginPath(); g.moveTo(0, 0); g.lineTo(-S * 0.09, -S); g.lineTo(S * 0.09, -S); g.fill(); }
   g.restore();
 }
-const k = splash ? 0.3 : 1; // le splash n'occupe que le centre (recadrage plein écran sur iPhone)
-const glow = g.createRadialGradient(S / 2, S * 0.55, 0, S / 2, S * 0.55, S * 0.36 * k);
-glow.addColorStop(0, 'rgba(255,200,90,.45)'); glow.addColorStop(1, 'rgba(255,200,90,0)');
-g.fillStyle = glow; g.fillRect(0, 0, S, S);
+const k = splash ? 0.3 : 1; // au lancement, seul le centre est occupé (recadrage plein écran sur iPhone)
 
-// héros 3D rendu hors écran, cadré par sa boîte
-const W = Math.round(S * 0.8 * k), H = W;
+// ---- la marmite ----
+const scene = new THREE.Scene(); lights(scene, 1.15);
+const lathe = (pts, col, n = 14) => { const m = new THREE.Mesh(new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(...p)), n), new THREE.MeshLambertMaterial({ color: col, flatShading: true, side: THREE.DoubleSide })); scene.add(m); return m; };
+lathe([[0, 0.12], [0.75, 0.16], [1.28, 0.52], [1.46, 1.02], [1.36, 1.5], [1.22, 1.72]], '#4a4f66');
+lathe([[1.2, 1.66], [1.42, 1.7], [1.46, 1.84], [1.36, 1.92], [1.16, 1.88]], '#6b7290');
+const s = new Shape();
+for (const sd of [-1, 1]) s.put('tor:0.1:6:14', '#ffbd2e', 1.52 * sd, 1.34, 0.1, 0.72, 0.72, 0.72, 0, PI / 2 - 0.5 * sd, 0); // anses
+for (let i = 0; i < 3; i++) { const a = i / 3 * TAU + PI / 2; s.put('sph:8:6', '#343849', Math.cos(a) * 0.85, 0.12, Math.sin(a) * 0.85, 0.42, 0.42, 0.42); } // pieds
+s.put('cyl:16', '#ff8a2a', 0, 1.72, 0, 2.5, 0.1, 2.5, 0, 0, 0, { glow: 0.35, grad: 0 }); // la soupe
+for (const [x, z, r] of [[-0.86, 0.62, 0.3], [0.9, 0.55, -0.4], [0.42, 0.98, 0.9]]) s.put('cyl:8', '#ffc04a', x, 1.8, z, 0.3, 0.08, 0.3, 0.15, r, 0, { glow: 0.3 }); // rondelles de carotte
+for (const [x, z] of [[-0.42, 1.0], [0.72, 0.86], [-1.04, 0.24]]) s.put('sph:6:4', '#8be05a', x, 1.81, z, 0.17, 0.12, 0.17); // petits pois
+for (const [x, y, w] of [[-0.62, 0.98, 1], [0.62, 0.98, 1]]) s.put('sph:8:6', '#7e86a6', x, y, 1.18, 0.1 * w, 0.32, 0.06, 0, x * 0.5, 0); // reflets du métal
+for (const [x, h] of [[-0.66, 0.42], [-0.4, 0.72], [-0.12, 0.34], [0.72, 0.3]]) { const z = Math.sqrt(1.47 * 1.47 - x * x); s.put('cap:1:8', '#ff8a2a', x, 1.92 - h / 2, z, 0.25, h * 0.52, 0.16, 0, x * 0.6, 0, { glow: 0.35, grad: 0 }); } // la soupe déborde
+s.put('tor:0.1:5:16', '#ff8a2a', 0, 1.86, 0.06, 2.62, 2.62, 1.1, PI / 2, 0, 0, { glow: 0.35, grad: 0 });
+// la louche, brandie
+s.seg?.('cyl:8', '#c98a4a', [1.02, 1.7, 0.5], [1.58, 2.96, 0.2], 0.15);
+s.put('sph:10:7', '#e0a45c', 1.64, 3.14, 0.2, 0.66, 0.52, 0.66, 0.3, 0, -0.3);
+s.put('sph:8:5', '#ff8a2a', 1.66, 3.3, 0.24, 0.52, 0.26, 0.52, 0.3, 0, -0.3, { glow: 0.35 });
+scene.add(new THREE.Mesh(s.geometry(), charMaterial({ rim: 0.5 })));
+// Pompon, à moitié dans la soupe
+const m = petModel('poro'); scene.add(m.root);
+for (let i = 0; i < 40; i++) m.update(1 / 60, { t: 0.4, dirA: PI / 2 });
+m.root.scale.setScalar(2.6); m.root.position.set(-0.12, 1.36, -0.32);
+const br = new Shape(); // sourcils fâchés : pas touche à la soupe !
+for (const sd of [-1, 1]) br.put('rbox:0.4', '#7a4420', 0.155 * sd, 0.635, 0.35, 0.19, 0.055, 0.06, 0, 0.35 * sd, 0.4 * sd, { grad: 0 });
+m.root.add(new THREE.Mesh(br.geometry(), charMaterial({ rim: 0.2 })));
+
+// cadrage
+const W = Math.round(S * k), H = W;
 const r = new THREE.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
 r.setPixelRatio(1); r.setSize(W, H, false); r.setClearColor(0x000000, 0);
-const scene = new THREE.Scene(); lights(scene, 1.1);
-const m = heroModel('knight', 4); scene.add(m.root);
-for (let i = 0; i < 50; i++) m.update(1 / 60, { t: 0.8 + i / 60, dirA: PI / 2 });
-const box = new THREE.Box3();
-m.root.updateMatrixWorld(true);
-m.root.traverse(o => { if (o.isMesh && !o.material?.isShaderMaterial && o.material?.blending !== THREE.AdditiveBlending && o.parent?.name !== 'float') { o.geometry.computeBoundingBox(); box.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)); } });
-const ctr = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3());
-const half = Math.max(size.x, size.y) * 0.62;
-const cam = new THREE.OrthographicCamera(-half, half, half, -half, 0.1, 200);
-const el = 0.2, az = 0.42;
+const half = splash ? 2.2 : 1.98, ctr = new THREE.Vector3(0.05, splash ? 1.8 : 1.98, 0), cam = new THREE.OrthographicCamera(-half, half, half, -half, 0.1, 200);
+const el = 0.3, az = 0.12;
 cam.position.copy(ctr).add(new THREE.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(60));
 cam.lookAt(ctr);
 r.render(scene, cam);
-// ombre au sol puis le héros
-g.fillStyle = 'rgba(0,0,0,.4)'; g.beginPath(); g.ellipse(S / 2, S / 2 + H * 0.44, W * 0.26, W * 0.05, 0, 0, PI * 2); g.fill();
-g.drawImage(r.domElement, (S - W) / 2, S / 2 - H * 0.5 + (splash ? 0 : S * 0.06), W, H);
-
-// « BONK! » : Fredoka gras, doré, contour sombre, légèrement penché
-if (!splash) {
-  g.save(); g.translate(S * 0.5, S * 0.17); g.rotate(-0.06);
-  g.font = `700 ${Math.round(S * 0.2)}px Fredoka`; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.lineJoin = 'round'; g.lineWidth = S * 0.03; g.strokeStyle = '#0a0d14'; g.strokeText('BONK!', 0, 0);
-  const gold = g.createLinearGradient(0, -S * 0.08, 0, S * 0.08);
-  gold.addColorStop(0, '#ffe58a'); gold.addColorStop(1, '#f5a800');
-  g.fillStyle = gold; g.fillText('BONK!', 0, 0);
-  g.restore();
-}
-m.dispose(); r.dispose();
+g.fillStyle = 'rgba(20,20,30,.32)'; g.beginPath(); g.ellipse(S / 2, S / 2 + H * (splash ? 0.4 : 0.47), W * 0.33, W * 0.055, 0, 0, TAU); g.fill();
+g.drawImage(r.domElement, (S - W) / 2, (S - H) / 2, W, H);
+m.dispose?.(); r.dispose();
 document.title = 'ready';
 </script></body></html>

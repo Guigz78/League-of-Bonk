@@ -1,4 +1,4 @@
-# League of Bonk
+# Pas ma Soupe !
 
 Roguelike d'action en **3D low-poly**, vu de dessus, dans un univers fantastique et rigolo original.
 Version web installable sur iPhone (PWA) : fonctionne **hors connexion**, sauvegarde sur l'appareil, synchronisation optionnelle avec un compte (Google ou lien par e-mail). Nécessite **WebGL 2** (iOS 15 ou plus récent).
@@ -76,7 +76,7 @@ l'écran est en portrait plein écran, et la connexion s'ouvre dans une fenêtre
 (`.github/workflows/ios.yml`) compile l'app sur un Mac de GitHub. On peut aussi la lancer à la main
 (onglet *Actions* → *App iOS* → *Run workflow*).
 
-- **Installer sur son iPhone, gratuitement** : télécharger `LeagueOfBonk-non-signee.ipa` dans les *Artifacts* du
+- **Installer sur son iPhone, gratuitement** : télécharger `PasMaSoupe-non-signee.ipa` dans les *Artifacts* du
   dernier run, puis l'installer avec [Sideloadly](https://sideloadly.io) (ou AltStore) et un identifiant Apple
   gratuit. Avec un compte gratuit, l'app est à réinstaller tous les 7 jours.
 - **TestFlight / App Store** (compte développeur Apple, 99 €/an) : créer l'app dans App Store Connect avec l'identifiant

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Bande-son de League of Bonk : écrite ici (thème commun décliné par monde), jouée par des instruments enregistrés
+# Bande-son de Pas ma Soupe ! : écrite ici (thème commun décliné par monde), jouée par des instruments enregistrés
 # (banque MuseScore General, licence MIT) avec FluidSynth, puis mixée (salle, compression) et encodée en mp3 dans music/.
 # Chaque morceau de combat a deux couches jouées ensemble par le jeu (js/music.js) : le morceau, et ses grosses
 # percussions (« -p ») dont le volume suit l'intensité du combat.

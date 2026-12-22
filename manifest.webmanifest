@@ -1,7 +1,7 @@
 {
-  "name": "League of Bonk",
-  "short_name": "LoBonk",
-  "description": "Roguelike d'action : traversez des mondes, battez des boss géants et bonkez des hordes de monstres.",
+  "name": "Pas ma Soupe !",
+  "short_name": "Pas ma Soupe",
+  "description": "Gorgoth a volé la marmite de mamie ! Traversez des mondes, assommez des hordes de monstres et battez des boss géants pour récupérer la soupe.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

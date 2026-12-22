@@ -1,5 +1,5 @@
 # App iOS : compile le jeu (Capacitor) sur un Mac de GitHub.
-# - Toujours : une app non signée (LeagueOfBonk-non-signee.ipa) à télécharger dans les « Artifacts » du run,
+# - Toujours : une app non signée (PasMaSoupe-non-signee.ipa) à télécharger dans les « Artifacts » du run,
 #   installable sur son iPhone avec Sideloadly / AltStore et un identifiant Apple gratuit.
 # - Si les secrets App Store Connect sont configurés : envoi automatique sur TestFlight (compte développeur Apple).
 #   Secrets : APPLE_TEAM_ID, APPSTORE_KEY_ID, APPSTORE_ISSUER_ID, APPSTORE_KEY_P8 (contenu du fichier .p8, rôle Admin).
@@ -52,12 +52,12 @@ jobs:
           /usr/libexec/PlistBuddy -c 'Print :UIStatusBarHidden' "$APP/Info.plist" | grep -q true
           /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist"
           echo "fichiers du jeu dans l'app : $(find "$APP/public" -type f | wc -l)"
-          (cd "$RUNNER_TEMP/ipa" && zip -qry ../LeagueOfBonk-non-signee.ipa Payload)
-          ls -lh "$RUNNER_TEMP/LeagueOfBonk-non-signee.ipa"
+          (cd "$RUNNER_TEMP/ipa" && zip -qry ../PasMaSoupe-non-signee.ipa Payload)
+          ls -lh "$RUNNER_TEMP/PasMaSoupe-non-signee.ipa"
       - uses: actions/upload-artifact@v6
         with:
-          name: LeagueOfBonk-non-signee-${{ github.run_number }}
-          path: ${{ runner.temp }}/LeagueOfBonk-non-signee.ipa
+          name: PasMaSoupe-non-signee-${{ github.run_number }}
+          path: ${{ runner.temp }}/PasMaSoupe-non-signee.ipa
           retention-days: 30
 
       - name: Envoi sur TestFlight

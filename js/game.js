@@ -32,7 +32,7 @@ import { chestScreen, lootAgg, partIcon } from './chests.js';
 import { forgeTab, selectForge, doCraft, doForgeMyth, doFuse, mythInfo } from './forge.js';
 import { settings, accountSheet, signGoogle, signInSheet, loginStrip, hideLoginStrip } from './account.js';
 
-export const APP_VERSION = 'v53'; // affichée dans les options (même numéro que le cache hors ligne de sw.js)
+export const APP_VERSION = 'v54'; // affichée dans les options (même numéro que le cache hors ligne de sw.js)
 let tab = 'adventure';
 let battle = null;
 let gearFilter = 'all';
@@ -83,7 +83,7 @@ function topbar() {
   const st = cloud.status;
   const dot = !u ? '' : `<i class="sync ${st}"></i>`;
   return `<header class="topbar">
-    <div class="tb-brand">League<span>of Bonk</span></div>
+    <div class="tb-brand">Pas ma<span>Soupe !</span></div>
     <button class="cur" data-act="cur" data-k="parts" aria-label="Pièces de forge">${iconImg('part', 18)}<span class="cur-v"><b id="partsN">${short(partsTotal())}</b><small>Pièces</small></span></button>
     <button class="cur gold" data-act="cur" data-k="gold" aria-label="Or">${iconImg('gold', 18)}<span class="cur-v"><b id="goldN">${short(save.gold)}</b><small>Or</small></span></button>
     <button class="icon-btn account ${u ? 'in' : ''}" data-act="account" aria-label="Compte">
@@ -584,7 +584,7 @@ function classSelect(first) {
   const render = (keep = false) => {
     const c = CLASSES[sel], lk = clsLocked(sel), y = keep ? $('.class-select')?.scrollTop || 0 : 0;
     mount(`<div class="class-select">
-      ${first ? `<div class="title-logo"><div class="l1">League of</div><div class="l3">B<em>o</em>nk</div></div><p class="cs-sub">Choisissez votre héros</p>`
+      ${first ? `<div class="title-logo"><div class="l1">Pas ma</div><div class="l3">S<em>ou</em>pe !</div></div><p class="cs-sub">Quel héros va récupérer la marmite ?</p>`
         : `<div class="cs-bar"><button class="icon-btn" data-act="back" aria-label="Retour">${iconImg('back', 20)}</button><h2 class="cs-title">Héros</h2></div>`}
       <div class="cs-stage"><canvas class="cs-3d"></canvas><div class="cs-id"><span class="role">${esc(c.role)}</span><h3>${esc(c.name)}</h3></div></div>
       <div class="cs-tabs">${Object.values(CLASSES).filter(k => !first || !clsLocked(k.id)).map(k => `<button class="cs-tab ${k.id === sel ? 'on' : ''} ${clsLocked(k.id) ? 'locked' : ''} ${masteryLv(k.id) >= DATA.MASTERY.max ? 'm-gold' : ''}" data-act="pick" data-c="${k.id}"><img class="px spr" src="${heroURL(k.id, k.colors)}" alt=""><span>${k.tab || k.role}</span>${clsLocked(k.id) ? `<i class="cs-lk">${iconImg('lock', 14)}</i>` : masteryChip(k.id)}</button>`).join('')}</div>
