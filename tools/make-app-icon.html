@@ -2,7 +2,7 @@
 <style>body { margin: 0; background: #000; }</style></head><body>
 <canvas id="c"></canvas>
 <script type="module">
-// Icône de l'app (et de la PWA) : Pompon qui défend la marmite de soupe, louche au poing, sur fond turquoise.
+// Icône de l'app (et de la PWA) : Pompon, massue levée, prêt à faire « BONK », sur une étoile d'impact et un fond turquoise.
 // ?s=taille du carré, ?mode=icon|splash (splash : fond de l'app, illustration au centre, pour l'écran de lancement iOS)
 import { THREE, PI, TAU, Shape, charMaterial } from '../js/g3d/models-kit.js';
 import { petModel } from '../js/g3d/models.js';
@@ -23,32 +23,32 @@ if (!splash) {
 }
 const k = splash ? 0.3 : 1; // au lancement, seul le centre est occupé (recadrage plein écran sur iPhone)
 
-// ---- la marmite ----
+// étoile d'impact de bande dessinée, derrière Pompon (icône seulement)
+if (!splash) {
+  const burst = (R, r, col, rot) => { g.save(); g.translate(S * 0.5, S * 0.52); g.rotate(rot); g.fillStyle = col; g.beginPath(); for (let i = 0; i < 24; i++) { const a = i / 24 * TAU, d = (i % 2 ? r : R * (i % 4 ? 0.88 : 1)) * S; g.lineTo(Math.cos(a) * d, Math.sin(a) * d); } g.closePath(); g.fill(); g.restore(); };
+  burst(0.56, 0.4, 'rgba(8,60,62,.35)', 0.16); burst(0.54, 0.385, '#ff8a2a', 0.13); burst(0.47, 0.335, '#ffd54a', 0.13); burst(0.38, 0.28, '#fff3c4', 0.13);
+}
+
+// ---- Pompon et sa massue ----
 const scene = new THREE.Scene(); lights(scene, 1.15);
-const lathe = (pts, col, n = 14) => { const m = new THREE.Mesh(new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(...p)), n), new THREE.MeshLambertMaterial({ color: col, flatShading: true, side: THREE.DoubleSide })); scene.add(m); return m; };
-lathe([[0, 0.12], [0.75, 0.16], [1.28, 0.52], [1.46, 1.02], [1.36, 1.5], [1.22, 1.72]], '#4a4f66');
-lathe([[1.2, 1.66], [1.42, 1.7], [1.46, 1.84], [1.36, 1.92], [1.16, 1.88]], '#6b7290');
-const s = new Shape();
-for (const sd of [-1, 1]) s.put('tor:0.1:6:14', '#ffbd2e', 1.52 * sd, 1.34, 0.1, 0.72, 0.72, 0.72, 0, PI / 2 - 0.5 * sd, 0); // anses
-for (let i = 0; i < 3; i++) { const a = i / 3 * TAU + PI / 2; s.put('sph:8:6', '#343849', Math.cos(a) * 0.85, 0.12, Math.sin(a) * 0.85, 0.42, 0.42, 0.42); } // pieds
-s.put('cyl:16', '#ff8a2a', 0, 1.72, 0, 2.5, 0.1, 2.5, 0, 0, 0, { glow: 0.35, grad: 0 }); // la soupe
-for (const [x, z, r] of [[-0.86, 0.62, 0.3], [0.9, 0.55, -0.4], [0.42, 0.98, 0.9]]) s.put('cyl:8', '#ffc04a', x, 1.8, z, 0.3, 0.08, 0.3, 0.15, r, 0, { glow: 0.3 }); // rondelles de carotte
-for (const [x, z] of [[-0.42, 1.0], [0.72, 0.86], [-1.04, 0.24]]) s.put('sph:6:4', '#8be05a', x, 1.81, z, 0.17, 0.12, 0.17); // petits pois
-for (const [x, y, w] of [[-0.62, 0.98, 1], [0.62, 0.98, 1]]) s.put('sph:8:6', '#7e86a6', x, y, 1.18, 0.1 * w, 0.32, 0.06, 0, x * 0.5, 0); // reflets du métal
-for (const [x, h] of [[-0.66, 0.42], [-0.4, 0.72], [-0.12, 0.34], [0.72, 0.3]]) { const z = Math.sqrt(1.47 * 1.47 - x * x); s.put('cap:1:8', '#ff8a2a', x, 1.92 - h / 2, z, 0.25, h * 0.52, 0.16, 0, x * 0.6, 0, { glow: 0.35, grad: 0 }); } // la soupe déborde
-s.put('tor:0.1:5:16', '#ff8a2a', 0, 1.86, 0.06, 2.62, 2.62, 1.1, PI / 2, 0, 0, { glow: 0.35, grad: 0 });
-// la louche, brandie
-s.seg?.('cyl:8', '#c98a4a', [1.02, 1.7, 0.5], [1.58, 2.96, 0.2], 0.15);
-s.put('sph:10:7', '#e0a45c', 1.64, 3.14, 0.2, 0.66, 0.52, 0.66, 0.3, 0, -0.3);
-s.put('sph:8:5', '#ff8a2a', 1.66, 3.3, 0.24, 0.52, 0.26, 0.52, 0.3, 0, -0.3, { glow: 0.35 });
-scene.add(new THREE.Mesh(s.geometry(), charMaterial({ rim: 0.5 })));
-// Pompon, à moitié dans la soupe
 const m = petModel('poro'); scene.add(m.root);
 for (let i = 0; i < 40; i++) m.update(1 / 60, { t: 0.4, dirA: PI / 2 });
-m.root.scale.setScalar(2.6); m.root.position.set(-0.12, 1.36, -0.32);
-const br = new Shape(); // sourcils fâchés : pas touche à la soupe !
+m.root.scale.setScalar(3.3); m.root.position.set(-0.36, 0.42, 0); m.root.rotation.z = 0.06;
+const br = new Shape(); // sourcils de guerrier
 for (const sd of [-1, 1]) br.put('rbox:0.4', '#7a4420', 0.155 * sd, 0.635, 0.35, 0.19, 0.055, 0.06, 0, 0.35 * sd, 0.4 * sd, { grad: 0 });
 m.root.add(new THREE.Mesh(br.geometry(), charMaterial({ rim: 0.2 })));
+// la massue : manche fin, grosse tête cerclée de fer, clous dorés, levée au-dessus de l'épaule
+const s = new Shape(), A = [0.98, 0.72, 1.2], B = [1.3, 3.3, 0.6];
+const at = t => A.map((v, i) => v + (B[i] - v) * t);
+s.seg('cyl:9', '#7a4a26', at(-0.12), at(0.5), 0.24);
+s.put('sph:8:6', '#5a3418', ...at(-0.14), 0.4, 0.4, 0.4);
+scene.add(new THREE.Mesh(s.geometry(), charMaterial({ rim: 0.5 })));
+const head = new Shape(); // tête, dans l'axe du manche
+head.put('cyl:10', '#b8763a', 0, 0.62, 0, 1.3, 1.5, 1.3); head.put('sph:10:7', '#c98a4a', 0, 1.36, 0, 1.3, 0.62, 1.3); 
+for (const [y, w] of [[0.18, 1.12], [1.08, 1.36]]) head.put('cyl:12', '#4a4f66', 0, y, 0, w, 0.2, w);
+for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + 0.3; head.put('cone:6', '#ffd54a', Math.cos(a) * 0.66, 0.64, Math.sin(a) * 0.66, 0.3, 0.42, 0.3, Math.sin(a) * PI / 2, 0, -Math.cos(a) * PI / 2, { glow: 0.15 }); }
+const hm = new THREE.Mesh(head.geometry(), charMaterial({ rim: 0.5 })), dir = new THREE.Vector3(B[0] - A[0], B[1] - A[1], B[2] - A[2]).normalize();
+hm.position.set(...at(0.46)); hm.scale.setScalar(0.92); hm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir); scene.add(hm);
 
 // cadrage
 const W = Math.round(S * k), H = W;

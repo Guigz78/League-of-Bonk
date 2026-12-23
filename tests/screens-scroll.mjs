@@ -52,7 +52,7 @@ await p.goto(`http://localhost:${process.env.PORT || 8765}/`);
 await p.evaluate(async () => {
   localStorage.clear(); const S = await import('/js/save.js'), D = await import('/js/data.js'); const { rng } = await import('/js/pixel.js');
   S.save.cls = 'knight'; S.save.tutorialDone = true; S.save.stats.runs = 25; S.save.unlockedZone = 3; S.save.zoneCleared = [true, true, true, false, false, false];
-  S.save.gold = 4200; S.save.storyCh = { c1: 7, c2: 3, c3: 1 }; S.save.pets = ['poro', 'brambi'];
+  S.save.gold = 4200; S.save.pets = ['poro', 'brambi'];
   const r = rng(5); for (let i = 0; i < 9; i++) S.addItem(S.makeItem(r, 2, {}));
   S.save.parts.weapon = [12, 5, 2, 0]; S.save.parts.armor = [8, 3, 0, 0]; S.save.pendingChests.push({ tier: 1, zone: 1 }, { tier: 2, zone: 2 }); S.save.mythShards = 4;
   S.persist();
@@ -64,9 +64,8 @@ await visit('02-mondes', async () => { await p.evaluate(() => document.querySele
 await closeModal(); await home();
 await visit('03-fiche-monde', async () => { await p.evaluate(() => document.querySelector('[data-act=worlds]')?.click()); await wait(700); await p.evaluate(() => document.querySelector('.wp-row')?.click()); });
 await closeModal(); await home();
-await visit('04-histoire', async () => { await p.evaluate(() => document.querySelector('[data-act=story]')?.click()); });
-await visit('05-fiche-chapitre', async () => { await p.evaluate(() => document.querySelector('.sm-ch[data-n="1"]')?.click()); });
-await closeModal(); await p.evaluate(() => document.querySelector('[data-act=back]')?.click()); await wait(800);
+await visit('04-defi-semaine', async () => { await p.evaluate(() => document.querySelector('[data-act=weekly]')?.click()); });
+await closeModal(); await home();
 await visit('06-quetes', async () => { await p.evaluate(() => document.querySelector('[data-act=quests]')?.click()); });
 await closeModal();
 await visit('07-defis', async () => { await p.evaluate(() => document.querySelector('[data-act=defis]')?.click()); });

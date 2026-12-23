@@ -1,8 +1,8 @@
 {
-  "name": "pas-ma-soupe",
+  "name": "bonkomania",
   "version": "1.0.0",
   "private": true,
-  "description": "Pas ma Soupe ! : roguelike d'action mobile (PWA + app iOS via Capacitor)",
+  "description": "Bonkomania : roguelike d'action mobile (PWA + app iOS via Capacitor)",
   "type": "module",
   "scripts": {
     "www": "node tools/build-www.mjs",

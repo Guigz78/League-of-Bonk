@@ -5,7 +5,7 @@ const p = await (await b.newContext({ viewport: { width: 400, height: 800 } })).
 const errs = []; p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
 await p.goto(`http://localhost:${process.env.PORT}/index.html`); await p.waitForTimeout(1500);
 const out = await p.evaluate(async () => {
-  const D = await import('/js/data.js'), A = await import('/js/art.js'), I = await import('/js/g3d/items3d.js'), ST = await import('/js/story.js'), WR = await import('/js/weapons-reg.js');
+  const D = await import('/js/data.js'), A = await import('/js/art.js'), I = await import('/js/g3d/items3d.js'), MO = await import('/js/modes.js'), WR = await import('/js/weapons-reg.js');
   const bad = [], ok = (c, m) => { if (!c) bad.push(m); };
   const mono = n => /\bvi\b/.test(A.iconImg(n)); // icône du jeu (sinon : étoile pixel de secours)
   const icon = (n, where) => ok(n && mono(n), `icône « ${n} » absente (${where})`);
@@ -55,8 +55,10 @@ const out = await p.evaluate(async () => {
   for (const a of [...D.ACHIEVEMENTS, ...(D.ACH_MORE || [])]) { ok(!aids.has(a.id), `succès en double ${a.id}`); aids.add(a.id); if (a.title) ok(D.TITLES[a.title], `succès ${a.id} : titre ${a.title}`); }
   // pass : récompenses
   for (const [i, r] of (D.SEASON_TRACK || []).entries()) { if (r.title) ok(D.TITLES[r.title], `pass palier ${i + 1} : titre ${r.title}`); if (r.boostId) ok(D.BOOSTS[r.boostId], `pass palier ${i + 1} : bonus ${r.boostId}`); if (r.cls) ok(D.CLASSES[r.cls], `pass palier ${i + 1} : héros ${r.cls}`); }
-  // histoire
-  for (let n = 0; n < ST.storyLen; n++) { const c = ST.chapter(n); ok(D.ZONES[c.zone], `chapitre ${n + 1} : monde ${c.zone}`); ok(c.intro?.length && c.outro?.length && (c.mission ? ["collect", "survive", "elites"].includes(c.mission.type) : c.taunt), `chapitre ${n + 1} : dialogues`); ok(D.LOOT_TIERS[c.reward.chest], `chapitre ${n + 1} : coffre`); }
+  // défi de la semaine : chaque mission possible, monde et malédictions valides (deux ans de semaines)
+  const types = new Set();
+  for (let w = 0; w < 104; w++) { const W = MO.weekly(`2026-T${w}`); types.add(W.mission.type); ok(D.ZONES[W.zone], `défi ${w} : monde ${W.zone}`); ok(W.mission.what && (W.mission.t || W.mission.n), `défi ${w} : mission`); ok(W.curses.length === 2 && W.curses[0] !== W.curses[1], `défi ${w} : malédictions`); }
+  ok(['collect', 'survive', 'elites', 'defend'].every(t => types.has(t)), 'défi : missions jamais tirées');
   // familiers
   for (const [k, pt] of Object.entries(D.PETS)) ok(pt.unlock ? pt.unlock.txt && pt.unlock.n > 0 && typeof pt.unlock.prog === 'function' : D.ZONES[pt.zone], `familier ${k} : monde ou déblocage`);
   ok(D.PET_BY_ZONE.every(k => D.PETS[k]), 'PET_BY_ZONE');

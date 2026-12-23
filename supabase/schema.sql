@@ -1,4 +1,4 @@
--- Sauvegardes de Pas ma Soupe ! : une ligne par joueur, lisible/modifiable uniquement par lui.
+-- Sauvegardes de Bonkomania : une ligne par joueur, lisible/modifiable uniquement par lui.
 create table if not exists public.lob_saves (
   user_id uuid primary key references auth.users (id) on delete cascade,
   data jsonb not null,

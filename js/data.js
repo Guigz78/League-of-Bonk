@@ -409,7 +409,7 @@ export const PETS = {
   zip:       { name: 'Zip', desc: 'Toutes les 2,5 s, un éclair frappe un ennemi et rebondit sur 3 autres.', pal: ['#ffd84a', '#d89a1a', '#fff8c0'], body: 'bird',
     unlock: { txt: 'Battez un monde en Abysse III', n: 3, prog: s => Math.max(0, ...(s.abyss || []).map(n => +n || 0)) } },
   plume:     { name: 'Plume', desc: '+15 % d\'expérience.', pal: ['#a07850', '#5a4028', '#f0e0c0'], body: 'bird',
-    unlock: { txt: 'Gagnez 24 étoiles dans l\'histoire', n: 24, prog: s => Object.values(s.storyCh || {}).reduce((n, b) => n + (b & 1) + ((b >> 1) & 1) + ((b >> 2) & 1), 0) } },
+    unlock: { txt: 'Battez 15 boss', n: 15, prog: s => s.stats?.wins | 0 } },
   gorgothin: { name: 'Gorgothin', desc: 'Les boss et les élites subissent +20 % de dégâts.', pal: ['#5a5470', '#2a2638', '#ff8a2a'], body: 'golem',
     unlock: { txt: 'Battez Gorgoth, le giga boss', n: 1, prog: s => s.stats?.gigaKills | 0 } },
 };
@@ -466,7 +466,7 @@ export const BOSS_ITEMS = [
 // recyclent ; ils s'améliorent à la forge avec des pièces légendaires.
 // Obtention (archi dur) : seulement en battant Gorgoth au bout d'une expédition. Le Giga coffre a une petite chance d'en
 // contenir un (giga, selon la difficulté) et donne toujours des éclats mythiques (shardGiga) ; un coffre mythique en donne
-// un parfois (shardChest) ; les 36 étoiles de l'histoire en donnent 5. À la forge, shards éclats = un objet mythique
+// un parfois (shardChest), le défi de la semaine un aussi. À la forge, shards éclats = un objet mythique
 // pas encore obtenu.
 export const MYTHIC = { shards: 10, giga: [0.03, 0.05, 0.08], shardGiga: [1, 2, 3], shardChest: 0.1, mult: 1.35, zone: 5 };
 export const MYTHIC_ITEMS = [
@@ -1002,8 +1002,9 @@ export const TITLES = {
   pantheon:    { name: 'Dieu du Bonk', how: 'Succès « Panthéon » (les 6 objets mythiques)' },
   pilier:      { name: 'Pilier de la guilde', how: 'Succès « Pilier de la guilde »' },
   roi:         { name: 'Tombeur de rois', how: 'Succès « Briseur de rois »' },
-  soupe:       { name: 'Héros de la Soupe', how: 'Mode histoire : chapitre 12' },
-  chef:        { name: 'Grand Chef de la Soupe', how: 'Mode histoire : 36 étoiles' },
+  // titres de l'ancien mode histoire (old) : gardés par ceux qui les ont, plus proposés aux autres
+  soupe:       { name: 'Héros de la Soupe', how: 'Titre collector', old: true },
+  chef:        { name: 'Grand Chef de la Soupe', how: 'Titre collector', old: true },
 };
 // titres des défis de déblocage (L2) et de la maîtrise 10 : choisis au même endroit que les autres
 for (const [id, name] of Object.entries(UNLOCK_TITLES)) TITLES[id] ??= { name, how: 'Défi de déblocage' };
@@ -1071,7 +1072,7 @@ export const ACH_MORE = [
   ach('myth1', 'coll', 'Légende vivante', 'Obtenir un objet mythique.', 'myth', 1, 500),
   ach('myth6', 'coll', 'Panthéon', 'Obtenir les 6 objets mythiques.', 'myth', 6, 5000, 'pantheon'),
   ach('pets6', 'coll', 'Ménagerie complète', 'Posséder les 6 familiers.', 'pets', 6, 400),
-  ach('pets12', 'coll', 'Zoo royal', 'Posséder les 12 familiers (défi de la semaine, mode infini, coffres, Abysse, histoire, giga boss).', 'pets', 12, 900),
+  ach('pets12', 'coll', 'Zoo royal', 'Posséder les 12 familiers (défi de la semaine, mode infini, coffres, Abysse, boss, giga boss).', 'pets', 12, 900),
   ach('bestiary', 'coll', 'Bestiaire complet', `Rencontrer les ${MONSTER_COUNT + BOSS_COUNT} créatures du bestiaire.`, 'seen', MONSTER_COUNT + BOSS_COUNT, 400),
   ach('forge2', 'coll', 'Maître forgeron', 'Fabriquer 15 objets à la forge.', 'crafted', 15, 200),
   ach('chests2', 'coll', 'Pilleur de coffres II', 'Ouvrir 250 coffres de butin.', 'chests', 250, 300),

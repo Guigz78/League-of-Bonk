@@ -1,4 +1,4 @@
-# Pas ma Soupe !
+# Bonkomania
 
 Roguelike d'action en **3D low-poly**, vu de dessus, dans un univers fantastique et rigolo original.
 Version web installable sur iPhone (PWA) : fonctionne **hors connexion**, sauvegarde sur l'appareil, synchronisation optionnelle avec un compte (Google ou lien par e-mail). Nécessite **WebGL 2** (iOS 15 ou plus récent).
@@ -27,7 +27,7 @@ python3 -m http.server 8000
 - `js/visuals.js` : accès au rendu pour le reste du jeu
 - `js/g3d/` : rendu 3D low-poly (Three.js, `vendor/three.module.min.js`) : `renderer.js` caméra fixe ; `world.js` sol, décor et bandeaux des zones ; `layout.js` thèmes et tracés des mondes ; `objects.js` objets ; `fx.js` effets ; `overlay.js` calque 2D (chiffres, flèches, mini-carte) ; `models*.js` personnages ; `portraits.js` / `preview.js` portraits et aperçus des menus ; `tex2d.js` petites textures
 - `js/game.js` : écrans (carte, équipement, boutique, succès, niveaux, bilan) ; `js/forge.js` forge ; `js/chests.js` ouverture des coffres ; `js/account.js` options, compte, connexion ; `js/item-ui.js` affichage des objets
-- `js/modes.js` : défi de la semaine et mode infini ; `js/story.js` + `js/story-mission.js` : histoire et missions (dont « Défendre la marmite »)
+- `js/modes.js` : défi de la semaine et mode infini ; `js/mission.js` : leurs missions (dont « Défendre la marmite ») ; `js/pompon.js` : commentaires de Pompon en jeu
 - `js/save.js` : sauvegarde locale et statistiques
 - `js/cloud.js` + `js/config.js` : compte Google et synchronisation (Supabase)
 - `js/pixel.js`, `js/art.js` : pixel art (héros dessinés, monstres générés)
@@ -45,7 +45,7 @@ il faut ces deux adresses :
 
 ## Tests
 Les tests jouent au jeu dans un vrai Chromium, en iPhone 13 et iPhone SE simulés (Playwright) : chasse aux bugs sur
-tous les écrans et avec chaque héros, logique (déblocages, défis, saison, anciennes sauvegardes), histoire complète,
+tous les écrans et avec chaque héros, logique (déblocages, défis, saison, anciennes sauvegardes), première partie,
 objets mythiques, défilement au doigt de chaque écran, joystick tactile, barre du haut, connexion (réponses de Supabase
 simulées, choix entre deux sauvegardes), forge, coffres et options, défi de la semaine et mode infini, expédition
 jusqu'au giga boss.
@@ -55,7 +55,7 @@ jusqu'au giga boss.
 - Décors de l'accueil : `node tools/make-backdrops.mjs` (à relancer si le décor des mondes change).
 - Image complète (ombres, halo) dans un navigateur sans carte graphique : ajouter `?hq` à l'adresse.
 - `node tests/run.mjs` : tout (~20 à 40 min) ; `node tests/run.mjs --rapide` : les tests courts (~2 min) ;
-  `node tests/run.mjs histoire mythiques` : seulement ceux-là. Il faut Playwright (`npm install --no-save playwright`
+  `node tests/run.mjs première mythiques` : seulement ceux-là. Il faut Playwright (`npm install --no-save playwright`
   puis `npx playwright install chromium`).
 - Sur GitHub, l'action « Tests » les lance à chaque mise à jour : rapides sur les branches, complets sur `main`.
   Captures et journaux dans l'artefact « tests-captures ».
@@ -76,7 +76,7 @@ l'écran est en portrait plein écran, et la connexion s'ouvre dans une fenêtre
 (`.github/workflows/ios.yml`) compile l'app sur un Mac de GitHub. On peut aussi la lancer à la main
 (onglet *Actions* → *App iOS* → *Run workflow*).
 
-- **Installer sur son iPhone, gratuitement** : télécharger `PasMaSoupe-non-signee.ipa` dans les *Artifacts* du
+- **Installer sur son iPhone, gratuitement** : télécharger `Bonkomania-non-signee.ipa` dans les *Artifacts* du
   dernier run, puis l'installer avec [Sideloadly](https://sideloadly.io) (ou AltStore) et un identifiant Apple
   gratuit. Avec un compte gratuit, l'app est à réinstaller tous les 7 jours.
 - **TestFlight / App Store** (compte développeur Apple, 99 €/an) : créer l'app dans App Store Connect avec l'identifiant

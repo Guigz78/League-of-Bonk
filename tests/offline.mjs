@@ -8,6 +8,8 @@ const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftsha
 const ctx = await b.newContext({ ...devices['iPhone 13'] }), p = await ctx.newPage();
 const errs = []; p.on('pageerror', e => errs.push('PAGEERR ' + e.message));
 const wait = ms => p.waitForTimeout(ms);
+// une voix laissée par une ancienne version (mode histoire) : le nouveau service worker doit la retirer (sinon 21 fichiers)
+await p.goto(URL0 + 'manifest.webmanifest'); await p.evaluate(async () => (await caches.open('lob-media-1')).put('/voices/c1-intro-0.mp3', new Response('x')));
 await p.goto(URL0);
 await p.evaluate(async () => { localStorage.clear(); const S = await import('/js/save.js'); S.save.cls = 'knight'; S.save.tutorialDone = true; S.save.stats.runs = 3; S.save.zoneCleared = [true, false, false, false, false, false]; S.persist(); });
 // le service worker s'installe et met les fichiers en cache
@@ -17,11 +19,11 @@ const cached = await p.evaluate(async () => {
   return 'cache incomplet';
 });
 console.log('cache :', cached);
-// musiques, bruitages et voix : téléchargés d'avance dans leur propre cache (gardé d'une version à l'autre)
+// musiques et bruitages : téléchargés d'avance dans leur propre cache (gardé d'une version à l'autre)
 console.log('sons :', await p.evaluate(async () => {
   for (let i = 0; i < 40 && !navigator.serviceWorker.controller; i++) await new Promise(r => setTimeout(r, 250));
-  const A = await import('/js/audio.js'), V = await import('/js/voice.js'), ok = await A.cacheMedia(V.voiceFiles());
-  await new Promise(r => setTimeout(r, 500)); const c = await caches.open('lob-media-1'); return `complet ${ok} | ${(await c.keys()).length} fichiers | attendus ${20 + V.voiceFiles().length}`;
+  const A = await import('/js/audio.js'), ok = await A.cacheMedia();
+  await new Promise(r => setTimeout(r, 500)); const c = await caches.open('lob-media-1'); return `complet ${ok} | ${(await c.keys()).length} fichiers | attendus 20`;
 }));
 await ctx.setOffline(true);
 console.log('réseau coupé :', await p.evaluate(() => fetch('https://example.com').then(() => 'non', () => 'oui')));

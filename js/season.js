@@ -197,7 +197,7 @@ export function grant(R, out = []) {
 
 // ---------- Titres ----------
 export const hasTitle = id => id === 'recrue' || !!save.titles?.[id] || !!save.unlocks?.['title:' + id];
-export const titleList = () => Object.entries(TITLES).map(([id, T]) => ({ id, ...T, own: hasTitle(id), on: save.title === id }));
+export const titleList = () => Object.entries(TITLES).map(([id, T]) => ({ id, ...T, own: hasTitle(id), on: save.title === id })).filter(t => t.own || !t.old);
 export const titleName = () => (save.title && TITLES[save.title] && hasTitle(save.title) ? TITLES[save.title].name : '');
 // titre gagné : affiché tout de suite si le joueur n'en a pas encore choisi
 export function earnTitle(id) {

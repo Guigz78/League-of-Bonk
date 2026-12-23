@@ -4,7 +4,7 @@
 //   Récompense une seule fois par semaine (or, coffre en or, éclat mythique).
 // - Mode infini : pas de boss ni de portail, survivre le plus longtemps possible (après le chrono, les monstres deviennent
 //   fous puis le monde s'effondre) ; record par monde, or en plus selon le temps tenu.
-// Une partie spéciale = un seul niveau, comme un chapitre d'histoire (run.special, missions de js/story-mission.js).
+// Une partie spéciale = un seul niveau (run.special, missions de js/mission.js).
 import { ZONES, DIFFICULTIES, ABYSS_CURSES, LOOT_TIERS } from './data.js';
 import { save, persist } from './save.js';
 

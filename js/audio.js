@@ -33,7 +33,6 @@ function ac() {
 // saccades : Safari ralentit les minuteries d'une page en arrière-plan alors que le son, lui, continue de jouer.
 // Au retour, le son reprend et la musique repart en mesure, sans rejouer d'un coup les notes manquées.
 function hideAudio() {
-  stopVoice();
   if (ctx && ctx.state === 'running') ctx.suspend().catch(() => {});
 }
 function showAudio() {
@@ -128,10 +127,7 @@ const r = (a, b) => a + Math.random() * (b - a);
 
 const SFX = {
   tap: () => pop(r(700, 900), 0, 0.09),
-  // voix du mode histoire (bulles de dialogue) : héros, Pompon (aiguë), boss (grave)
-  talk: () => { pop(r(420, 520), 0, 0.06); pop(r(520, 620), 0.07, 0.05); },
-  talkHi: () => { pop(r(1000, 1200), 0, 0.05); pop(r(1200, 1400), 0.06, 0.05); },
-  talkLow: () => { wood(r(180, 230), 0, 0.12); wood(r(150, 190), 0.09, 0.1); },
+  talkHi: () => { pop(r(1000, 1200), 0, 0.05); pop(r(1200, 1400), 0.06, 0.05); }, // bulle de Pompon
   pick: () => { pop(700); pop(1050, 0.05); },
   jump: () => whistle(320, 980, 0.22, 0, 0.09),
   hit: () => wood(r(650, 1000), 0, 0.07),
@@ -415,11 +411,11 @@ export function music(theme) {
   loadTrack(c, theme).then(B => { clearTimeout(late); if (tok !== mtok) return; stopSeq(); level(0.05); startTrack(theme, B); },
     () => { clearTimeout(late); if (tok === mtok && !seq) { fadeOut(cur, 0.4); startSeq(theme); } });
 }
-// volume et étouffement de la musique : normal, menu ouvert par-dessus la partie (son lointain), personnage qui parle
+// volume et étouffement de la musique : normal, menu ouvert par-dessus la partie (son lointain)
 function level(d = 0.1) {
   if (!ctx || !musicBus) return;
-  const t = now(), v = vsrc ? 0.42 : 1;
-  musicBus.gain.cancelScheduledValues(t); musicBus.gain.setTargetAtTime(base() * v * (ducked ? 0.62 : 1), t, d);
+  const t = now();
+  musicBus.gain.cancelScheduledValues(t); musicBus.gain.setTargetAtTime(base() * (ducked ? 0.62 : 1), t, d);
   musicLP.frequency.cancelScheduledValues(t); musicLP.frequency.setTargetAtTime(ducked ? 620 : 18000, t, ducked ? 0.08 : 0.2);
 }
 function startSeq(theme) {
@@ -433,43 +429,10 @@ export function stopMusic() {
   want = null; mtok++; stopSeq();
   if (ctx) fadeOut(cur, 0.4);
 }
-// musiques, bruitages et voix téléchargés d'avance, un par un, quand le joueur est tranquille à l'accueil : tout marche hors ligne
-export async function cacheMedia(voices = []) {
-  const files = [...Object.keys(BPM).flatMap(k => (k === 'menu' ? [k] : [k, k + '-p'])), 'victory', 'defeat', 'sfx'].map(media).concat(voices);
+// musiques et bruitages téléchargés d'avance, un par un, quand le joueur est tranquille à l'accueil : tout marche hors ligne
+export async function cacheMedia() {
+  const files = [...Object.keys(BPM).flatMap(k => (k === 'menu' ? [k] : [k, k + '-p'])), 'victory', 'defeat', 'sfx'].map(media);
   for (const f of files) { if (document.hidden) return false; try { const x = await fetch(f); if (!x.ok) return false; await x.arrayBuffer(); } catch (e) { return false; } }
-  return true;
-}
-
-// ---------- Voix des personnages (fichiers de voices/, choisis par js/voice.js) ----------
-// une seule réplique à la fois ; la musique baisse pendant qu'un personnage parle
-const vbuf = new Map();
-let vsrc = null, vtok = 0;
-async function loadVoice(c, url) {
-  if (vbuf.has(url)) return vbuf.get(url);
-  const p = fetch(url).then(r => (r.ok ? r.arrayBuffer() : null))
-    .then(a => (a ? new Promise((res, rej) => c.decodeAudioData(a, res, rej)) : null)).catch(() => null);
-  vbuf.set(url, p);
-  const b = await p; if (!b) vbuf.delete(url);
-  return b;
-}
-export function stopVoice() {
-  vtok++;
-  if (!vsrc) return;
-  try { vsrc.stop(); } catch (e) { /* déjà fini */ }
-  vsrc = null; level(0.12);
-}
-// charge à l'avance (début d'une scène de dialogue)
-export function preloadVoices(urls) { const c = ac(); if (c) for (const u of urls) loadVoice(c, u); }
-export async function playVoice(url) {
-  if (!save.settings.sound || save.settings.voice === false) return false;
-  const c = ac(); if (!c) return false;
-  stopVoice(); const tok = vtok;
-  const buf = await loadVoice(c, url);
-  if (!buf || tok !== vtok) return !!buf;
-  const s = c.createBufferSource(), g = c.createGain();
-  g.gain.value = 1.15; s.buffer = buf; s.connect(g); g.connect(master);
-  s.onended = () => { if (vsrc === s) { vsrc = null; level(0.12); } };
-  s.start(); vsrc = s; level(0.12);
   return true;
 }
 

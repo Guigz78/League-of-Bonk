@@ -1,6 +1,6 @@
-// Missions des chapitres « mission » du mode histoire (js/story.js) : ramasser des objets semés dans le monde, tenir face
-// à une horde renforcée, battre des gardes d'élite marqués (un à la fois). Mélangé à Run (Object.assign) comme giga.js.
-// Pas de boss ni d'autel : la mission réussie ouvre un portail près du héros (portail → bulles de fin → bilan).
+// Missions des parties spéciales (js/modes.js) : ramasser des objets semés dans le monde, tenir face à une horde,
+// défendre la marmite, battre des gardes d'élite marqués (un à la fois). Mélangé à Run (Object.assign) comme giga.js.
+// Pas de boss ni d'autel : la mission réussie ouvre un portail près du héros (portail → bilan).
 // Ramasser : les objets forment une tournée tout autour de la carte (de plus en plus loin) ; seuls MIS.show sont visibles à la
 // fois, et chacun est gardé : une embuscade surgit quand le héros approche (le dernier est gardé par un élite).
 // Les objets visibles et le garde en cours sont dessinés par l'overlay (émoji flottant, flèche au bord de l'écran).
@@ -19,10 +19,10 @@ export const MIS = { pick: 58, near: 480, far: 1320, show: 3, ambush: 380, pack:
 
 export const MISSION = {
   initMission() {
-    const m = this.story?.mission || this.special?.mission; this.mission = null; // histoire, ou défi de la semaine / mode infini
+    const m = this.special?.mission; this.mission = null; // défi de la semaine, mode infini
     if (!m) return;
     const M = this.mission = { ...m, k: 0, el: 0, done: false, items: [], cur: null, next: 2.5, half: false };
-    this.altar = null; // pas de boss dans un chapitre « mission »
+    this.altar = null; // pas de boss dans une mission
     if (m.type === 'collect') { // tournée : angle d'or (chaque objet loin du précédent), de plus en plus loin du centre
       const lim = HALF - 240, a0 = Math.random() * Math.PI * 2;
       for (let i = 0; i < m.n; i++) {
@@ -45,19 +45,19 @@ export const MISSION = {
         this.burst(o.x, o.y, 24, 20, '#ffd54a');
         this.text(o.x, o.y, 60, `+1 ${M.icon}`, '#ffe08a', 1.3);
         sfx('lootPick'); buzz(25);
-        this.onStory?.('item', { k: M.k, n: M.n });
+        this.onMission?.('item', { k: M.k, n: M.n });
         if (M.k >= M.n) return this.missionDone();
       }
     } else if (M.type === 'survive') {
       M.el += dt;
-      if (!M.half && M.el >= M.t / 2) { M.half = true; this.onStory?.('half'); }
+      if (!M.half && M.el >= M.t / 2) { M.half = true; this.onMission?.('half'); }
       if (M.el >= M.t) return this.missionDone();
     } else if (M.type === 'defend') {
       const P = M.pot;
       M.el += dt; P.hitT = Math.max(0, P.hitT - dt);
       P.guarded = Math.hypot(this.p.x - P.x, this.p.y - P.y) < MIS.guardR; // le héros la protège
-      if (!M.half && M.el >= M.t / 2) { M.half = true; this.onStory?.('half'); }
-      if (!M.low && P.hp < P.max * 0.35) { M.low = true; this.onStory?.('potLow'); }
+      if (!M.half && M.el >= M.t / 2) { M.half = true; this.onMission?.('half'); }
+      if (!M.low && P.hp < P.max * 0.35) { M.low = true; this.onMission?.('potLow'); }
       if (P.hp <= 0) return this.missionFail('<small>La marmite est renversée !</small>Mission ratée');
       if ((M.siegeT -= dt) <= 0) { M.siegeT = Math.max(MIS.siegeMin, MIS.siegeEvery - M.el / 40); this.missionSiege(); }
       if (M.el >= M.t) return this.missionDone();
@@ -67,7 +67,7 @@ export const MISSION = {
       const a = Math.random() * Math.PI * 2, lim = HALF - 200;
       const x = clamp(p.x + Math.cos(a) * MIS.guardDist, -lim, lim), y = clamp(p.y + Math.sin(a) * MIS.guardDist, -lim, lim);
       const e = this.addEnemy(this.zone.monsters[4], 4, { elite: true, x, y });
-      e.storyMark = true; M.cur = e;
+      e.guardMark = true; M.cur = e;
       this.emit('elite', { e });
       this.banner(`<small>Garde ${M.k + 1}/${M.n} · suivez la ${M.icon}</small><span class="tag elite">GARDE</span>${esc(e.name)}`, 2200);
       sfx('honk');
@@ -132,7 +132,7 @@ export const MISSION = {
     const M = this.mission;
     if (!M || M.done || e !== M.cur) return;
     M.cur = null; M.k++; M.next = MIS.guardGap;
-    this.onStory?.('guard', { k: M.k, n: M.n });
+    this.onMission?.('guard', { k: M.k, n: M.n });
     if (M.k >= M.n) this.missionDone();
   },
 
@@ -149,7 +149,7 @@ export const MISSION = {
     this.emit('portalOpen', { x, y });
     this.banner('<small>Mission accomplie !</small>Le portail s\'ouvre : entrez dedans', 3000, 'boss portal');
     this.shake = 10; sfx('win'); sfx('portal'); buzz(100);
-    this.onStory?.('done');
+    this.onMission?.('done');
   },
 
   // texte sous le chrono : progression de la mission

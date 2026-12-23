@@ -1,4 +1,4 @@
-// Familiers : les 6 nouveaux (défi de la semaine, mode infini, coffres, Abysse, histoire, giga boss) — progression affichée
+// Familiers : les 6 nouveaux (défi de la semaine, mode infini, coffres, Abysse, boss, giga boss) — progression affichée
 // tant qu'ils sont verrouillés, déblocage annoncé quand l'objectif est atteint, puis chaque pouvoir essayé en partie.
 import { chromium, devices } from 'playwright';
 import fs from 'fs';
@@ -18,7 +18,7 @@ await p.goto(URL0);
 await p.evaluate(async () => {
   localStorage.clear(); const S = await import('/js/save.js'), s = S.save;
   s.cls = 'knight'; s.tutorialDone = true; s.stats.runs = 12; s.unlockedZone = 1; s.zoneCleared = [true, false, false, false, false, false];
-  s.pets = ['poro']; s.pet = 'poro'; s.stats.chests = 17; s.endless = { 0: 95 }; s.storyCh = { c1: 7, c2: 3 };
+  s.pets = ['poro']; s.pet = 'poro'; s.stats.chests = 17; s.endless = { 0: 95 }; s.stats.wins = 6;
   S.persist();
 });
 await p.reload(); await wait(2500); await dismiss();
@@ -31,7 +31,7 @@ console.log('titre :', await p.evaluate(() => [...document.querySelectorAll('.se
 await p.evaluate(async () => {
   const S = await import('/js/save.js'), s = S.save;
   s.stats.weeklyWins = 1; s.endless = { 0: 301 }; s.stats.chests = 40; s.abyss = [3, 0, 0, 0, 0, 0]; s.stats.gigaKills = 1;
-  s.storyCh = { c1: 7, c2: 7, c3: 7, c4: 7, c5: 7, c6: 7, c7: 7, c8: 7 };
+  s.stats.wins = 15;
   const G = await import('/js/game.js'); G.announceAchievements();
 });
 await wait(600);

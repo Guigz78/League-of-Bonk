@@ -28,7 +28,7 @@ await p.goto(`http://localhost:${process.env.PORT}/`);
 // joueur bien avancé : tout débloqué, de l'or, des pièces, des objets, des coffres, des quêtes finies
 await p.evaluate(async () => {
   localStorage.clear(); const S = await import('/js/save.js'), D = await import('/js/data.js'); const s = S.save; Object.assign(s, S.freshSave());
-  s.cls = 'mage'; s.tutorialDone = true; s.story = 3; s.gold = 25000; s.unlockedZone = 5; s.zoneCleared = [true, true, true, true, true, false]; s.diffCleared = [3, 2, 1, 1, 1, 0];
+  s.cls = 'mage'; s.tutorialDone = true; s.gold = 25000; s.unlockedZone = 5; s.zoneCleared = [true, true, true, true, true, false]; s.diffCleared = [3, 2, 1, 1, 1, 0];
   s.stats.runs = 60; s.stats.kills = 50000; s.stats.wins = 20; s.parts = { weapon: [20, 10, 4, 1], armor: [20, 10, 4, 1], trinket: [20, 10, 4, 1] };
   for (const id of Object.keys(D.CLASSES)) s.unlocks['cls:' + id] = true;
   s.pets = ['poro', 'herald', 'wisp']; s.pet = 'poro'; s.boosts = { rage: 2, phenix: 1, trefle: 1 };
@@ -44,10 +44,10 @@ for (const a of ['season', 'quests', 'defis', 'trophies', 'chests', 'login']) {
   for (let i = 0; i < 20 && await p.$('.chest-stage, .chest-screen'); i++) { await p.evaluate(() => { const st = document.querySelector('.chest-stage'); if (st) { const ok = st.querySelector('.cst-ok'); if (st.classList.contains('done') && ok) ok.click(); else (st.querySelector('.cst-skip') || st.querySelector('.cst-chest'))?.click(); } else (document.querySelector('[data-act=later]') || document.querySelector('[data-act=back]'))?.click(); }); await wait(900); }
   await closeAll();
 }
-// monde, fiche de monde, histoire, réglages, statistiques, héros
+// monde, fiche de monde, défi de la semaine, réglages, statistiques, héros
 await click('[data-act=tab][data-tab=adventure]'); await click('[data-act=worlds]'); await check('mondes', true);
 await p.evaluate(() => document.querySelector('.wp-row[data-z="2"]')?.click()); await wait(1300); await check('fiche-monde', true); await closeAll();
-await click('[data-act=tab][data-tab=adventure]'); await click('[data-act=story]'); await check('histoire', true); await click('[data-act=back]');
+await click('[data-act=tab][data-tab=adventure]'); await click('[data-act=weekly]'); await check('defi-semaine', true); await closeAll();
 await click('[data-act=settings]'); await check('options', true); await closeAll();
 await click('[data-act=tab][data-tab=gear]'); await check('heros', true);
 await click('[data-act=allStats]'); await check('stats', true); await closeAll();

@@ -10,7 +10,7 @@ export const tipLink = () => (!isNative && /^https:\/\/[^\s"'<>]+$/.test(SUPPORT
 export const supportLabel = () => (tipLink() ? 'Soutenir le jeu' : 'Partager le jeu');
 
 export async function shareGame() {
-  const d = { title: 'Pas ma Soupe !', text: 'Gorgoth a volé la soupe de mamie ! Viens m\'aider à la récupérer.', url: GAME_URL };
+  const d = { title: 'Bonkomania', text: 'Des hordes de monstres, une grosse massue et… BONK ! Viens jouer, c\'est gratuit.', url: GAME_URL };
   try {
     if (navigator.share) { await navigator.share(d); return; }
     await navigator.clipboard.writeText(GAME_URL);
@@ -34,4 +34,4 @@ export async function supportSheet() {
 }
 
 // carte en bas de la boutique
-export const supportCard = () => `<button class="sup-card" data-act="support">${iconImg('heart', 26)}<span><b>${supportLabel()}</b><small>${tipLink() ? 'Un petit don ou un partage fait grandir le jeu' : 'Invitez un ami à défendre la soupe'}</small></span><i>›</i></button>`;
+export const supportCard = () => `<button class="sup-card" data-act="support">${iconImg('heart', 26)}<span><b>${supportLabel()}</b><small>${tipLink() ? 'Un petit don ou un partage fait grandir le jeu' : 'Invitez un ami à venir jouer'}</small></span><i>›</i></button>`;

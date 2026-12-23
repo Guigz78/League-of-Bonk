@@ -284,7 +284,7 @@ export class Overlay {
     g.restore();
   }
 
-  // mission de l'histoire (js/story-mission.js) : objets à ramasser et garde en cours. À l'écran : l'émoji flotte sur un
+  // mission (js/mission.js) : objets à ramasser et garde en cours. À l'écran : l'émoji flotte sur un
   // halo doré ; hors champ : les deux plus proches au bord de l'écran, avec une pointe vers eux
   missionMarks(g, hx, hy) {
     const run = this.run, M = run.mission;

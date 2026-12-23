@@ -45,7 +45,7 @@ export class Objects {
     this.coin = mk(b => { b.add(G.cyl(0.42, 0.42, 0.12, 10), '#ffc83a', T(0, 0, 0, 1, 1, 1, Math.PI / 2), 0.05); b.add(G.cyl(0.25, 0.25, 0.14, 8), '#fff0a0', T(0, 0, 0, 1, 1, 1, Math.PI / 2)); }, 300, glowy);
     this.heart = mk(b => { b.add(G.ico(0.3, 1), '#ff4a6a', T(-0.2, 0.12, 0)); b.add(G.ico(0.3, 1), '#ff4a6a', T(0.2, 0.12, 0)); b.add(G.cone(0.42, 0.55, 4), '#e8324e', T(0, -0.22, 0, 1.1, 1, 0.75, Math.PI, Math.PI / 4)); b.add(G.ico(0.09, 0), '#ffffff', T(-0.26, 0.3, 0.2)); }, 40, glowy);
     this.magnet = mk(b => { b.add(G.tor(0.38, 0.13, 5, 10, Math.PI), '#e8324e', T(0, 0.1, 0, 1, 1, 1, 0, 0, 0)); for (const s of [-1, 1]) b.add(G.box(0.27, 0.3, 0.27), '#e8eef8', T(s * 0.38, -0.12, 0)); }, 20, glowy);
-    // ---- objets des missions (histoire, défi de la semaine) : carotte, page de recette, gemme géante, marmite ----
+    // ---- objets des missions (défi de la semaine) : carotte, page de recette, gemme géante, marmite ----
     this.carrot = mk(b => {
       b.add(G.cone(0.34, 1.25, 7), '#ff8a2a', T(0, 0.62, 0, 1, 1, 1, Math.PI), 0.08);
       for (let i = 0; i < 4; i++) b.add(G.box(0.36, 0.05, 0.04), '#c85a14', T(0, 0.35 + i * 0.22, 0.2 - i * 0.03, 1 - i * 0.18, 1, 1, 0, 0, 0.2));
@@ -233,7 +233,7 @@ export class Objects {
       this.pot.tint(i, col(P.hitT > 0 ? '#ffb0a0' : '#ffffff'));
       fx.glow3(P.x * S, 2.3, P.y * S, 4 + k * 2, '#ff9a3a', 0.35 + k * 0.25);
       fx.ringAt(P.x, P.y, 70, k < 0.35 ? '#ff4a4a' : '#ffd54a', 0.6, 0.05, 0, k, -Math.PI / 2, 0, 0, 0.6);
-      // cercle de protection : le héros dedans, la marmite encaisse 4 fois moins (story-mission.js MIS.guardR, guardK)
+      // cercle de protection : le héros dedans, la marmite encaisse 4 fois moins (mission.js MIS.guardR, guardK)
       fx.ringAt(P.x, P.y, 230, P.guarded ? '#5ae87a' : '#ffffff', P.guarded ? 0.55 : 0.25, 0.02, 0, 1, t * 0.15, 28, 0.5, 0.3);
       fx.shadow(P.x, P.y, 60, 0.35);
       if (Math.random() < 0.25) fx.puff(P.x + rand(-20, 20), P.y, 1, 14, 0.35, '#f4efe6');

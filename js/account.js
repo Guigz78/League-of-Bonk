@@ -9,7 +9,6 @@ import { $, modal, toast, fmt, esc } from './ui.js';
 import { cloud } from './cloud.js';
 import { achList, titleName } from './season.js';
 import { titleSheet } from './season-ui.js';
-import { totalStars } from './story.js';
 import { supportSheet, supportLabel, shareGame, tipLink } from './support.js';
 import { APP_VERSION, afterSheet, boot, home, inBattle } from './game.js';
 
@@ -36,7 +35,6 @@ export async function settings() {
       <div class="set-list">
         ${row('sound', 'Effets sonores', '', sw('sSound', S.sound))}
         ${row('music', 'Musique', '', sw('sMus', S.music !== false))}
-        ${row('sound', 'Voix des personnages', 'Dialogues de l\'histoire et commentaires de Pompon', sw('sVoice', S.voice !== false))}
         ${row('vibrate', 'Vibrations', '', sw('sVib', S.vibrate))}
       </div>
       <h4>Jeu</h4>
@@ -56,7 +54,7 @@ export async function settings() {
       <div class="danger-zone">
         <button class="btn ghost small danger" data-v="reset">Effacer la progression</button>
       </div>
-      <p class="ver">Pas ma Soupe ! · ${APP_VERSION}<br><small>Voix : elevenlabs.io · Instruments : MuseScore General</small></p>
+      <p class="ver">Bonkomania · ${APP_VERSION}<br><small>Instruments : MuseScore General</small></p>
     </div>`,
     buttons: [{ label: 'Fermer', cls: 'primary', value: 'close' }],
     dismissable: true,
@@ -83,7 +81,6 @@ export async function settings() {
   await p;
   S.sound = wrap.querySelector('#sSound').checked;
   S.vibrate = wrap.querySelector('#sVib').checked;
-  S.voice = !!wrap.querySelector('#sVoice')?.checked;
   S.lefty = wrap.querySelector('#sLefty').checked;
   S.autoPick = !!wrap.querySelector('#sAuto')?.checked;
   S.joySize = Math.max(0.8, Math.min(1.3, +wrap.querySelector('#sJoy').value || 1));
@@ -176,7 +173,7 @@ export async function accountSheet() {
   const ach = achList(), nAch = ach.filter(a => a.got).length;
   const nums = [
     ['play', fmt(st.runs || 0), 'Parties'], ['skull', fmt(st.kills || 0), 'Monstres vaincus'],
-    ['map', `${save.zoneCleared.filter(Boolean).length}/${ZONES.length}`, 'Mondes vaincus'], ['book', `★ ${totalStars()}`, 'Étoiles d\'histoire'],
+    ['map', `${save.zoneCleared.filter(Boolean).length}/${ZONES.length}`, 'Mondes vaincus'], ['heart', `${save.pets.length}/${Object.keys(DATA.PETS).length}`, 'Familiers'],
     ['crown', `${nAch}/${ach.length}`, 'Succès'], ['star', `${(save.mythGot || []).length}/${DATA.MYTHIC_ITEMS.length}`, 'Objets mythiques'],
   ];
   const cloudBlock = !cloud.available
@@ -221,12 +218,11 @@ export async function accountSheet() {
 // deux sauvegardes différentes (cet appareil / en ligne) qui ont chacune avancé : le joueur choisit laquelle garder
 export function chooseSave(local, remote) {
   const when = t => (t ? new Date(t).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '?');
-  const stars = s => Object.values(s.storyCh || {}).reduce((n, b) => n + (b & 1) + ((b >> 1) & 1) + ((b >> 2) & 1), 0);
   const card = (s, label, ic) => `<div class="sv-card">
       <span class="sv-h">${ic}<b>${label}</b><small>${esc(when(s.updatedAt))}</small></span>
       <span class="sv-l">${iconImg('gold', 14)}<b>${fmt(s.gold || 0)}</b> or</span>
       <span class="sv-l">${iconImg('map', 14)}<b>${(s.zoneCleared || []).filter(Boolean).length}/${ZONES.length}</b> mondes</span>
-      <span class="sv-l">${iconImg('book', 14)}<b>★ ${stars(s)}</b> histoire</span>
+      <span class="sv-l">${iconImg('heart', 14)}<b>${(s.pets || []).length}/${Object.keys(DATA.PETS).length}</b> familiers</span>
       <span class="sv-l">${iconImg('play', 14)}<b>${fmt(s.stats?.runs || 0)}</b> parties</span>
     </div>`;
   return modal({

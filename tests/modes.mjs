@@ -29,7 +29,7 @@ await ctxW.addInitScript(d => { const R = Date; class FD extends R { constructor
 const p = await ctxW.newPage();
 p.on('pageerror', e => errs.push('PAGEERR ' + e.message + ' ' + (e.stack || '').split('\n')[1]));
 await p.goto(URL0); await SAVE(p); await p.reload(); await wait(p, 2500); await dismiss(p);
-console.log('badge ⚡ sur Monde :', !!(await p.$('[data-act=worlds] .hs-dot')));
+console.log('raccourci du défi :', await p.evaluate(() => document.querySelector('[data-act=weekly]')?.innerText.replace(/\s+/g, ' ')));
 await p.evaluate(() => document.querySelector('[data-act=worlds]').click()); await wait(p, 900); await shot(p, '01-modes');
 console.log('liste :', await p.evaluate(() => [...document.querySelectorAll('.wp-mode')].map(m => m.innerText.replace(/\s+/g, ' ')).join(' || ')));
 await p.evaluate(() => document.querySelector('.wp-mode.weekly').click()); await wait(p, 900); await shot(p, '02-fiche-defi');

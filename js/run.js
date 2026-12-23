@@ -31,7 +31,7 @@ import { EXPE_LEVELS, GIGA } from './data.js';
 import { GIGA_METHODS } from './giga.js';
 import { C1, isUltC1 } from './champions-c1.js'; // héros C1 (Nyx, Sora, Ragnar) : ultimes, effets en cours
 import { C2, isUltC2 } from './champions-c2.js'; // héros C2 (Frida, Gaïa) : ultimes, passifs, effets en cours
-import { MISSION } from './story-mission.js'; // missions des chapitres de l'histoire (ramasser, tenir, gardes)
+import { MISSION } from './mission.js'; // missions des parties spéciales (ramasser, tenir, défendre, gardes)
 import { MYTH_METHODS } from './mythic.js'; // pouvoirs des objets mythiques
 import { ENG, isUltEng } from './champion-engineer.js'; // Tess l'ingénieure : frappe orbitale
 import { MONK, isUltMonk } from './champion-monk.js'; // Kenji le moine : flux du combo, mille poings
@@ -104,18 +104,14 @@ export const GB = {
 // Équilibrage (simulateur, 312 parties) : boss du monde 1 vaincu 86 %, monde 2 51 % (sans ces ajouts : 85 % et 49 %) ;
 // bot qui prend le vol de vie en priorité (~21 %) : 83 % et 44 %, il tient mieux mais tue moins vite.
 export const LS = { cap: 0.06, rate: 0.2, max: 0.35, base: 0.01, dag: 0.06, sun: 0.2 };
-// EASY : toute première partie (tutoriel, chapitre 1 du mode histoire) : PV / dégâts des monstres, PV du boss, apparitions.
+// EASY : toute première partie (avec le guide) : PV / dégâts des monstres, PV du boss, apparitions ; entière au niveau 1,
+// de moitié au niveau 2, plus rien au niveau 3 (easyK).
 // Simulateur (bot débutant, monde 1, sans résurrection, 24 parties) : boss tué 88 % avec boss 0,55 (56 % sans EASY).
-// STORY : mode histoire (un seul niveau par chapitre) ; gigaHp = PV de Gorgoth au chapitre final (relatifs au giga boss
-// d'un niveau 1 : sans cela, il serait à peine plus résistant que le boss du chapitre 6).
 export const EASY = { hp: 0.6, dmg: 0.5, boss: 0.45, spawn: 0.8 };
+const easyK = (v, stage) => 1 - (1 - v) * [1, 0.5, 0][Math.min(2, stage)];
 // BOSS_LV : niveau du héros à partir duquel le jeu conseille d'aller voir le boss (message de 5 s, flèche 👹 vers l'autel) ;
 // avant, rien ne pousse vers l'autel (le boss vient de lui-même à la fin du chrono). MSG_T : durée des consignes (s).
 export const BOSS_LV = 15, MSG_T = 5;
-export const STORY_GB = { gigaHp: 1.6 };
-// mode histoire : chaque chapitre commence au niveau 1, alors que l'expédition arrive dans les mondes suivants avec un build.
-// Les monstres (PV, dégâts) et les boss y montent donc en pente douce d'un monde à l'autre (index = monde) ; giga : Gorgoth.
-export const STORY_EASE = { hp: [1, 0.69, 0.45, 0.35, 0.27, 0.21], dmg: [1, 0.7, 0.58, 0.5, 0.4, 0.3], boss: [1, 0.75, 0.52, 0.42, 0.34, 0.3], giga: 0.5 };
 const mmss = t => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 // nombres à la française pour les fiches de niveau (« 1,25 s », « +15 % »)
 const NB = ' ';
@@ -177,7 +173,7 @@ class Grid {
 }
 
 export class Run {
-  constructor({ zone, diff = 0, abyss = 0, boosts = [], onEnd, onPause, onLevelUp, onChest, onDefeat, onPortal, onBoss, onStory, story = null, special = null, easy = false }) {
+  constructor({ zone, diff = 0, abyss = 0, boosts = [], onEnd, onPause, onLevelUp, onChest, onDefeat, onPortal, onMission, special = null, easy = false }) {
     this.zone = zone;
     this.startZone = zone.id;
     this.diffId = Math.max(0, Math.min(DIFFICULTIES.length - 1, diff | 0));
@@ -191,9 +187,8 @@ export class Run {
     this.curse = this.diff.curses || new Set();
     this.cls = CLASSES[save.cls];
     this.onEnd = onEnd; this.onPause = onPause; this.onLevelUp = onLevelUp; this.onChest = onChest; this.onDefeat = onDefeat; this.onPortal = onPortal;
-    // mode histoire : { n (chapitre, 0..11), giga (Gorgoth au lieu du boss du monde), mission (objectif sans boss, ou null) } :
-    // un seul niveau ; tutoriel : partie facile
-    this.story = story; this.easy = !!easy; this.onBoss = onBoss; this.onStory = onStory; // onStory(événement) : commentaires de Pompon
+    this.easy = !!easy; // toute première partie : plus facile
+    this.onMission = onMission; // onMission(événement) : commentaires de Pompon (parties spéciales)
     // bonus choisis avant la partie (déjà consommés par l'interface)
     this.boosts = [...new Set(boosts || [])].filter(id => BOOSTS[id]);
     const has = id => this.boosts.includes(id);
@@ -290,7 +285,7 @@ export class Run {
     this.nextElite = 35;
     // niveau de l'expédition (0 à 2) : renforts LEVELS ; le dernier niveau se termine par le giga boss (giga.js)
     const LV = this.lv = LEVELS[Math.min(this.stage, LEVELS.length - 1)];
-    this.gigaLevel = this.stage >= EXPE_LEVELS - 1 || !!this.story?.giga;
+    this.gigaLevel = this.stage >= EXPE_LEVELS - 1;
     this.eliteGap = (z.id ? 30 : 34) * D.elite * LV.elite;
     this.swarms = [0.25, 0.46, 0.66, 0.85].map(f => f * this.duration);
     this.swarmN = 0;
@@ -310,16 +305,9 @@ export class Run {
     // chaque monde traversé dans la même partie renforce nettement les monstres (le héros arrive avec son build)
     const st = this.stage, carry = this.runTime;
     this.sk = { hp: (1 + BAL.stHp * st) * (1 + carry / BAL.carryHp) * LV.hp, dmg: (1 + BAL.stDmg * st) * (1 + carry / BAL.carryDmg) * LV.dmg, boss: 1 + BAL.stBoss * st };
-    this.bossDmgK = 1; // dégâts des boss par rapport aux monstres (histoire : les boss restent menaçants, Gorgoth intact)
-    if (this.story) {
-      const E = STORY_EASE, zi = z.id;
-      this.sk.hp *= E.hp[zi]; this.sk.dmg *= E.dmg[zi]; this.sk.boss *= this.story.giga ? E.giga : E.boss[zi];
-      this.bossDmgK = this.story.giga ? 1 / E.dmg[zi] : 1 / Math.sqrt(E.dmg[zi]);
-    }
-    if (this.story?.giga) this.sk.boss *= STORY_GB.gigaHp;
-    if (this.easy) { this.sk.hp *= EASY.hp; this.sk.dmg *= EASY.dmg; this.sk.boss *= EASY.boss; this.wm.spawn *= EASY.spawn; }
+    if (this.easy) { this.sk.hp *= easyK(EASY.hp, st); this.sk.dmg *= easyK(EASY.dmg, st); this.sk.boss *= easyK(EASY.boss, st); this.wm.spawn *= easyK(EASY.spawn, st); }
     this.placeInterest();
-    this.initMission(); // chapitre « mission » de l'histoire : pas d'autel, objectif à remplir (story-mission.js)
+    this.initMission(); // partie spéciale : pas d'autel, objectif à remplir (mission.js)
     if (this.myth) this.mythWorld(); // Faucheuse remise à zéro, Renaissance de nouveau prête
   }
 
@@ -374,9 +362,9 @@ export class Run {
     this.renderLoadout();
     this.renderEvo();
     this.renderWorld();
-    if (save.tutorialDone) this.banner(`<small>${this.story ? `Chapitre ${this.story.n + 1}` : this.special ? esc(this.special.label) : `Niveau 1/${EXPE_LEVELS}`} · Monde ${this.zone.id + 1} · ${esc(this.zone.name)}${this.diffId ? ' · ' + esc(this.diff.name) : ''}</small>${this.mission ? `${this.mission.icon} ${esc(this.mission.what)}` : 'Trouvez l\'autel du boss !'}`, 2400, 'world');
+    if (save.tutorialDone) this.banner(`<small>${this.special ? esc(this.special.label) : `Niveau 1/${EXPE_LEVELS}`} · Monde ${this.zone.id + 1} · ${esc(this.zone.name)}${this.diffId ? ' · ' + esc(this.diff.name) : ''}</small>${this.mission ? `${this.mission.icon} ${esc(this.mission.what)}` : 'Trouvez l\'autel du boss !'}`, 2400, 'world');
     if (this.abyss) setTimeout(() => { if (!this.over) this.banner(`<small>${esc(abyssName(this.abyss))} · malédictions</small>${curseList(this.abyss, 'small')}`, 3200, 'small abyss'); }, 2500);
-    if (this.story || this.special) setTimeout(() => { if (!this.over) this.onStory?.('start'); }, 2600); // Pompon rappelle l'objectif
+    if (this.special) setTimeout(() => { if (!this.over) this.onMission?.('start'); }, 2600); // Pompon rappelle l'objectif
     music('zone' + this.zone.id);
     this.last = performance.now();
     this.raf = requestAnimationFrame(t => this.frame(t));
@@ -687,8 +675,7 @@ export class Run {
   // niveau de l'expédition et monde courant dans le bandeau du haut : « Niveau 2/3 · Jungle »
   renderWorld() {
     const el = $('#worldTag'); if (!el) return;
-    el.innerHTML = this.story ? `Chapitre <b>${this.story.n + 1}</b> · ${esc(WORLD_SHORT[this.zone.id] || this.zone.name)}`
-      : this.special ? `<b>${esc(this.special.label)}</b> · ${esc(WORLD_SHORT[this.zone.id] || this.zone.name)}`
+    el.innerHTML = this.special ? `<b>${esc(this.special.label)}</b> · ${esc(WORLD_SHORT[this.zone.id] || this.zone.name)}`
       : `Niveau <b>${this.stage + 1}/${EXPE_LEVELS}</b> · ${esc(WORLD_SHORT[this.zone.id] || this.zone.name)}`;
     el.classList.toggle('giga', !!this.gigaLevel);
   }
@@ -1117,11 +1104,11 @@ export class Run {
     if (o.mini) { hp *= 3.4; dmg *= 1.15; scale = 4.7; speed *= 0.95; }
     if (o.boss) {
       hp = Math.max(def.hp, 165) * BAL.bossHp * (1 + z.id * BAL.zBoss) * D.boss * S.boss * this.runHp;
-      dmg = def.atk * BAL.bossDmg * (1 + z.id * (0.05 + BAL.zDmg)) * D.dmg * S.dmg * W.dmg * this.bossDmgK; scale = 8; speed = (SPEED[def.body] || 60) * (1 + z.id * 0.04) * D.speed;
+      dmg = def.atk * BAL.bossDmg * (1 + z.id * (0.05 + BAL.zDmg)) * D.dmg * S.dmg * W.dmg; scale = 8; speed = (SPEED[def.body] || 60) * (1 + z.id * 0.04) * D.speed;
       if (o.giga) { // giga boss : relatif au boss du monde (GB)
         const bd = z.boss || z.monsters[4];
         hp = Math.max(bd.hp, 165) * BAL.bossHp * (1 + z.id * BAL.zBoss) * D.boss * S.boss * this.runHp * GB.hp;
-        dmg = bd.atk * BAL.bossDmg * (1 + z.id * (0.05 + BAL.zDmg)) * D.dmg * S.dmg * W.dmg * GB.dmg * this.bossDmgK; scale = GB.scale; speed *= GB.speed;
+        dmg = bd.atk * BAL.bossDmg * (1 + z.id * (0.05 + BAL.zDmg)) * D.dmg * S.dmg * W.dmg * GB.dmg; scale = GB.scale; speed *= GB.speed;
       }
     }
     if (o.gen) { hp *= 0.32; dmg *= 0.6; scale *= 0.62; speed *= 1.18; } // petit morceau d'un blob divisé
@@ -1202,7 +1189,6 @@ export class Run {
     this.emit('bossSummon', { x: B.x, y: B.y, auto: !!auto });
     this.emit('arena', { x: A.x, y: A.y, R: A.R });
     this.emit('boss', { e: B });
-    this.onBoss?.(def);
     if (G) return this.gigaIntro(B, auto); // cinématique, barre spéciale, musique (giga.js)
     const bb = $('#bossbar');
     if (bb) { bb.hidden = false; bb.classList.remove('giga'); $('#bossName').innerHTML = `<span class="tag boss">BOSS</span>${esc(def.name)}`; }
@@ -1729,7 +1715,6 @@ export class Run {
     e.act = null; e.jumpH = 0; e.burrowed = false;
     this.emit('bossPhase', { e, phase: 2 });
     this.banner(`<small>${esc(e.def.name)}</small>Phase 2 : il se déchaîne !`, 1800, 'boss');
-    this.onStory?.('bossHalf');
     this.fx.push({ type: 'ring', x: e.x, y: e.y, r: 300, life: 0.7, max: 0.7, color: '#ff7a3a' });
     this.burst(e.x, e.y, 40, 40, e.def.pal[2], 5);
     this.shake = 12; sfx('boss'); buzz(60);
@@ -1862,7 +1847,7 @@ export class Run {
     this.text(p.x, p.y, 60, '-' + d, '#ff6a6a', 1.1);
     sfx('hurt'); buzz(30);
     if (p.hp <= 0) { if (this.mythRebirth()) return; p.hp = 0; this.die(); } // Renaissance (objet mythique) avant la mort
-    else if (p.hp < p.maxHp * 0.3) this.onStory?.('lowhp');
+    else if (p.hp < p.maxHp * 0.3) this.onMission?.('lowhp');
   }
 
   // ---------- Armes ----------
@@ -2241,7 +2226,7 @@ export class Run {
 
   kill(e, o = {}) {
     e.dead = true;
-    if (e.storyMark) this.missionKill(e); // garde d'une mission de l'histoire
+    if (e.guardMark) this.missionKill(e); // garde d'une mission
     this.emit('kill', { e, x: e.x, y: e.y });
     this.kills++;
     const T = this.track;
@@ -2353,7 +2338,7 @@ export class Run {
     this.emit('portalOpen', { x: 0, y: 0 });
     const bb = $('#bossbar'); if (bb) bb.hidden = true;
     const lv = this.stage + 2;
-    this.banner(`<small>${esc(e.def.name)} est vaincu !</small>${this.story ? 'Chapitre terminé : entrez dans le portail !' : lv >= EXPE_LEVELS ? 'Portail ouvert vers le niveau du giga boss !' : `Portail ouvert vers le niveau ${lv} !`}`, 2600, 'boss portal');
+    this.banner(`<small>${esc(e.def.name)} est vaincu !</small>${lv >= EXPE_LEVELS ? 'Portail ouvert vers le niveau du giga boss !' : `Portail ouvert vers le niveau ${lv} !`}`, 2600, 'boss portal');
     this.shake = 16;
     p.inv = Math.max(p.inv, 1.5);
     stopMusic(); sfx('victory'); sfx('portal'); buzz(100);
@@ -2554,7 +2539,7 @@ export class Run {
   // monde du niveau suivant de l'expédition : le monde suivant ; s'il n'existe pas (ou a déjà été visité), le monde débloqué
   // le plus avancé pas encore visité. null après le dernier niveau (ou le giga boss vaincu).
   nextZone() {
-    if (this.story || this.special || this.gigaWon || this.stage + 1 >= EXPE_LEVELS) return null; // histoire, modes spéciaux : un seul niveau
+    if (this.special || this.gigaWon || this.stage + 1 >= EXPE_LEVELS) return null; // modes spéciaux : un seul niveau
     const nx = ZONES[this.zone.id + 1], seen = id => this.route.includes(id);
     if (nx && !seen(nx.id)) return nx;
     const top = Math.max(save.unlockedZone || 0, this.zone.id), open = ZONES.filter(z => !seen(z.id) && z.id <= top);
@@ -2772,7 +2757,7 @@ export class Run {
       loot: this.loot.map(l => ({ tier: l.tier, zone: l.zone, ...(l.giga ? { giga: 1 } : {}) })), heat: this.heat, boosts: [...this.boosts],
       combo: this.comboBest, evos: this.p.weapons.filter(w => w.evo).map(w => w.id),
       abyss: this.abyss, track: { ...this.track, weaponKills: { ...this.track.weaponKills } },
-      mission: !!this.mission?.done && !this.mission.failed, hp: this.p.maxHp ? Math.max(0, this.p.hp) / this.p.maxHp : 0, // histoire, modes spéciaux (ratée : marmite renversée)
+      mission: !!this.mission?.done && !this.mission.failed, hp: this.p.maxHp ? Math.max(0, this.p.hp) / this.p.maxHp : 0, // modes spéciaux (ratée : marmite renversée)
     });
   }
 
@@ -2785,7 +2770,7 @@ export class Run {
     if (!tm) return;
     // chrono du monde, puis temps de folie en rouge (« +0:12 »)
     const left = this.duration - this.time, ot = left < 0, fight = this.boss && !this.boss.dead;
-    // mission « tenez bon » de l'histoire : le grand chrono compte le temps qu'il reste à tenir
+    // mission « tenez bon » : le grand chrono compte le temps qu'il reste à tenir
     const MS = this.mission, hold = MS && !MS.done && (MS.type === 'survive' || MS.type === 'defend') ? Math.max(0, MS.t - MS.el) : null;
     const inf = MS?.type === 'endless'; // mode infini : le grand chrono compte le temps tenu
     tm.textContent = inf ? mmss(Math.floor(this.time)) : hold != null ? mmss(Math.ceil(hold)) : ot ? '+' + mmss(-left) : mmss(Math.ceil(left));
@@ -2793,7 +2778,7 @@ export class Run {
     tm.classList.toggle('low', hold != null ? hold < 15 : !ot && left < 20 && !fight);
     tm.classList.toggle('boss', fight && !ot);
     lbl.textContent = this.entering ? 'En route !'
-      : this.mission && !this.mission.done ? this.missionText() // mode histoire : progression de la mission
+      : this.mission && !this.mission.done ? this.missionText() // progression de la mission
       : this.portal ? (this.gigaWon ? 'Victoire !' : 'Au portail !')
       : fight ? (this.boss.giga ? 'Battez le giga boss !' : 'Battez le boss !')
       : ot ? `Folie niv. ${this.otLevel}`
@@ -2863,7 +2848,7 @@ export class Run {
   render(dt) { this.gfx.render(dt); }
 }
 
-// missions des chapitres de l'histoire (js/story-mission.js)
+// missions des parties spéciales (js/mission.js)
 Object.assign(Run.prototype, MISSION);
 // pouvoirs des objets mythiques (js/mythic.js)
 Object.assign(Run.prototype, MYTH_METHODS);

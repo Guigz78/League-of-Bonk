@@ -9,7 +9,6 @@ import { iconImg } from './art.js';
 import { heroURL, creatureURL, mountPreview, zoneBannerURL, supported } from './visuals.js';
 import { rng } from './pixel.js';
 import { sfx, music, stopMusic, cacheMedia, MEDIA_V } from './audio.js';
-import { voiceFiles, VOICE_V } from './voice.js';
 import { mount, $, $$, bind, modal, toast, fmt, pct, esc, countUp } from './ui.js';
 import { Run, LS, BOSS_LV, MSG_T } from './run.js';
 import { showRewardedAd, hasAds } from './ads.js';
@@ -23,8 +22,8 @@ import { homeGoals, homeSide, seasonScreen, runPassBlock, questSheet, loginSheet
 import { l2Home, endRunL2, l2Results, defisScreen, defisCount, clsLocked, clsLockPanel, auraPicker, pickAura, isFree, lockLine } from './unlocks.js';
 import { masteryPanel, masteryChip, masteryLv } from './mastery.js';
 import { runDiff, abyssTop, abyssBlock, abyssInfo, abyssRewards, abyssPause } from './abyss.js';
-// mode histoire « La Grande Marmite » (chapitres, dialogues, récompenses)
-import { chapter, storyDone, storyNext, storyLen, cutscene, taunt, chatter, missionChatter, storyEnd, storyBlock, storyScreenHTML, chapterSheet, unlocked, totalStars } from './story.js';
+// commentaires de Pompon pendant une partie spéciale
+import { missionChatter } from './pompon.js';
 import { weekly, weeklyWin, weeklyDaysLeft, endlessBest, endlessEnd, WEEKLY_REWARD, mmss as mmssM } from './modes.js';
 // écrans séparés : objets (item-ui.js), coffres (chests.js), forge (forge.js), options et compte (account.js)
 import { AFX, STAT_ORDER, nf, affVal, itemArt, affShort, statKeys, statRows, effectBox, tapHint, mythBox, itemFx, buzz } from './item-ui.js';
@@ -32,7 +31,7 @@ import { chestScreen, lootAgg, partIcon } from './chests.js';
 import { forgeTab, selectForge, doCraft, doForgeMyth, doFuse, mythInfo } from './forge.js';
 import { settings, accountSheet, signGoogle, signInSheet, loginStrip, hideLoginStrip } from './account.js';
 
-export const APP_VERSION = 'v54'; // affichée dans les options (même numéro que le cache hors ligne de sw.js)
+export const APP_VERSION = 'v55'; // affichée dans les options (même numéro que le cache hors ligne de sw.js)
 let tab = 'adventure';
 let battle = null;
 let gearFilter = 'all';
@@ -83,7 +82,7 @@ function topbar() {
   const st = cloud.status;
   const dot = !u ? '' : `<i class="sync ${st}"></i>`;
   return `<header class="topbar">
-    <div class="tb-brand">Pas ma<span>Soupe !</span></div>
+    <div class="tb-brand">Bonko<span>mania</span></div>
     <button class="cur" data-act="cur" data-k="parts" aria-label="Pièces de forge">${iconImg('part', 18)}<span class="cur-v"><b id="partsN">${short(partsTotal())}</b><small>Pièces</small></span></button>
     <button class="cur gold" data-act="cur" data-k="gold" aria-label="Or">${iconImg('gold', 18)}<span class="cur-v"><b id="goldN">${short(save.gold)}</b><small>Or</small></span></button>
     <button class="icon-btn account ${u ? 'in' : ''}" data-act="account" aria-label="Compte">
@@ -141,12 +140,12 @@ export function home(t) {
   keepMedia();
   if (tab === 'adventure') seasonNotice(openPass);
 }
-// sons et voix gardés d'avance pour jouer sans réseau : une fois par version des sons, après un moment à l'accueil
+// sons gardés d'avance pour jouer sans réseau : une fois par version des sons, après un moment à l'accueil
 let mediaT = 0;
 function keepMedia() {
-  const key = 'lob-media', mark = `${MEDIA_V}:${voiceFiles().length}:${VOICE_V}`; let done = null; try { done = localStorage.getItem(key); } catch (e) { return; }
+  const key = 'lob-media', mark = `${MEDIA_V}`; let done = null; try { done = localStorage.getItem(key); } catch (e) { return; }
   if (done === mark || !navigator.serviceWorker?.controller) return;
-  clearTimeout(mediaT); mediaT = setTimeout(async () => { if (battle || document.hidden) return; if (await cacheMedia(voiceFiles())) try { localStorage.setItem(key, mark); } catch (e) { /* stockage plein */ } }, 6000);
+  clearTimeout(mediaT); mediaT = setTimeout(async () => { if (battle || document.hidden) return; if (await cacheMedia()) try { localStorage.setItem(key, mark); } catch (e) { /* stockage plein */ } }, 6000);
 }
 const openPass = () => seasonScreen(() => { announceAchievements(); home(); });
 export const afterSheet = () => { announceAchievements(); if (!battle) home(); };
@@ -159,10 +158,9 @@ const handlers = {
   signGoogle: () => signGoogle(),
   signIn: () => signInSheet(),
   hideStrip: () => hideLoginStrip(),
-  // tant que le monde 1 n'est pas battu, JOUER lance le chapitre 1 de l'histoire (tutoriel, partie facile) ; sinon la fiche du monde
-  play: () => (firstSteps() ? playChapter(0) : quickPlay()),
+  play: () => quickPlay(),
   worlds: () => worldPicker(),
-  story: () => storyScreen(),
+  weekly: () => modeSheet('weekly'),
   trophies: () => home('trophies'),
   quests: () => questSheet().then(afterSheet),
   login: () => loginSheet().then(afterSheet),
@@ -341,26 +339,22 @@ async function modeSheet(kind) {
 // bilan d'une partie spéciale
 function specialBlock(X) {
   if (!X) return '';
-  if (X.kind === 'weekly') return `<div class="story-res ms-res ${X.ok ? 'ok' : 'ko'}"><span class="sr-img ms-ic">⚡</span><span class="sr-t"><small>Défi de la semaine</small>
+  if (X.kind === 'weekly') return `<div class="mode-res ms-res ${X.ok ? 'ok' : 'ko'}"><span class="sr-img ms-ic">⚡</span><span class="sr-t"><small>Défi de la semaine</small>
     <b>${esc(X.mission.what)}</b><span>${X.ok ? (X.first ? 'Réussi : récompense de la semaine gagnée !' : 'Réussi (récompense déjà obtenue cette semaine)') : 'Raté… nouvel essai quand vous voulez.'}</span></span>
     ${X.first ? `<span class="sr-rw"><em>${iconImg('gold', 14)} +${fmt(X.gold)}</em><em>${iconImg('chest', 14)} ${esc(X.chest)}</em><em><i class="shard-ic">✦</i> +${X.shards} éclat</em></span>` : ''}</div>`;
-  return `<div class="story-res ms-res ok"><span class="sr-img ms-ic">∞</span><span class="sr-t"><small>Mode infini</small>
+  return `<div class="mode-res ms-res ok"><span class="sr-img ms-ic">∞</span><span class="sr-t"><small>Mode infini</small>
     <b>${mmssM(X.secs)} tenues</b><span>${X.record ? (X.before ? `Nouveau record ! (avant : ${mmssM(X.before)})` : 'Premier record !') : `Record : ${mmssM(X.best)}`}</span></span>
     <span class="sr-rw"><em>${iconImg('gold', 14)} +${fmt(X.gold)} or (temps tenu)</em></span></div>`;
 }
 
 // Accueil : tout tient sur un écran. En haut, les objectifs (boutons ronds) ; au centre, le héros (touche = changer) ;
-// en bas (sous le pouce), JOUER et deux raccourcis : le monde et l'histoire.
+// en bas (sous le pouce), JOUER et deux raccourcis : le monde et le défi de la semaine.
 function adventureTab() {
   const c = CLASSES[save.cls], first = firstSteps(), vet = save.stats.runs > 0;
-  const pz = playZone(), Z = ZONES[pz], { D } = zoneDiff(pz);
-  const sd = storyDone(), all = sd >= storyLen;
+  const pz = playZone(), Z = ZONES[pz], { D } = zoneDiff(pz), W = weekly();
   cleanBoostSel();
   const boostsOn = save.boostSel.filter(Boolean); // bonus choisis : utilisés par la prochaine partie (JOUER)
-  const cta = first
-    ? `<button class="play-cta" data-act="play"><span class="pc-ic">${iconImg('play', 22)}</span>
-        <span class="pc-txt"><b>Jouer</b><small>Chapitre 1 · ${esc(chapter(0).title)}</small></span><img class="px spr pc-boss" src="${bossOf(Z)}" alt=""></button>`
-    : `<button class="play-cta" data-act="play"><span class="pc-ic">${iconImg('play', 22)}</span>
+  const cta = `<button class="play-cta" data-act="play"><span class="pc-ic">${iconImg('play', 22)}</span>
         <span class="pc-txt"><b>Jouer</b><small>${esc(Z.name)}</small>${boostsOn.length ? `<em class="pc-boosts">${boostsOn.map(id => iconImg(BOOSTS[id].icon, 14)).join('')} ${boostsOn.length} bonus utilisé${boostsOn.length > 1 ? 's' : ''}</em>` : ''}</span><img class="px spr pc-boss" src="${bossOf(Z)}" alt=""></button>`;
   return `<section class="home"><div class="home-bg" style="background-image:url(img/home-${pz}.jpg)" aria-hidden="true"></div>
     ${loginStrip()}
@@ -377,8 +371,8 @@ function adventureTab() {
     <div class="home-cta">
       ${cta}
       ${vet ? `<div class="home-sub">
-        <button class="hs-btn" data-act="worlds">${iconImg('map', 20)}<span><small>Monde ${pz + 1}</small><b style="--dc:${D.color}">${esc(D.name)}</b></span><i>›</i>${weekly().done ? '' : '<em class="hs-dot" title="Défi de la semaine">⚡</em>'}</button>
-        <button class="hs-btn story ${all ? '' : 'hot'}" data-act="story">${iconImg('book', 20)}<span><small>Histoire · ★ ${totalStars()}</small><b>${all ? 'Terminée' : `Chapitre ${storyNext() + 1}/${storyLen}`}</b></span><i>›</i></button>
+        <button class="hs-btn" data-act="worlds">${iconImg('map', 20)}<span><small>Monde ${pz + 1}</small><b style="--dc:${D.color}">${esc(D.name)}</b></span><i>›</i></button>
+        <button class="hs-btn week ${W.done ? '' : 'hot'}" data-act="weekly"><em class="hs-ic">⚡</em><span><small>Défi <u>de la </u>semaine</small><b>${W.done ? 'Réussi' : esc(W.mission.name)}</b></span><i>›</i></button>
       </div>` : ''}
     </div>
   </section>`;
@@ -584,7 +578,7 @@ function classSelect(first) {
   const render = (keep = false) => {
     const c = CLASSES[sel], lk = clsLocked(sel), y = keep ? $('.class-select')?.scrollTop || 0 : 0;
     mount(`<div class="class-select">
-      ${first ? `<div class="title-logo"><div class="l1">Pas ma</div><div class="l3">S<em>ou</em>pe !</div></div><p class="cs-sub">Quel héros va récupérer la marmite ?</p>`
+      ${first ? `<div class="title-logo"><div class="l3">B<em>o</em>nk<em>o</em></div><div class="l3 l4">mania</div></div><p class="cs-sub">Choisissez votre héros</p>`
         : `<div class="cs-bar"><button class="icon-btn" data-act="back" aria-label="Retour">${iconImg('back', 20)}</button><h2 class="cs-title">Héros</h2></div>`}
       <div class="cs-stage"><canvas class="cs-3d"></canvas><div class="cs-id"><span class="role">${esc(c.role)}</span><h3>${esc(c.name)}</h3></div></div>
       <div class="cs-tabs">${Object.values(CLASSES).filter(k => !first || !clsLocked(k.id)).map(k => `<button class="cs-tab ${k.id === sel ? 'on' : ''} ${clsLocked(k.id) ? 'locked' : ''} ${masteryLv(k.id) >= DATA.MASTERY.max ? 'm-gold' : ''}" data-act="pick" data-c="${k.id}"><img class="px spr" src="${heroURL(k.id, k.colors)}" alt=""><span>${k.tab || k.role}</span>${clsLocked(k.id) ? `<i class="cs-lk">${iconImg('lock', 14)}</i>` : masteryChip(k.id)}</button>`).join('')}</div>
@@ -629,70 +623,43 @@ function classSelect(first) {
   render();
 }
 
-// pause d'un chapitre de l'histoire : titre et objectif (avec la progression de la mission)
+// pause d'une partie spéciale : son objectif, avec ce qu'il reste à faire
 function pauseGoal(r) {
-  const c = chapter(r.story.n), M = r.mission;
-  const goal = M ? (M.done ? 'Mission accomplie : entrez dans le portail !' : `${M.icon} ${esc(M.what)} · <b>${M.type === 'survive' ? `${Math.max(0, Math.ceil(M.t - M.el))} s` : `${M.k}/${M.n}`}</b>`)
-    : r.portal ? 'Boss vaincu : entrez dans le portail !' : c.giga ? `👑 Battez ${esc(DATA.GIGA.name)} (autel du giga boss)` : `👹 Battez ${esc(r.zone.boss?.name || 'le boss')} (son autel est sur la carte)`;
-  return `<div class="pz-goal"><small>${iconImg('book', 13)} ${esc(c.title)}</small><span>${goal}</span></div>`;
+  const M = r.mission; if (!M) return '';
+  const left = M.type === 'endless' ? '' : M.type === 'survive' || M.type === 'defend' ? `encore ${Math.max(0, Math.ceil(M.t - M.el))} s` : `${M.k}/${M.n}`;
+  const goal = M.done ? 'Mission accomplie : entrez dans le portail !' : `${M.icon} ${esc(M.what)}${left ? ` · <b>${left}</b>` : ''}`;
+  return `<div class="pz-goal"><small>${esc(r.special.label)}</small><span>${goal}</span></div>`;
 }
 
 // ---------- Partie ----------
 let run = null;
 let runBoosts = [];
-let storyCur = null; // chapitre de l'histoire en cours (null : expédition)
 let specialCur = null; // partie spéciale en cours (défi de la semaine, mode infini ; js/modes.js)
 
-// premiers pas : monde 1 jamais battu et chapitre 1 pas terminé (JOUER lance le chapitre 1, le tutoriel)
-const firstSteps = () => !save.zoneCleared[0] && !storyDone();
+// premiers pas : monde 1 jamais battu (l'accueil montre surtout le bouton JOUER)
+const firstSteps = () => !save.zoneCleared[0];
 
-// lance un chapitre : bulles d'introduction (sur le décor du monde) puis la partie (Normal, un seul niveau)
-async function playChapter(n) {
-  const ch = chapter(n); if (!ch || !supported()) return supported() ? undefined : noWebGL();
-  music('menu');
-  await cutscene(n, 'intro');
-  startRun(ch.zone, 0, 0, { story: n });
-}
-
-// écran des chapitres
-function storyScreen() {
-  mount(storyScreenHTML());
-  bind($('.story-screen'), {
-    back: () => home('adventure'),
-    chapter: el => { // fiche du chapitre (objectif, étoiles, récompense) puis la partie
-      const n = +el.dataset.n; if (!unlocked(n)) return;
-      sfx('tap'); chapterSheet(n).then(go => { if (go) playChapter(n); });
-    },
-  });
-}
-
-// story = n° du chapitre (mode histoire : un seul niveau, dialogues, pas de menu de portail)
-function startRun(z, diff = 0, abyss = 0, { story = null, special = null } = {}) {
+function startRun(z, diff = 0, abyss = 0, { special = null } = {}) {
   if (!supported()) return noWebGL(); // rien n'est dépensé (bonus, partie comptée)
   diff = Math.max(0, Math.min(diff, special ? DIFFICULTIES.length - 1 : maxDiff(z))); // défi de la semaine : difficulté imposée
   abyss = Math.max(0, Math.min(abyss | 0, abyssTop(z))); // L2 : palier d'Abysse (en Cauchemar)
   save.stats.runs++;
   const boosts = runBoosts = consumeBoosts(); // enregistre aussi la partie commencée
-  const zone = ZONES[z], ch = story == null ? null : chapter(story);
-  storyCur = ch ? story : null;
+  const zone = ZONES[z];
   specialCur = special;
   run = new Run({
     zone,
     diff,
     abyss,
     boosts,
-    story: ch ? { n: story, giga: !!ch.giga, mission: ch.mission || null } : null,
     special,
-    onStory: ch ? (ev, d) => chatter(story, ev, d) : special ? (ev, d) => missionChatter(special.mission, ev, d) : null, // commentaires de Pompon
+    onMission: special ? (ev, d) => missionChatter(special.mission, ev, d) : null, // commentaires de Pompon
     easy: !save.tutorialDone, // toute première partie : monstres et boss plus faibles (le guide montre tout en jouant)
-    onBoss: ch ? () => setTimeout(() => { if (run && !run.over) taunt(story); }, ch.giga ? 3600 : 700) : null,
     onPause: resume => pauseMenu(resume),
     onLevelUp: (title, opts, done, sub, extra) => levelUpMenu(title, opts, done, sub, extra),
     onChest: (c, gold, done) => chestMenu(c, gold, done),
     onDefeat: canRevive => defeatMenu(canRevive),
-    // mode histoire : au portail, les bulles de fin du chapitre puis le bilan
-    onPortal: ch ? (info, choose) => cutscene(story, 'outro', { inRun: true }).then(() => choose('home'))
-      : special ? (info, choose) => choose('home') : (info, choose) => portalMenu(info, choose),
+    onPortal: special ? (info, choose) => choose('home') : (info, choose) => portalMenu(info, choose), // partie spéciale : droit au bilan
     onEnd: sum => endRun(zone, sum),
   });
   run.onPortal ??= (info, choose) => portalMenu(info, choose);
@@ -761,8 +728,9 @@ function tutorial(r) {
     if (c && S.k) sfx('tap');
   };
   const tick = () => {
-    // partie finie : guide réussi si le boss est tombé (mode histoire : le portail mène directement au bilan)
+    // partie finie : guide réussi si le boss est tombé (retour à l'accueil choisi au portail)
     if (r.over) { if (r.portal || r.gigaWon) end(); else w.remove(); return; }
+    if (r.stage) { end(); return; } // niveau 2 : le premier boss est battu, le guide a fini son travail
     if (!w.isConnected) return;
     const now = performance.now(), dt = Math.min(0.5, (now - S.t) / 1000); S.t = now; // temps réel (5 s même si l'image rame)
     if (!r.paused) {
@@ -1063,9 +1031,9 @@ async function pauseMenu(resume) {
   const free = n => Array.from({ length: Math.max(0, n) }, () => '<span class="bl empty"><i>Emplacement libre</i></span>').join('');
   const hpK = Math.max(0, Math.min(1, p.hp / Math.max(1, p.maxHp)));
   const v = await modal({
-    title: `<span class="eyebrow">${run.story ? `Chapitre ${run.story.n + 1}` : `Niveau ${(run.stage | 0) + 1}/${DATA.EXPE_LEVELS}`} · Monde ${(z?.id ?? 0) + 1} · ${esc(z?.name || '')}</span><span class="h2-row">Pause${run.diffId ? ` <span class="diff-tag d${run.diffId}${run.abyss ? ' ab' : ''}">${esc(run.diff.name)}</span>` : ''}</span>`,
+    title: `<span class="eyebrow">${run.special ? esc(run.special.label) : `Niveau ${(run.stage | 0) + 1}/${DATA.EXPE_LEVELS}`} · Monde ${(z?.id ?? 0) + 1} · ${esc(z?.name || '')}</span><span class="h2-row">Pause${run.diffId ? ` <span class="diff-tag d${run.diffId}${run.abyss ? ' ab' : ''}">${esc(run.diff.name)}</span>` : ''}</span>`,
     cls: 'pause-modal',
-    body: `${run.story ? pauseGoal(run) : ''}<div class="pz-hp ${hpK < 0.3 ? 'low' : ''}"><small>PV</small><span class="pbar"><i style="width:${(hpK * 100).toFixed(1)}%"></i></span><b>${fmt(Math.max(0, p.hp))} / ${fmt(p.maxHp)}</b></div>
+    body: `${run.special ? pauseGoal(run) : ''}<div class="pz-hp ${hpK < 0.3 ? 'low' : ''}"><small>PV</small><span class="pbar"><i style="width:${(hpK * 100).toFixed(1)}%"></i></span><b>${fmt(Math.max(0, p.hp))} / ${fmt(p.maxHp)}</b></div>
       <h4>Votre build <small>niveau ${p.level}</small></h4>
       <div class="pz-build">${p.weapons.map(w => `<span class="pzb r${w.r || 0} ${w.evo ? 'evo' : ''}" title="${esc(w.evo ? evoName(w.id) : WEAPONS[w.id].name)}">${iconImg(w.evo ? DATA.WEAPON_EVOS?.[w.id]?.icon || WEAPONS[w.id].icon : WEAPONS[w.id].icon, 24)}<b>${w.evo ? '★' : w.lv}</b></span>`).join('')}${Array.from({ length: Math.max(0, nW - p.weapons.length) }, () => '<span class="pzb empty"></span>').join('')}
       </div><div class="pz-build">${tomes.map(([id, lv]) => `<span class="pzb t r${p.tr?.[id] || 0}" title="${esc(TOMES[id].name)}">${iconImg(TOMES[id].icon, 22)}<b>${lv}</b></span>`).join('')}${Array.from({ length: Math.max(0, nT - tomes.length) }, () => '<span class="pzb t empty"></span>').join('')}</div>
@@ -1119,7 +1087,7 @@ async function defeatMenu(canRevive) {
   const t = fmtTime(run.runTime ?? run.time), nLoot = run.loot?.length || 0, z = run.zone;
   const kept = nLoot || run.cleared?.length ? `<p class="ko-kept">${iconImg('chest', 18)}<span>${nLoot ? `Vos <b>${nLoot} coffre${nLoot > 1 ? 's' : ''} de butin</b>` : 'Vos mondes vaincus'}${nLoot && run.cleared?.length ? ' et les mondes vaincus sont conservés' : ' sont conservés'}.</span></p>` : '';
   const v = await modal({
-    title: `<span class="eyebrow">${run.story ? `Chapitre ${run.story.n + 1}` : `Niveau ${(run.stage | 0) + 1}/${DATA.EXPE_LEVELS}`} · ${run.boss?.giga && !run.boss.dead ? esc(DATA.GIGA.name) : `Monde ${(z?.id ?? 0) + 1} · ${esc(z?.name || '')}`}</span>K.O.`,
+    title: `<span class="eyebrow">${run.special ? esc(run.special.label) : `Niveau ${(run.stage | 0) + 1}/${DATA.EXPE_LEVELS}`} · ${run.boss?.giga && !run.boss.dead ? esc(DATA.GIGA.name) : `Monde ${(z?.id ?? 0) + 1} · ${esc(z?.name || '')}`}</span>K.O.`,
     cls: 'ko-modal',
     body: `<div class="pz-sum">
         <div><small>Survie</small><b>${t}</b></div><div><small>Niveau</small><b>${run.p.level}</b></div>
@@ -1229,16 +1197,12 @@ function endRun(z, sum) {
   const pass = seasonRun({ ...sum, cleared, loot, heat, stage }); // L1 : XP de saison et compteurs des succès
   const got = checkAchievements();
   persist();
-  const sc = storyCur == null ? null : chapter(storyCur); // chapitre réussi : giga boss, mission ou boss du monde vaincu
-  const story = sc ? storyEnd(storyCur, { ok: sc.giga ? !!sum.giga : sc.mission ? !!sum.mission : cleared.includes(sc.zone), revived: !!sum.revived, time: sum.time || 0, hp: sum.hp ?? 1 }) : null;
-  storyCur = null;
-  if (story?.ok) save.tutorialDone = true; // chapitre réussi : le guide de la première partie ne revient plus
   // modes spéciaux : défi de la semaine (récompense la 1re fois de la semaine), mode infini (record par monde)
   const sp = specialCur; specialCur = null;
   const special = !sp ? null : sp.kind === 'weekly' ? { ...sp, ok: !!sum.mission, ...(sum.mission ? weeklyWin(sp.W) : { first: false }) }
     : { ...sp, ...endlessEnd(start.id, sum.time) };
   const R = { start, k, D, sum, cleared, worlds, found, gold, heat, heatGold, stage, unlocked, newZone, got, record, l2, pass, route, gigaRec,
-    final: !!sum.giga, reached: ZONES[route[route.length - 1]] || start, story, special };
+    final: !!sum.giga, reached: ZONES[route[route.length - 1]] || start, special };
   sfx(cleared.length ? 'win' : 'coin');
   const show = opened => summaryScreen(R, opened);
   if (save.pendingChests.length) chestScreen(show, true); else show([]);
@@ -1278,11 +1242,10 @@ function summaryScreen(R, opened = []) {
       </div>
       <div class="wr-lines">${w.lines.map(l => `<div class="rw">${l.replace(/^(<img[^>]*>)\s*([\s\S]*)$/, '$1<span>$2</span>')}</div>`).join('')}</div>
     </div>`).join('');
-  const S = R.story, X = R.special;
-  const title = S ? (S.ok ? (S.last ? 'Fin de l\'histoire' : 'Chapitre terminé') : 'Défaite')
-    : X ? (X.kind === 'weekly' ? (X.ok ? 'Défi réussi\u00a0!' : 'Défi raté') : X.record ? 'Nouveau record\u00a0!' : 'Mode infini')
+  const X = R.special;
+  const title = X ? (X.kind === 'weekly' ? (X.ok ? 'Défi réussi\u00a0!' : 'Défi raté') : X.record ? 'Nouveau record\u00a0!' : 'Mode infini')
     : R.final ? 'Victoire de l\'expédition' : sum.win ? 'Victoire' : won ? 'Expédition terminée' : 'Défaite';
-  const eyebrow = S ? `Histoire · chapitre ${S.n + 1}/${storyLen}` : X ? `${esc(X.label)} · ${esc(start.name)}` : R.final ? `${esc(G.name)} est tombé` : won ? `${cleared.length} monde${cleared.length > 1 ? 's' : ''} vaincu${cleared.length > 1 ? 's' : ''} · niveau ${R.stage + 1}/${DATA.EXPE_LEVELS}` : 'Fin de partie';
+  const eyebrow = X ? `${esc(X.label)} · ${esc(start.name)}` : R.final ? `${esc(G.name)} est tombé` : won ? `${cleared.length} monde${cleared.length > 1 ? 's' : ''} vaincu${cleared.length > 1 ? 's' : ''} · niveau ${R.stage + 1}/${DATA.EXPE_LEVELS}` : 'Fin de partie';
   // bouton principal : nouveau monde débloqué, niveau supérieur, ou rejouer
   const nextZ = R.newZone ?? start.id, nextK = R.newZone != null ? 0 : R.unlocked ?? k;
   const nextLabel = R.newZone != null ? `Partir : ${esc(ZONES[R.newZone].name)}` : R.unlocked ? `Tenter ${esc(DIFFICULTIES[R.unlocked].name)}` : 'Rejouer';
@@ -1302,7 +1265,6 @@ function summaryScreen(R, opened = []) {
     <span class="eyebrow rs-eyebrow">${eyebrow}</span>
     <h2 class="rs-title">${title}</h2>
     <p class="rs-zone">${route} <span class="diff-tag d${k}${D.abyss ? ' ab' : ''}">${esc(D.name)}</span></p>
-    ${storyBlock(S)}
     ${specialBlock(X)}
     ${gigaBlock}
     <div class="run-stats">
@@ -1315,7 +1277,7 @@ function summaryScreen(R, opened = []) {
     ${!won ? `<p class="tip">${tipFor(sum, k)}</p>` : ''}
     <div class="end-btns rs-btns">
       <button class="btn ghost" data-act="home">${iconImg('home', 16)} Accueil</button>
-      <button class="btn primary" data-act="${X ? 'special' : S && !S.last ? 'chapter' : S?.last && S.ok ? 'home' : 'again'}">${X ? 'Rejouer' : S ? (S.ok ? (S.last ? `${iconImg('home', 16)} Accueil` : 'Chapitre suivant') : 'Réessayer') : nextLabel}</button>
+      <button class="btn primary" data-act="${X ? 'special' : 'again'}">${X ? 'Rejouer' : nextLabel}</button>
     </div>
     <details class="rs-more"><summary>Voir le détail de la partie</summary>
     ${runPassBlock(R.pass)}
@@ -1338,10 +1300,8 @@ function summaryScreen(R, opened = []) {
   bind($('.reward-screen'), {
     home: () => home('adventure'),
     season: () => seasonScreen(() => home('adventure')),
-    chapter: () => playChapter(S.ok ? S.next ?? S.n : S.n),
     special: () => playSpecial(X.kind),
     again: () => {
-      if (S) return playChapter(S.n);
       save.diffSel[nextZ] = Math.min(nextK, maxDiff(nextZ));
       persist({ touch: false });
       home('adventure');
@@ -1359,7 +1319,7 @@ function tipFor(sum, k = 0) {
 }
 
 export function announceAchievements() {
-  // nouveaux familiers (défi de la semaine, mode infini, coffres, Abysse, histoire, giga boss)
+  // nouveaux familiers (défi de la semaine, mode infini, coffres, Abysse, boss, giga boss)
   const pets = checkPets();
   if (pets.length) {
     const P = PETS[pets[0]];

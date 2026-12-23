@@ -3,7 +3,7 @@
 // l'absence de signes de problème (bad, plus les erreurs JavaScript). Captures et journaux : tests/out/.
 // Usage : node tests/run.mjs            (tous les tests, ~20 à 40 min)
 //         node tests/run.mjs --rapide   (les tests courts, ~5 min)
-//         node tests/run.mjs story mythic   (seulement ceux dont le nom contient un de ces mots)
+//         node tests/run.mjs première mythic   (seulement ceux dont le nom contient un de ces mots)
 import { spawn } from 'child_process';
 import fs from 'fs';
 import path from 'path';
@@ -23,6 +23,9 @@ const TESTS = [
   { name: 'connexion', f: 'login.mjs', env: { VP: '13' }, rapide: true,
     ok: [/Google \(web\) : \/auth\/v1\/authorize provider google/, /app Google : fenêtre ouverte true \| provider google \| retour com\.guigz78\.leagueofbonk:\/\/login \| PKCE true/, /app après retour : .*"status":"synced".*bande false \| bouton compte connecté true/,
       /conflit : fenêtre true .*Deux sauvegardes/i, /conflit : choix en ligne → or 77[0-9 ]{3} \| état (synced|syncing)/] },
+  { name: 'première partie', f: 'first-run.mjs', env: { VP: 'se' }, rapide: true,
+    ok: [/titre : BONKO ?MANIA/i, /accueil : jouer true \| histoire false/, /lancée : niveau 1\/3 .*\| facile true \| guide true/i, /portail : menu true/, /niveau 2 : stage 1 \| guide fini true \| PV monstres ×0\.80/,
+      /anciens titres : joueur nouveau 0 \| joueur ancien 2, affiché « Héros de la Soupe »/, /familier Plume gardé : true/, /no errors/] },
   { name: 'soutenir le jeu', f: 'support.mjs', rapide: true,
     ok: [/avec lien : fiche https:\/\/exemple\.fr\/don _blank noopener noreferrer \| partage https:\/\/guigz78\.github\.io\/League-of-Bonk\//, /sans lien : fiche aucune \| partages 1 \| options Partager le jeu/,
       /lien refusé : fiche aucune/, /app iPhone : fiche aucune/, /deuxième chance sans pub : true \| écran de pub 0/, /no errors/] },
@@ -37,11 +40,10 @@ const TESTS = [
   { name: 'hors connexion', f: 'offline.mjs', rapide: true,
     ok: [/cache : lob-v\d+ : \d+ fichiers/, /réseau coupé : oui/, /accueil hors ligne : true \| jouer : true/, /partie hors ligne : true \| 3D : true/, /sons : complet true \| (\d+) fichiers \| attendus \1$/m, /musique hors ligne : zone\d \| bruitages true/, /no errors/] },
   { name: 'image complète', f: 'hq.mjs', ok: [/image : complète true \| ombres true \| halo true/, /erreurs WebGL : 0/, /boss : bandes de cinéma true \| caméra rapprochée true/, /mode léger : direct true \| retour complet true/, /image complète gardée true \| appareil lent : léger true \| allers-retours 0 \| niveau gardé 4/, /no errors/], bad: [/THREE\.WebGLProgram/], rapide: true },
-  { name: 'défilement 13', f: 'screens-scroll.mjs', env: { VP: '13', SCROLL: '1' }, ok: [/défilement story-screen/], bad: [/BLOQUÉ/, / ERREUR /] },
-  { name: 'défilement SE', f: 'screens-scroll.mjs', env: { VP: 'se', SCROLL: '1' }, ok: [/défilement story-screen/], bad: [/BLOQUÉ/, / ERREUR /] },
+  { name: 'défilement 13', f: 'screens-scroll.mjs', env: { VP: '13', SCROLL: '1' }, ok: [/défilement season-screen/], bad: [/BLOQUÉ/, / ERREUR /] },
+  { name: 'défilement SE', f: 'screens-scroll.mjs', env: { VP: 'se', SCROLL: '1' }, ok: [/défilement season-screen/], bad: [/BLOQUÉ/, / ERREUR /] },
   { name: 'objets mythiques', f: 'mythic.mjs', env: { VP: '13' },
     ok: [/faucheuse : mort true/, /renaissance : PV \d+\/\d+, dying undefined, utilisée true/, /2e coup fatal : dying true/, /titan : perdu \d+ PV/, /étoile : lancée 1/] },
-  { name: 'histoire SE', f: 'story.mjs', env: { VP: 'se' }, ok: [/^titre soupe/m, /"c12":7/], bad: [/^\s*pas de (boss|portail|scène|garde)|\(pas de scène\)|non lancé/m] },
   { name: 'modes spéciaux', f: 'modes.mjs', env: { VP: '13' },
     ok: [/liste : .*DÉFI DE LA SEMAINE.*MODE INFINI/i, /partie : \{"kind":"weekly","type":"defend","pot":true/, /défense : marmite [1-9]\d* % /, /bilan : DÉFI RÉUSSI\s!/i,
       /semaine : \{"weekChal":\{"key":"\d{4}-W\d{2}","done":true\},"quêtesSemaine":true,"shards":1\}/, /abandon : marmite tombée après \d+ s \(échec\)/, /échec : DÉFI RATÉ/i,

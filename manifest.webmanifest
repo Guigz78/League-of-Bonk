@@ -1,7 +1,7 @@
 {
-  "name": "Pas ma Soupe !",
-  "short_name": "Pas ma Soupe",
-  "description": "Gorgoth a volé la marmite de mamie ! Traversez des mondes, assommez des hordes de monstres et battez des boss géants pour récupérer la soupe.",
+  "name": "Bonkomania",
+  "short_name": "Bonkomania",
+  "description": "Choisissez un héros, assommez des hordes de monstres et battez des boss géants. Un roguelike rigolo, gratuit et sans publicité.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
