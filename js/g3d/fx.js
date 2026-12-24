@@ -75,6 +75,13 @@ export class Fx {
     // bulle de protection
     this.bubble = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 2), basic({ color: col('#a8d8ff'), blending: ADD, opacity: 0.25 }));
     this.bubble.visible = false; sc.add(this.bubble);
+    // la massue du BONK (js/bonk.js) : elle grossit au-dessus de l'épaule à mesure qu'elle se charge
+    const cb = new Build(5);
+    cb.add(G.cyl(0.2, 0.13, 1.1, 7), '#8a5a34', T(0, 0.55, 0)); cb.add(G.cyl(0.17, 0.17, 0.12, 7), '#5a3622', T(0, 0.04, 0)); cb.add(G.cyl(0.24, 0.24, 0.12, 7), '#ffbd2e', T(0, 1.05, 0));
+    cb.add(G.cyl(0.52, 0.24, 1.25, 8), '#b87a44', T(0, 1.7, 0), 0.1, 0.04); cb.add(G.sph(0.52, 8, 5), '#c98a50', T(0, 2.3, 0, 1, 0.62, 1), 0.1, 0.04);
+    for (let k = 0; k < 9; k++) { const a = k * 2.4, h = 1.45 + (k % 3) * 0.36, r = 0.36 + (h - 1.45) * 0.2; cb.add(G.ico(0.11, 0), '#ffe9c4', T(Math.cos(a) * r, h, Math.sin(a) * r)); }
+    this.club = new THREE.Mesh(cb.geo(), lowpoly()); this.club.castShadow = true; this.club.visible = false; sc.add(this.club);
+    this.clubT = 0; this.clubPop = 0; this.clubA = 0;
     this.pools = [this.sh, this.dec, this.rg, this.ra, this.ln, this.gl, this.st, this.pf, this.bm, this.sk, this.ry, this.cu, this.cuB, this.arrow, this.dagger, this.boom, this.snow, this.crys, this.orb, this.eball, this.ehull, this.ecore, this.shroom, this.rock, this.mball, this.mnd, this.wave, this.shard];
     // particules propres au rendu
     this.sparks = []; this.stars = []; this.puffs = []; this.debris = []; this.rings = []; this.pillars = []; this.bursts = []; this.bolts = []; this.rays = []; this.decals = []; this.teles = []; this.embers = [];
@@ -261,6 +268,21 @@ export class Fx {
         this.rockBurst(ev.x, ev.y, 14, '#6a5a52', 300);
         this.gfx.kick = Math.max(this.gfx.kick || 0, 8);
         break;
+      // ---- le BONK (js/bonk.js) ----
+      case 'bonkReady': this.clubPop = 1; this.ring(p.x, p.y, 10, 60, '#ffd54a', 6, 0.35); this.burstStars(p.x + 14, p.y, 46, 6, '#ffe48a', 150); break;
+      case 'bonk': {
+        const k = ev.tier;
+        this.clubT = 0.34; this.clubA = Math.atan2(p.face.y, p.face.x);
+        for (let i = 0; i < 2 + k; i++) this.ring(ev.x, ev.y, 16, ev.R * (1.15 + i * 0.3), ['#ffffff', '#ffd54a', '#ff9a3a', '#ff5a7a'][i], 12 - i * 2, 0.42 + i * 0.06, -i * 0.05);
+        this.bursts.push({ x: ev.x, y: ev.y, h: 6, r: ev.R * (1.1 + k * 0.25), t: 0, max: 0.34, c: '#ffe48a' });
+        this.decal(ev.x, ev.y, ev.R * 0.55, '#2a1a10', 0.32);
+        this.puff(ev.x, ev.y, 10 + k * 4, ev.R * 0.6, 0.8, '#e8d8c0');
+        this.rockBurst(ev.x, ev.y, 8 + k * 6, '#8a7a6a', 240 + k * 60);
+        this.burstStars(ev.x, ev.y, 20, 10 + k * 14, '#ffd54a', 320 + k * 100);
+        this.gfx.kick = Math.max(this.gfx.kick || 0, 5 + k * 3);
+        break;
+      }
+      case 'bonkLand': this.puff(ev.x, ev.y, 3, ev.r * 0.6, 0.6, '#e8d8c0'); this.ring(ev.x, ev.y, 4, ev.r * 2.2, '#ffe48a', 4, 0.22); break;
       case 'gigaQuake': this.ring(ev.x, ev.y, 30, 160, '#ffb04a', 10, 0.35); this.puff(ev.x, ev.y, 10, 60, 0.8, '#d8c0a0'); break;
       case 'gigaLaser': if (ev.e) this.burstStars(ev.e.x, ev.e.y, ev.e.r, 16, '#ff6a9a', 260); break;
       case 'ult':
@@ -830,10 +852,38 @@ export class Fx {
       this.ra.ring(p.x * S, 0.15 + e * 3.6 + p.h * S, p.y * S, (1.7 - e * 0.9), col(h.c), (1 - k) * 0.95, 0, 0.16, 1, 0, 0, 0, 0.8);
     }
     this.halos.length = n;
+    this.clubFx(dt);
     if (p.inv > 0.5 && !run.dying) this.glow(p.x, p.y, 22 + p.h, 40, '#fff0b0', 0.35 + Math.sin(t * 12) * 0.15);
     const B = this.bubble;
     B.visible = !!p.shieldHit && !run.dying;
     if (B.visible) { B.position.set(p.x * S, 1.2 + p.h * S, p.y * S); B.scale.setScalar(1.55 + Math.sin(t * 4) * 0.05); B.material.opacity = 0.2 + Math.sin(t * 4) * 0.06; }
+  }
+
+  // massue du BONK : posée sur l'épaule (elle grossit en se chargeant, brille une fois prête), abattue devant le héros au coup ;
+  // arc de charge autour des pieds, et cercle de portée quand elle est prête
+  clubFx(dt) {
+    const run = this.run, p = run.p, t = this.gfx.t, C = this.club, b = run.bonk || 0;
+    this.clubPop = Math.max(0, this.clubPop - dt * 3.5);
+    if (run.dying || run.entering) { C.visible = false; return; }
+    if (this.clubT > 0) { // coup : elle tombe en 0,07 s, reste plantée puis rapetisse
+      this.clubT -= dt;
+      const k = 1 - Math.max(0, this.clubT) / 0.34, a = this.clubA, f = Math.min(1, k / 0.2), s = (k < 0.55 ? 1.5 : 1.5 * (1 - (k - 0.55) / 0.45));
+      C.visible = s > 0.02; if (!C.visible) return;
+      C.position.set(p.x * S + Math.cos(a) * 0.5, 0.7, p.y * S + Math.sin(a) * 0.5);
+      C.rotation.set(0, -a, -0.25 - f * 1.2, 'YXZ'); C.scale.setScalar(s);
+      return;
+    }
+    C.visible = b > 0.12;
+    if (!C.visible) return;
+    const s = (0.42 + 0.58 * b) * (1 + this.clubPop * 0.35 + (b >= 1 ? Math.sin(t * 9) * 0.05 : 0)), bob = Math.sin(t * (p.moving ? 13 : 3)) * 0.06;
+    C.position.set(p.x * S + 0.6, 1.25 + 0.35 * b + p.h * S + bob, p.y * S + 0.05);
+    C.rotation.set(-0.15, 0, -0.55 - bob, 'YXZ'); C.scale.setScalar(s);
+    if (b < 1) this.ringAt(p.x, p.y, 27, '#ffb02e', 0.85, 0.16, 0, b, -Math.PI / 2);
+    else {
+      this.glow(p.x + 26, p.y, 62, 30 + Math.sin(t * 9) * 5, '#ffcf40', 0.55);
+      this.ringAt(p.x, p.y, 27, '#ffe48a', 0.95, 0.18);
+      this.ringAt(p.x, p.y, run.bonkR(), '#ffd54a', 0.42 + Math.sin(t * 7) * 0.12, 0.035, 0.05, 1, 0, 22, 0.5);
+    }
   }
 
   // vol de vie : 2 orbes (filets de gouttes de sang) partent du monstre touché et filent en cloche vers le héros (même s'il bouge)

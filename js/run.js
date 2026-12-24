@@ -33,6 +33,8 @@ import { C1, isUltC1 } from './champions-c1.js'; // héros C1 (Nyx, Sora, Ragnar
 import { C2, isUltC2 } from './champions-c2.js'; // héros C2 (Frida, Gaïa) : ultimes, passifs, effets en cours
 import { MISSION } from './mission.js'; // missions des parties spéciales (ramasser, tenir, défendre, gardes)
 import { MYTH_METHODS } from './mythic.js'; // pouvoirs des objets mythiques
+import { saveRun, clearRun, koRun, SNAP } from './resume.js'; // partie en cours gardée sur l'appareil
+import { BONK_METHODS } from './bonk.js'; // le BONK : courir charge la massue, lever le doigt frappe
 import { ENG, isUltEng } from './champion-engineer.js'; // Tess l'ingénieure : frappe orbitale
 import { MONK, isUltMonk } from './champion-monk.js'; // Kenji le moine : flux du combo, mille poings
 import { PIR, isUltPir } from './champion-pirate.js'; // Bonnie la capitaine pirate : bordée
@@ -63,6 +65,10 @@ const dist2 = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
 const rand = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const SPAWN_R = 800, VIEW_R = 520;
+// début de chaque monde : les monstres apparaissent plus près et plus vite pendant les premières secondes (avant : ils
+// partaient de 800 px à 60 px/s, soit une dizaine de secondes sans rien à frapper), puis on revient à SPAWN_R
+// (exporté : le simulateur d'équilibrage peut le modifier) : r = distance au départ, t = durée (s), rate = cadence en plus au départ
+export const OPEN = { r: 560, t: 40, rate: 1.6, pack: 5, packAt: 0.8 };
 const MAGNET = 112;     // rayon de ramassage de base (avant 95 : trop de gemmes à aller chercher une à une)
 // coup reçu : invulnérabilité (s), et les monstres collés au héros reculent (rayon, élan) pour laisser respirer dans une foule
 const HURT_INV = 0.6, HURT_PUSH_R = 115, HURT_PUSH = 380;
@@ -141,7 +147,7 @@ const SHOT_W = { arrow: 'arrows', boom: 'boomerang', dagger: 'daggers', snow: 's
 const wlines = id => WLINES[id] || WX[id]?.lines; // lignes des cartes : armes de base puis armes des arsenaux
 const WSIZE = { beam: 'w', sword: 'R', orbs: 'R', aura: 'R', lightning: 'R', boomerang: 'R', shrooms: 'R', frost: 'R', snowball: 'R', scythe: 'R' };
 // tomes et bénédictions -> caractéristique de derive() ; DLINES : [libellé, format(valeur, valeur de base)]
-const TOME_KEY = { power: 'dmgMul', haste: 'haste', boots: 'speed', vital: 'maxHp', magnet: 'magnet', crit: 'crit', armor: 'armor', wisdom: 'xpMul', area: 'area', vamp: 'lifesteal' };
+const TOME_KEY = { power: 'dmgMul', haste: 'haste', boots: 'speed', vital: 'maxHp', magnet: 'magnet', crit: 'crit', armor: 'armor', wisdom: 'xpMul', area: 'area', vamp: 'lifesteal', club: 'bonkMul' };
 const BOON_KEY = { dmg: 'dmgMul', hp: 'maxHp', speed: 'speed', crit: 'crit', xp: 'xpMul', magnet: 'magnet', haste: 'haste', vamp: 'lifesteal' };
 const DLINES = {
   dmgMul: ['Dégâts', v => pctS(v - 1)],
@@ -154,6 +160,7 @@ const DLINES = {
   xpMul: ['Expérience', v => pctS(v - 1)],
   area: ['Taille des attaques', v => pctS(v - 1)],
   lifesteal: ['Vol de vie', v => num(v * 100, 1) + NB + '%'],
+  bonkMul: ['Dégâts du BONK', v => pctS(v - 1)],
 };
 
 // ---------- Grille spatiale ----------
@@ -173,7 +180,9 @@ class Grid {
 }
 
 export class Run {
-  constructor({ zone, diff = 0, abyss = 0, boosts = [], onEnd, onPause, onLevelUp, onChest, onDefeat, onPortal, onMission, special = null, easy = false }) {
+  constructor({ zone, diff = 0, abyss = 0, boosts = [], onEnd, onPause, onLevelUp, onChest, onDefeat, onPortal, onMission, special = null, easy = false, seed = null }) {
+    this.seed = seed ?? save.stats.runs; // emplacements des coffres, totems et autels (js/resume.js : même carte à la reprise)
+    this.snapT = SNAP; this.openAt = 0;
     this.zone = zone;
     this.startZone = zone.id;
     this.diffId = Math.max(0, Math.min(DIFFICULTIES.length - 1, diff | 0));
@@ -264,6 +273,7 @@ export class Run {
     this.route = [zone.id];
     Object.assign(this.track, { levels: 1, route: this.route, giga: 0, gigaDance: 0, gigaFight: 0 });
     this.curW = null;         // arme qui frappe en ce moment (victimes par arme)
+    this.initBonk();          // le BONK (js/bonk.js)
     this.setupWorld();
     if (has('depart')) { // départ éclair : niveau 4, 3 améliorations à choisir tout de suite
       const p = this.p;
@@ -280,7 +290,7 @@ export class Run {
     this.enemies = []; this.shots = []; this.eshots = []; this.fx = []; this.pickups = []; this.texts = []; this.mines = []; this.parts = []; this.waves = [];
     this.bombs = [];          // attaques de zone à retardement (explosions, météores) : { x, y, R, t, dmg, kind, e }
     this.dropChests = [];
-    this.spawnAcc = 0;
+    this.spawnAcc = 0; this.opened = false; this.openAt = 0;
     // élites plus fréquentes, 4 hordes de plus en plus denses, plafond de monstres selon la zone et le niveau
     this.nextElite = 35;
     // niveau de l'expédition (0 à 2) : renforts LEVELS ; le dernier niveau se termine par le giga boss (giga.js)
@@ -346,7 +356,7 @@ export class Run {
         <div class="bossbar" id="bossbar" hidden><div class="bn" id="bossName"></div><div class="hpbar"><div class="fill"></div><i class="ph" style="left:60%"></i><i class="ph" style="left:30%"></i><span></span></div></div>
         <div class="minibar" id="minibar" hidden><div class="mb-n" id="miniName"></div><div class="mb-bar"><i id="miniFill"></i></div></div>
         <div class="banner" id="banner"></div>
-        ${!save.tutorialDone || save.stats.runs > 4 ? '' : '<div class="hint-bubble" id="hintBubble">Glissez le doigt pour courir : votre héros attaque tout seul !<br>Sortez des <em>zones rouges</em> avant qu\'elles n\'explosent.</div>'}
+        ${!save.tutorialDone || save.stats.runs > 4 ? '' : '<div class="hint-bubble" id="hintBubble">Glissez le doigt pour courir, votre héros attaque tout seul.<br>Courir charge la massue : <em>levez le doigt, BONK !</em></div>'}
         <button class="ult-btn" id="ultBtn" aria-label="${esc(u.name)}">${iconImg(u.icon, 32)}<svg class="ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="16"/></svg><small>${esc(u.name)}</small></button>
       </div>
     </div>`);
@@ -362,7 +372,8 @@ export class Run {
     this.renderLoadout();
     this.renderEvo();
     this.renderWorld();
-    if (save.tutorialDone) this.banner(`<small>${this.special ? esc(this.special.label) : `Niveau 1/${EXPE_LEVELS}`} · Monde ${this.zone.id + 1} · ${esc(this.zone.name)}${this.diffId ? ' · ' + esc(this.diff.name) : ''}</small>${this.mission ? `${this.mission.icon} ${esc(this.mission.what)}` : 'Trouvez l\'autel du boss !'}`, 2400, 'world');
+    if (this.resumed) { this.banner(`<small>Partie reprise</small>Niveau ${this.stage + 1}/${EXPE_LEVELS} · ${esc(this.zone.name)}`, 2200, 'small'); if (this.portal) this.emit('portalOpen', { x: this.portal.x, y: this.portal.y }); }
+    else if (save.tutorialDone) this.banner(`<small>${this.special ? esc(this.special.label) : `Niveau 1/${EXPE_LEVELS}`} · Monde ${this.zone.id + 1} · ${esc(this.zone.name)}${this.diffId ? ' · ' + esc(this.diff.name) : ''}</small>${this.mission ? `${this.mission.icon} ${esc(this.mission.what)}` : 'Trouvez l\'autel du boss !'}`, 2400, 'world');
     if (this.abyss) setTimeout(() => { if (!this.over) this.banner(`<small>${esc(abyssName(this.abyss))} · malédictions</small>${curseList(this.abyss, 'small')}`, 3200, 'small abyss'); }, 2500);
     if (this.special) setTimeout(() => { if (!this.over) this.onMission?.('start'); }, 2600); // Pompon rappelle l'objectif
     music('zone' + this.zone.id);
@@ -372,7 +383,7 @@ export class Run {
   }
 
   placeInterest() {
-    const r = rng('poi' + this.zone.id + ':' + save.stats.runs + ':' + this.stage);
+    const r = rng('poi' + this.zone.id + ':' + this.seed + ':' + this.stage);
     const spots = [];
     // point libre : à une distance du départ comprise entre minD et maxD (sinon n'importe où au-delà de minD)
     const pick = (minD, maxD = 0, gap = 260, lim = HALF - 220) => {
@@ -433,7 +444,8 @@ export class Run {
       if (j && e.pointerId === j.id) { j.moved = Math.max(j.moved, Math.hypot(e.clientX - j.ox, e.clientY - j.oy)); j.x = e.clientX; j.y = e.clientY; j.tm = performance.now(); }
     });
     // doigt levé (où qu'il soit : sur le canevas capturé ou ailleurs si la capture a été perdue) : le héros s'arrête
-    const up = e => { if (this.ptr && e.pointerId === this.ptr.id) { this.ptr = null; this.joy = null; } };
+    // et la massue frappe si elle est chargée (pas quand c'est l'appareil qui interrompt le geste)
+    const up = e => { if (this.ptr && e.pointerId === this.ptr.id) { this.ptr = null; this.joy = null; if (e.type === 'pointerup') this.bonkRelease(); } };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('lostpointercapture', up);
     this.pu = up;
     window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
@@ -468,6 +480,7 @@ export class Run {
 
   pause() {
     if (this.paused || this.over) return;
+    saveRun(this);
     this.paused = true; this.joy = null; this.look = null;
     duckMusic(true);
     this.onPause(() => { this.paused = false; duckMusic(false); this.last = performance.now(); });
@@ -604,6 +617,7 @@ export class Run {
       armor: Math.min(0.6, 0.06 * (t.armor || 0) + I.armor),
       xpMul: (1 + 0.15 * (t.wisdom || 0) + 0.2 * (b.xp || 0)) * this.bXp * (1 + I.xp) * (save.pet === 'plume' ? 1.15 : 1), // Plume : +15 %
       area: (1 + 0.12 * (t.area || 0)) * (1 + I.area),
+      bonkMul: 1 + 0.4 * (t.club || 0), bonkArea: 1 + 0.08 * (t.club || 0), // Grosse massue
       maxHp: Math.round(B.hp * (1 + 0.2 * (t.vital || 0) + 0.15 * (b.hp || 0)) * (1 + 0.15 * evo)),
       // vol de vie : talent des héros + équipement et Boutique + tome, autels, fiole de sang (plafond LS.max)
       lifesteal: Math.min(LS.max, LS.base + I.lifesteal + 0.03 * (t.vamp || 0) + 0.03 * (b.vamp || 0) + this.bLs),
@@ -921,6 +935,7 @@ export class Run {
     p.inv = Math.max(0, p.inv - dt);
     if (p.regen) p.hp = Math.min(p.maxHp, p.hp + p.regen * dt);
     this.updateHeal(dt);
+    this.bonkTick(dt);
     if (this.myth.meteor) this.updateMyth(dt); // Pluie d'étoiles (objet mythique)
     if (this.c1d || this.c1f) this.tickC1(dt); // héros C1 : danse des ombres, fureur en cours
     if (this.c2w || this.c2t || this.cls.regenPct) this.tickC2(dt); // héros C2 : sève de Gaïa, hiver éternel, épines
@@ -952,15 +967,16 @@ export class Run {
     this.enemies = this.enemies.filter(e => !e.dead);
     if (this.mission && !this.mission.done) this.updateMission(dt);
     this.checkCall(); // niveau BOSS_LV : conseil d'aller voir le boss
+    if ((this.snapT -= dt) <= 0) { this.snapT = SNAP; saveRun(this); } // photo de la partie (pour la reprendre si l'appli est fermée)
     if (!this.over) this.hud();
   }
 
   // ---------- Apparition ----------
   spawnPoint() {
-    const p = this.p, A = this.arena;
+    const p = this.p, A = this.arena, R = SPAWN_R - (SPAWN_R - OPEN.r) * Math.max(0, 1 - (this.time - this.openAt) / OPEN.t);
     for (let t = 0; t < 10; t++) {
       const a = Math.random() * TAU;
-      const x = p.x + Math.cos(a) * SPAWN_R, y = p.y + Math.sin(a) * SPAWN_R;
+      const x = p.x + Math.cos(a) * R, y = p.y + Math.sin(a) * R;
       if (A && (x - A.x) ** 2 + (y - A.y) ** 2 < (A.R + 90) ** 2) continue; // jamais dans l'arène
       if (Math.abs(x) < HALF - 100 && Math.abs(y) < HALF - 100) return [x, y];
     }
@@ -974,6 +990,13 @@ export class Run {
     // la cadence monte nettement avec le temps (zone 1 un peu plus douce), puis avec la folie après le chrono
     let rate = (0.9 + Math.min(t, this.duration) / 18) * (1 + z.id * 0.12) * (1 + this.stage * 0.1) * this.lv.spawn * D.spawn * this.wm.spawn * (1 + 0.3 * ot) * this.director(dt);
     if (fight) rate *= this.boss.enraged ? 0.5 : 0.36;
+    const t1 = t - this.openAt; // temps depuis l'arrivée (ou la reprise d'une partie interrompue)
+    if (t1 < OPEN.t) rate += OPEN.rate * (1 - t1 / OPEN.t) * D.spawn;
+    if (!this.opened && t1 > OPEN.packAt) { // une première petite bande arrive tout de suite, d'un seul côté
+      this.opened = true;
+      const a = Math.random() * TAU, R = 430;
+      for (let i = 0; i < OPEN.pack; i++) this.addEnemy(mons[0], 0, { x: this.p.x + Math.cos(a) * R + rand(-60, 60), y: this.p.y + Math.sin(a) * R + rand(-60, 60) });
+    }
     this.spawnAcc += rate * dt;
     const pool = Math.min(3, Math.floor(t / (this.duration / 4)));
     const cap = Math.min(HARD_CAP - 10, this.cap + ot * 12);
@@ -1215,6 +1238,7 @@ export class Run {
       e.freeze = Math.max(0, e.freeze - dt);
       if (e.invuln > 0) e.invuln -= dt;
       if (e.regen && e.hp < e.maxHp) e.hp = Math.min(e.maxHp, e.hp + e.maxHp * e.regen * dt);
+      if (e.toss) { this.tossStep(e, dt); continue; } // envoyé en l'air par un BONK
       // monstre d'assaut (mission « défendre la marmite ») : il vise la marmite, pas le héros
       const pot = e.siege && this.mission?.pot && !this.mission.done ? this.mission.pot : null, tg = pot || p;
       const dx = tg.x - e.x, dy = tg.y - e.y, d = Math.hypot(dx, dy) || 1, nx = dx / d, ny = dy / d;
@@ -1932,8 +1956,8 @@ export class Run {
         case 'sword': {
           if (w.t > 0) break;
           const R = S.R;
-          const tg = this.aim(R + 70);
-          if (!tg) { w.t = 0.15; break; }
+          const tg = this.aim(R + 18); // seulement si le coup peut toucher : une frappe dans le vide laissait le héros sans défense
+          if (!tg) { w.t = 0.06; break; }
           w.t = S.cd;
           const base = Math.atan2(tg.y - p.y, tg.x - p.x);
           // évoluée (Tourbillon du Titan) : 3 coups qui couvrent tout le tour, une onde dorée, gros recul
@@ -2719,7 +2743,7 @@ export class Run {
   // ---------- Fin ----------
   die() {
     if (this.over || this.dying) return;
-    this.dying = true;
+    this.dying = true; if (!this.phoenix && !this.special) koRun();
     this.emit('die', { x: this.p.x, y: this.p.y });
     this.paused = true; this.joy = null; this.look = null;
     duckMusic(true);
@@ -2742,11 +2766,13 @@ export class Run {
     if (free) { this.banner('<small>Vous revenez à la vie</small>Plume de phénix !', 2000, 'evo'); this.renderLoadout(); }
     sfx('revive');
     this.paused = false; this.last = performance.now();
+    saveRun(this);
   }
 
   finish(win) {
     if (this.over) return;
     this.destroy();
+    if (!this.special) clearRun(); // bilan : la partie n'est plus à reprendre
     Object.assign(this.track, { kills: this.kills, worlds: this.cleared.length, maxWorld: this.zone.id, maxCombo: this.comboBest, level: this.p.level,
       time: Math.round(this.runTime), won: this.cleared.length > 0, dmgTaken: Math.round(this.track.dmgTaken), lsHeal: Math.round(this.track.lsHeal) });
     this.onEnd({
@@ -2852,6 +2878,8 @@ export class Run {
 Object.assign(Run.prototype, MISSION);
 // pouvoirs des objets mythiques (js/mythic.js)
 Object.assign(Run.prototype, MYTH_METHODS);
+// le BONK (js/bonk.js)
+Object.assign(Run.prototype, BONK_METHODS);
 // giga boss du niveau 3 (js/giga.js) : invocation, phases, attaques, victoire de l'expédition
 Object.assign(Run.prototype, GIGA_METHODS);
 // héros C1 (Nyx, Sora, Ragnar) : ultimes et effets en cours (js/champions-c1.js)

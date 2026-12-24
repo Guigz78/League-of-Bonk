@@ -2678,3 +2678,6 @@ button:not(:disabled):active, [data-act]:active, summary:active, label.sw:active
 .pom-say b { color: #a34a00; }
 .pom-say span { border-radius: 16px; }
 .pom-say span::before { border-right-color: #e0a45a; }
+
+/* partie interrompue à reprendre (js/resume.js) : même fenêtre que le K.O., en doré */
+.resume-modal > h2 { color: #ffd36b; }

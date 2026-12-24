@@ -2,6 +2,7 @@
 import { CLASSES, ZONES } from './data.js';
 import * as DATA from './data.js';
 import { save, persist, resetSave } from './save.js';
+import { clearRun } from './resume.js';
 import { iconImg } from './art.js';
 import { heroURL } from './visuals.js';
 import { sfx, stopMusic } from './audio.js';
@@ -92,7 +93,7 @@ export async function settings() {
   if (action === 'support') await supportSheet();
   if (action === 'reset') {
     const ok = await modal({ title: 'Tout effacer ?', body: '<p>Votre or, vos objets, familiers et zones débloquées seront <b>définitivement</b> supprimés de cet appareil' + (u ? ' et de votre compte' : '') + '.</p>', buttons: [{ label: 'Annuler', cls: 'ghost', value: false }, { label: 'Tout effacer', cls: 'danger', value: true }] });
-    if (ok) { resetSave(); boot(); }
+    if (ok) { resetSave(); clearRun(); boot(); }
   }
   if (!inBattle()) home();
 }

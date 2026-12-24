@@ -433,6 +433,7 @@ const ICON = {
   skull: [IC.w, IC.w, '<path d="M5.5 15V10a6.5 6.5 0 0 1 13 0v5h-2.5v4h-8v-4z" fill="T"/><rect x="8" y="10" width="2.8" height="2.8" fill="S" stroke="none"/><rect x="13.2" y="10" width="2.8" height="2.8" fill="S" stroke="none"/><path d="M10.5 19v-2.5M13.5 19v-2.5"/>'],
   chest: [IC.gold, IC.gold, '<path d="M3.5 10.5h17V20h-17z" fill="T"/><path d="M4.5 10.5L6 5h12l1.5 5.5"/><rect x="10" y="9" width="4" height="4.5" fill="S" stroke="none"/>'],
   hammer: [IC.w, IC.w, '<path d="M13 3.5l7.5 7.5-2.5 2.5L10.5 6z" fill="T"/><path d="M11.8 9.2L4 17l3 3 7.8-7.8"/>'],
+  club: [IC.gold, IC.gold, '<path d="M13.2 4.2c2.6-2 5.6-.9 6.6 1.6.7 2-.1 3.8-1.9 5.1L9.6 16.8 7.2 14.4z" fill="T"/><path d="M8.4 15.6l-4.6 4.6M15.4 6.8l1.4 1.4M12.6 10l1.2 1.2"/>'],
   portal: [IC.violet, IC.violet, '<ellipse cx="12" cy="12" rx="7" ry="9" fill="T"/><path d="M12 7.5a3.6 4.5 0 1 1-3.6 4.5"/>'],
   upg: [IC.cyan, IC.cyan, '<path d="M6 12.5l6-6 6 6M6 18.5l6-6 6 6"/>'],
   sword: [IC.w, IC.w, '<path d="M19.5 4.5V8L10 17.5 6.5 14 16 4.5z" fill="T"/><path d="M5 12.5l6.5 6.5M8.2 15.8l-3.7 3.7"/>'],

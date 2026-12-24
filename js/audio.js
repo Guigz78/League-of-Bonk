@@ -146,6 +146,7 @@ const SFX = {
     osc({ type: 'sine', f, d: 0.06, v: 0.05 }); osc({ type: 'sine', f: f * 1.5, d: 0.08, v: 0.03, at: 0.03 });
   },
   coin: () => { osc({ type: 'square', f: 988, d: 0.06, v: 0.06, filter: ['lowpass', 3000] }); osc({ type: 'square', f: 1319, d: 0.18, v: 0.06, at: 0.06, filter: ['lowpass', 3000] }); },
+  bonkReady: () => { wood(620, 0, 0.09); wood(930, 0.07, 0.11); }, // massue chargée
   bonk: () => { wood(420, 0, 0.18); boing(160, 0.3, 0.03, 0.09); },
   swish: () => noise({ d: 0.14, v: 0.12, filter: ['bandpass', 900], q: 2, sweepTo: 3200 }),
   zap: () => { osc({ type: 'sawtooth', f: 1600, to: 220, d: 0.18, v: 0.05, filter: ['lowpass', 3000] }); osc({ type: 'square', f: 2400, to: 400, d: 0.12, v: 0.03 }); },

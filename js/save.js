@@ -26,7 +26,8 @@ export function freshSave() {
       worlds: 0, bestStage: 0, chests: 0, crafted: 0, totems: 0, portals: 0, mythic: 0, quests: 0, logins: 0,
       // giga boss : victoires, meilleur niveau de difficulté battu + 1 (1 Normal … 3 Cauchemar), victoires sans toucher son
       // double rayon, expédition victorieuse la plus rapide (s, 0 = aucune)
-      gigaKills: 0, gigaTop: 0, gigaDance: 0, gigaBest: 0 },
+      gigaKills: 0, gigaTop: 0, gigaDance: 0, gigaBest: 0,
+      bonks: 0, bonkBest: 0 }, // BONK donnés, le plus gros (monstres frappés d'un coup)
     // expédition : pièces d'équipement par rareté, bonus possédés et choisis, coffres pas encore ouverts
     parts: { weapon: [0, 0, 0, 0], armor: [0, 0, 0, 0], trinket: [0, 0, 0, 0] },
     boosts: {},

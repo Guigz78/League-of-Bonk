@@ -46,7 +46,7 @@ export class Overlay {
   constructor(gfx, canvas) {
     this.gfx = gfx; this.run = gfx.run; this.cv = canvas;
     this.g = canvas.getContext('2d');
-    this.nums = []; this.numBy = new Map(); this.flyLoot = [];
+    this.nums = []; this.numBy = new Map(); this.flyLoot = []; this.bonks = [];
     this.flashA = 0.55; this.flashC = '235,225,255'; this.edgeA = 0; this.edgeC = '255,40,40'; this.otPulse = 0; this.flashHurt = 0;
     this.icons = {};
     for (const k in TOTEMS) { const im = new Image(); im.src = iconURL(TOTEMS[k].icon); this.icons[k] = im; }
@@ -93,6 +93,7 @@ export class Overlay {
       case 'gigaSummon': this.flashA = 0.6; this.flashC = '40,0,10'; this.edgeA = 0.9; this.edgeC = '255,150,30'; break;
       case 'gigaPhase': this.flashA = 0.45; this.flashC = '255,170,90'; this.edgeA = 0.8; this.edgeC = ev.phase >= 3 ? '255,60,20' : '255,170,40'; break;
       case 'gigaDeath': this.flashA = 0.9; this.flashC = '255,236,170'; this.edgeA = 0.7; this.edgeC = '255,210,80'; break;
+      case 'bonk': this.bonks.push({ x: ev.x, y: ev.y, n: ev.n, k: ev.tier, t0: performance.now(), a: rand(-0.16, 0.04) }); if (this.bonks.length > 3) this.bonks.shift(); if (ev.tier > 1) { this.flashA = Math.max(this.flashA, 0.18); this.flashC = '255,236,170'; } break;
       case 'gigaBonk': if (ev.hit) { this.flashA = Math.max(this.flashA, 0.3); this.flashC = '255,120,40'; } break;
       case 'portalEnter': this.flashA = 0.8; this.flashC = '230,220,255'; break;
       case 'totem': this.edgeA = 0.35; this.edgeC = hexRGB(TOTEMS[ev.kind]?.color || '#ffffff'); break;
@@ -178,6 +179,7 @@ export class Overlay {
       this.outText(g, tx.txt, x, y, tx.color, 4);
     }
     g.globalAlpha = 1;
+    this.bonkStars(g);
     this.totemBadges(g);
     this.markers(g);
     this.guide(g, hx, hy);
@@ -196,6 +198,30 @@ export class Overlay {
     if (run.joy) this.joystick(g, run.joy);
   }
 
+  // « BONK ! » : étoile d'impact de bande dessinée au-dessus du héros, avec le nombre de monstres frappés
+  // (temps réel : elle éclate en entier pendant l'arrêt sur image du coup)
+  bonkStars(g) {
+    if (!this.bonks.length) return;
+    const now = performance.now(), life = b => 0.75 + b.k * 0.2;
+    for (const b of this.bonks) {
+      const bt = (now - b.t0) / 1000, q = bt / life(b); if (q >= 1) continue;
+      const u = Math.min(1, 0.35 + bt / 0.14), pop = 1 + 2.4 * (u - 1) ** 3 + 1.4 * (u - 1) ** 2; // petit dépassement
+      const R = Math.min(this.vw * 0.31, 58 + b.k * 26), [x, y0] = this.gfx.ws(b.x, b.y, 0);
+      const x1 = clamp(x, R * 1.5, this.vw - R * 1.5), y = y0 - 104 - b.k * 14 - q * 14;
+      g.save(); g.translate(x1, y); g.rotate(b.a); g.scale(pop, pop); g.globalAlpha = clamp((1 - q) * 4, 0, 1);
+      const star = (r, c) => { g.beginPath(); for (let i = 0; i < 24; i++) { const a = i / 24 * TAU, rr = r * (i % 2 ? 0.7 : i % 4 ? 0.92 : 1.08); g.lineTo(Math.cos(a) * rr * 1.36, Math.sin(a) * rr * 0.78); } g.closePath(); g.fillStyle = c; g.fill(); };
+      star(R + 6, INK); star(R, ['#ffbd2e', '#ff8a2e', '#ff4d6d'][b.k]); star(R * 0.8, ['#fff0b8', '#ffe07a', '#ffd54a'][b.k]);
+      const txt = ['BONK !', 'MÉGA BONK !', 'BONKOMANIA !'][b.k];
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      let px = [31, 27, 31][b.k]; g.font = tf(px); const w = g.measureText(txt).width, mw = R * 1.95; if (w > mw) g.font = tf(Math.floor(px * mw / w));
+      this.outText(g, txt, 0, b.n > 2 ? -5 : 1, '#ffffff', 6);
+      if (b.n > 2) { g.font = tf(17); this.outText(g, `× ${b.n}`, 0, 19, '#ffffff', 4.5); }
+      g.restore();
+    }
+    this.bonks = this.bonks.filter(b => now - b.t0 < life(b) * 1000);
+    g.globalAlpha = 1;
+  }
+
   // joystick flottant : socle translucide et bouton (taille selon le réglage)
   joystick(g, j) {
     const r = this.cv.getBoundingClientRect(), js = clamp(+save.settings?.joySize || 1, 0.7, 1.4), R = 50 * js;
@@ -209,6 +235,16 @@ export class Overlay {
     gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, 'rgba(220,228,255,.85)');
     g.fillStyle = 'rgba(10,8,30,.35)'; g.beginPath(); g.arc(ox + kx, oy + ky + 3, 23 * js, 0, TAU); g.fill();
     g.fillStyle = gr; g.beginPath(); g.arc(ox + kx, oy + ky, 23 * js, 0, TAU); g.fill();
+    // charge de la massue autour du socle ; prête : anneau doré, et « Levez le doigt ! » tant que le geste est nouveau
+    const b = this.run.bonk || 0, t = this.gfx.t;
+    if (b > 0.02) {
+      g.lineCap = 'round'; g.lineWidth = b >= 1 ? 6 : 4; g.strokeStyle = b >= 1 ? `rgba(255,213,74,${0.8 + Math.sin(t * 9) * 0.2})` : 'rgba(255,176,46,.8)';
+      g.beginPath(); g.arc(ox, oy, R + 11, -Math.PI / 2, -Math.PI / 2 + TAU * b); g.stroke();
+    }
+    if (b >= 1 && this.run.bonkNew?.() && this.run.bonkTargets().length > 2) {
+      g.font = tf(17); g.textAlign = 'center'; g.textBaseline = 'middle';
+      this.outText(g, 'Levez le doigt !', clamp(ox, 80, this.vw - 80), oy - R - 34 + Math.sin(t * 9) * 3, '#ffd54a', 5);
+    }
   }
 
   // réticule carré (coins en équerre) : se resserre d'un coup quand la cible change (verrouillage)

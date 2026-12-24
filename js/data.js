@@ -241,6 +241,7 @@ export const TOMES = {
   wisdom: { name: 'Tome de sagesse', icon: 'tome', desc: '+15 % d\'expérience' },
   area:   { name: 'Chapeau de sorcier', icon: 'crown', desc: '+12 % taille des attaques' },
   vamp:   { name: 'Crocs du vampire', icon: 'lifesteal', desc: '+3 % de vol de vie : vos coups vous soignent' },
+  club:   { name: 'Grosse massue', icon: 'club', desc: 'BONK : +40 % de dégâts, frappe plus large' },
 };
 export const MAX_WEAPONS = 4, MAX_TOMES = 4, MAX_LEVEL = 5;
 

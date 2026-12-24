@@ -11,6 +11,7 @@ import { rng } from './pixel.js';
 import { sfx, music, stopMusic, cacheMedia, MEDIA_V } from './audio.js';
 import { mount, $, $$, bind, modal, toast, fmt, pct, esc, countUp } from './ui.js';
 import { Run, LS, BOSS_LV, MSG_T } from './run.js';
+import { savedRun, restoreRun, clearRun } from './resume.js'; // partie interrompue à reprendre
 import { showRewardedAd, hasAds } from './ads.js';
 import { supportSheet, supportCard } from './support.js';
 import { cloud } from './cloud.js';
@@ -31,7 +32,7 @@ import { chestScreen, lootAgg, partIcon } from './chests.js';
 import { forgeTab, selectForge, doCraft, doForgeMyth, doFuse, mythInfo } from './forge.js';
 import { settings, accountSheet, signGoogle, signInSheet, loginStrip, hideLoginStrip } from './account.js';
 
-export const APP_VERSION = 'v55'; // affichée dans les options (même numéro que le cache hors ligne de sw.js)
+export const APP_VERSION = 'v56'; // affichée dans les options (même numéro que le cache hors ligne de sw.js)
 let tab = 'adventure';
 let battle = null;
 let gearFilter = 'all';
@@ -49,6 +50,7 @@ export function boot() {
   if (!supported()) setTimeout(() => toast(`${iconImg('cube', 16)} WebGL 2 indisponible : <b>mettez à jour iOS / Safari</b> pour jouer`, 6000), 600);
   if (!save.cls) return classSelect(true);
   home();
+  if (savedRun()) resumeSheet(); // l'appli a été fermée en pleine partie
   autoLogin();
 }
 
@@ -158,7 +160,7 @@ const handlers = {
   signGoogle: () => signGoogle(),
   signIn: () => signInSheet(),
   hideStrip: () => hideLoginStrip(),
-  play: () => quickPlay(),
+  play: () => { const s = savedRun(); if (s && !s.ko) resumeRun(); else quickPlay(); }, // une partie interrompue : on la reprend
   worlds: () => worldPicker(),
   weekly: () => modeSheet('weekly'),
   trophies: () => home('trophies'),
@@ -354,8 +356,9 @@ function adventureTab() {
   const pz = playZone(), Z = ZONES[pz], { D } = zoneDiff(pz), W = weekly();
   cleanBoostSel();
   const boostsOn = save.boostSel.filter(Boolean); // bonus choisis : utilisés par la prochaine partie (JOUER)
-  const cta = `<button class="play-cta" data-act="play"><span class="pc-ic">${iconImg('play', 22)}</span>
-        <span class="pc-txt"><b>Jouer</b><small>${esc(Z.name)}</small>${boostsOn.length ? `<em class="pc-boosts">${boostsOn.map(id => iconImg(BOOSTS[id].icon, 14)).join('')} ${boostsOn.length} bonus utilisé${boostsOn.length > 1 ? 's' : ''}</em>` : ''}</span><img class="px spr pc-boss" src="${bossOf(Z)}" alt=""></button>`;
+  const sr = savedRun(), cur = sr && !sr.ko; // partie interrompue : le bouton la reprend
+  const cta = `<button class="play-cta ${cur ? 'resume' : ''}" data-act="play"><span class="pc-ic">${iconImg('play', 22)}</span>
+        <span class="pc-txt"><b>${cur ? 'Reprendre' : 'Jouer'}</b><small>${cur ? `Monde ${sr.z + 1} · niv. ${sr.p.level}` : esc(Z.name)}</small>${!cur && boostsOn.length ? `<em class="pc-boosts">${boostsOn.map(id => iconImg(BOOSTS[id].icon, 14)).join('')} ${boostsOn.length} bonus utilisé${boostsOn.length > 1 ? 's' : ''}</em>` : ''}</span><img class="px spr pc-boss" src="${bossOf(cur ? ZONES[sr.z] : Z)}" alt=""></button>`;
   return `<section class="home"><div class="home-bg" style="background-image:url(img/home-${pz}.jpg)" aria-hidden="true"></div>
     ${loginStrip()}
     ${vet ? homeGoals(defisCount()) : ''}
@@ -641,6 +644,7 @@ const firstSteps = () => !save.zoneCleared[0];
 
 function startRun(z, diff = 0, abyss = 0, { special = null } = {}) {
   if (!supported()) return noWebGL(); // rien n'est dépensé (bonus, partie comptée)
+  if (savedRun()) return resumeSheet(); // une partie attend : la reprendre ou prendre son butin d'abord
   diff = Math.max(0, Math.min(diff, special ? DIFFICULTIES.length - 1 : maxDiff(z))); // défi de la semaine : difficulté imposée
   abyss = Math.max(0, Math.min(abyss | 0, abyssTop(z))); // L2 : palier d'Abysse (en Cauchemar)
   save.stats.runs++;
@@ -648,21 +652,12 @@ function startRun(z, diff = 0, abyss = 0, { special = null } = {}) {
   const zone = ZONES[z];
   specialCur = special;
   run = new Run({
-    zone,
-    diff,
-    abyss,
-    boosts,
-    special,
+    zone, diff, abyss, boosts, special,
+    ...runHooks(zone),
     onMission: special ? (ev, d) => missionChatter(special.mission, ev, d) : null, // commentaires de Pompon
     easy: !save.tutorialDone, // toute première partie : monstres et boss plus faibles (le guide montre tout en jouant)
-    onPause: resume => pauseMenu(resume),
-    onLevelUp: (title, opts, done, sub, extra) => levelUpMenu(title, opts, done, sub, extra),
-    onChest: (c, gold, done) => chestMenu(c, gold, done),
-    onDefeat: canRevive => defeatMenu(canRevive),
-    onPortal: special ? (info, choose) => choose('home') : (info, choose) => portalMenu(info, choose), // partie spéciale : droit au bilan
-    onEnd: sum => endRun(zone, sum),
+    ...(special ? { onPortal: (info, choose) => choose('home') } : {}), // partie spéciale : droit au bilan
   });
-  run.onPortal ??= (info, choose) => portalMenu(info, choose);
   battle = run;
   window.__lobRun = run; // utile pour les tests automatisés
   try { run.start(); } catch (e) { // WebGL 2 présent mais contexte 3D refusé (plus de 2D de secours) : partie et bonus rendus
@@ -673,9 +668,52 @@ function startRun(z, diff = 0, abyss = 0, { special = null } = {}) {
     run = window.__lobRun = null; home();
     return noWebGL();
   }
+  runReady();
+}
+// fenêtres et bilan branchés sur une partie (nouvelle ou reprise)
+const runHooks = zone => ({
+  onPause: resume => pauseMenu(resume),
+  onLevelUp: (title, opts, done, sub, extra) => levelUpMenu(title, opts, done, sub, extra),
+  onChest: (c, gold, done) => chestMenu(c, gold, done),
+  onDefeat: canRevive => defeatMenu(canRevive),
+  onPortal: (info, choose) => portalMenu(info, choose),
+  onEnd: sum => endRun(zone, sum),
+});
+function runReady() {
   $('.run')?.classList.toggle('lefty', !!save.settings.lefty);
   hpBar(run);
   if (!save.tutorialDone) tutorial(run); // guide en jeu tant qu'il n'a pas été suivi jusqu'au portail
+}
+
+// ---------- Partie interrompue (js/resume.js) ----------
+// end : on ne rejoue pas, on va droit au bilan avec le butin
+function resumeRun(end = false) {
+  const s = savedRun();
+  if (!s || battle) return;
+  if (!end && !supported()) return noWebGL();
+  save.cls = s.cls; specialCur = null; runBoosts = s.boosts || [];
+  const zone = ZONES[s.sz];
+  try {
+    run = new Run({ zone: ZONES[s.z], diff: s.diff, abyss: s.abyss, boosts: s.boosts, easy: s.easy, seed: s.seed, ...runHooks(zone) });
+    restoreRun(run, s);
+  } catch (e) { console.error(e); clearRun(); run = null; return home(); } // photo illisible : on n'y revient pas
+  battle = window.__lobRun = run;
+  if (end || s.ko) return run.finish(!!s.won);
+  try { run.start(); } catch (e) { console.error(e); battle = run = window.__lobRun = null; home(); return noWebGL(); } // la photo reste
+  runReady();
+}
+async function resumeSheet() {
+  const s = savedRun(); if (!s || battle) return;
+  const nL = s.loot.length, Z = ZONES[s.z], stat = (v, l, c = '') => `<div><small>${l}</small><b class="${c}">${v}</b></div>`;
+  const v = await modal({
+    title: `<span class="eyebrow">Niveau ${s.stage + 1}/${DATA.EXPE_LEVELS} · ${esc(Z.name)}</span>${s.ko ? 'Partie terminée' : 'Partie en cours'}`, cls: 'ko-modal resume-modal',
+    body: `<div class="pz-sum">${stat(fmtTime(s.runTime), 'Temps')}${stat(s.p.level, 'Niveau')}${stat(fmt(s.kills), 'Monstres')}${stat(fmt(s.gold), 'Or', 'gold-t')}</div>
+      <p class="ko-kept">${iconImg('chest', 18)}<span>${s.ko ? 'Votre butin vous attend' : 'Reprenez où vous étiez, ou terminez et gardez votre butin'}${nL ? ` : <b>${nL} coffre${nL > 1 ? 's' : ''}</b>` : ''}.</span></p>`,
+    buttons: s.ko ? [{ label: `${iconImg('chest', 16)} Prendre le butin`, cls: 'primary', value: 'end' }]
+      : [{ label: 'Terminer', cls: 'ghost', value: 'end' }, { label: `${iconImg('play', 16)} Reprendre`, cls: 'primary', value: 'go' }],
+    dismissable: true,
+  });
+  if (v === 'go') resumeRun(); else if (v === 'end') resumeRun(true);
 }
 
 // barre de PV du HUD (en haut, au-dessus de l'expérience) : suit les PV du héros à chaque image
@@ -710,6 +748,7 @@ const COACH = [
   { ic: 'arrow', t: 'Glissez le doigt pour bouger', done: (r, S) => S.moved > 160 },
   { ic: 'fist', t: 'Votre héros attaque tout seul' },
   { ic: 'upg', t: 'Ramassez les gemmes bleues', done: r => r.p.level > 1 || r.p.xp > 0 },
+  { ic: 'club', t: 'Massue chargée ! Levez le doigt : BONK !', when: r => r.bonk >= 1 && r.bonkTargets().length > 2, skip: r => r.track.bonks > 0 || r.bossSpawned, done: r => r.track.bonks > 0 },
   { ic: 'star', t: 'Choisissez une amélioration à chaque niveau', when: r => r.p.level > 1, skip: () => !!save.settings.autoPick },
   { emo: '👹', t: `Niveau ${BOSS_LV} : suivez le 👹 jusqu'au boss`, when: r => r.bossCall?.(), skip: r => r.bossSpawned || !!r.portal, done: r => r.bossSpawned },
   { ic: 'skull', t: 'Battez le boss : écartez-vous des zones rouges', when: r => r.bossSpawned && !!r.boss, skip: r => !!r.portal, done: r => !!r.portal },
@@ -1053,6 +1092,7 @@ async function pauseMenu(resume) {
       <div class="howto">
         <p>${iconImg('arrow', 20)}<span><b>Se déplacer</b> : glissez le doigt n'importe où sur l'écran. Tout se joue avec un seul doigt.</span></p>
         <p>${iconImg('sword', 20)}<span><b>Attaquer</b> : c'est automatique ! Ramassez les gemmes pour monter de niveau et évoluer.</span></p>
+        <p>${iconImg('club', 20)}<span><b>BONK</b> : courir charge votre massue. Quand elle brille, <b>levez le doigt</b> : tous les monstres du cercle s'envolent. Rassemblez la horde avant de lâcher : à 10 monstres c'est un <b>MÉGA BONK</b>, à 25 c'est <b>BONKOMANIA</b> !</span></p>
         <p>${iconImg('i_heavy', 20)}<span><b>Esquiver</b> : un cercle rouge au sol ou un monstre qui clignote annonce une attaque. Écartez-vous ! Les ondes de choc et les rayons des boss ont une portée limitée : éloignez-vous du boss.</span></p>
         <p>${iconImg('skull', 20)}<span><b>Boss</b> : au <b>niveau ${BOSS_LV}</b>, suivez le 👹 jusqu'à l'<b>autel au crâne rouge</b> et restez dessus pour invoquer le boss (sinon il vient de lui-même à la fin du chrono). Le combat a lieu dans une arène fermée.</span></p>
         <p>${iconImg('portal', 20)}<span><b>Portail</b> : le boss vaincu ouvre un portail (suivez la flèche) vers le niveau suivant, plus dur mais plus riche. Vous pouvez aussi rentrer avec votre butin.</span></p>
@@ -1125,6 +1165,8 @@ function endRun(z, sum) {
   const record = st.bestLevel > 0 && sum.level > st.bestLevel; // nouveau meilleur niveau atteint
   st.bestLevel = Math.max(st.bestLevel, sum.level);
   st.bestStage = Math.max(st.bestStage || 0, stage);
+  const bonkN = sum.track?.bonkBest | 0, bonkRec = bonkN > 2 && bonkN > (st.bonkBest | 0); // le plus gros BONK (monstres frappés d'un coup)
+  st.bonks = (st.bonks | 0) + (sum.track?.bonks | 0); st.bonkBest = Math.max(st.bonkBest | 0, bonkN);
   st.totems = (st.totems || 0) + heat;
   st.portals = (st.portals || 0) + stage + (sum.win && cleared.length ? 1 : 0);
   if (!sum.win) st.deaths++;
@@ -1201,7 +1243,7 @@ function endRun(z, sum) {
   const sp = specialCur; specialCur = null;
   const special = !sp ? null : sp.kind === 'weekly' ? { ...sp, ok: !!sum.mission, ...(sum.mission ? weeklyWin(sp.W) : { first: false }) }
     : { ...sp, ...endlessEnd(start.id, sum.time) };
-  const R = { start, k, D, sum, cleared, worlds, found, gold, heat, heatGold, stage, unlocked, newZone, got, record, l2, pass, route, gigaRec,
+  const R = { start, k, D, sum, cleared, worlds, found, gold, heat, heatGold, stage, unlocked, newZone, got, record, bonkN, bonkRec, l2, pass, route, gigaRec,
     final: !!sum.giga, reached: ZONES[route[route.length - 1]] || start, special };
   sfx(cleared.length ? 'win' : 'coin');
   const show = opened => summaryScreen(R, opened);
@@ -1254,6 +1296,7 @@ function summaryScreen(R, opened = []) {
   const chip = (ic, txt, cls = '') => `<span class="rs-chip ${cls}">${iconImg(ic, 16)}${txt}</span>`;
   const chips = [
     chip('gold', `<b>+${fmt(R.gold)}</b> or`, 'gold'),
+    R.bonkN > 2 ? chip('club', `${R.bonkRec ? 'Record de BONK' : 'Plus gros BONK'} : <b>${R.bonkN}</b>`, R.bonkRec ? 'new' : '') : '',
     opened.length ? chip('chest', `<b>${opened.length}</b> coffre${opened.length > 1 ? 's' : ''}`) : pending ? chip('chest', `<b>${pending}</b> à ouvrir`) : '',
     nItems ? chip('sword', `<b>${nItems}</b> objet${nItems > 1 ? 's' : ''}`) : '',
     xpPass ? chip('flag', `<b>+${fmt(xpPass)}</b> XP de pass`) : '',
