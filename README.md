@@ -7,6 +7,8 @@ Version web installable sur iPhone (PWA) : fonctionne **hors connexion**, sauveg
 - Ouvrir le site dans Safari → **Partager** → **Sur l'écran d'accueil**.
 - 3 héros (Mage, Archère, Chevalier), chacun avec son arme de départ et son ultime.
 - Monde ouvert en 3D vu de dessus, jouable à un seul doigt : glissez pour courir, l'ultime se lance tout seul. Caméra fixe qui suit le héros, sans aucune rotation. Les attaques sont automatiques. Survivez 3 à 5 minutes aux hordes puis battez le boss géant.
+- **Le BONK** : courir charge la massue, lever le doigt frappe tout ce qui entoure le héros et envoie voler les monstres (MÉGA BONK à partir de 10, BONKOMANIA à partir de 25).
+- Partie interrompue (page fermée par l'iPhone, appel…) : l'accueil propose de la reprendre, ou de la terminer en gardant le butin.
 - Votre héros évolue pendant la partie (niveaux 8 et 18). Explorez la carte : autels (bonus) et coffres (améliorations).
 - À chaque niveau : choisissez 1 amélioration parmi 3 (11 armes, 9 tomes, 5 niveaux chacun). Les élites lâchent des coffres.
 - 6 zones, 30 monstres, 5 boss, 6 familiers, équipement, boutique d'améliorations permanentes, succès, bestiaire.
@@ -24,6 +26,7 @@ python3 -m http.server 8000
 ## Structure
 - `js/data.js` : classes, sorts, zones, monstres, objets, familiers, succès
 - `js/run.js` : moteur de jeu (déplacement, hordes, armes, évolutions, autels, coffres, boss)
+- `js/bonk.js` : le BONK (charge, coup, vol des monstres) ; `js/resume.js` : partie en cours gardée sur l'appareil
 - `js/visuals.js` : accès au rendu pour le reste du jeu
 - `js/g3d/` : rendu 3D low-poly (Three.js, `vendor/three.module.min.js`) : `renderer.js` caméra fixe ; `world.js` sol, décor et bandeaux des zones ; `layout.js` thèmes et tracés des mondes ; `objects.js` objets ; `fx.js` effets ; `overlay.js` calque 2D (chiffres, flèches, mini-carte) ; `models*.js` personnages ; `portraits.js` / `preview.js` portraits et aperçus des menus ; `tex2d.js` petites textures
 - `js/game.js` : écrans (carte, équipement, boutique, succès, niveaux, bilan) ; `js/forge.js` forge ; `js/chests.js` ouverture des coffres ; `js/account.js` options, compte, connexion ; `js/item-ui.js` affichage des objets
